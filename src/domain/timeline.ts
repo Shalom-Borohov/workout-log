@@ -29,7 +29,7 @@ export function summaryLine(record: WorkoutRecord): string {
 }
 
 const holdsSet = (exercise: WorkoutExercise, best: SetLog) =>
-  exercise.sets.some((set) => set.done && set.weight === best.weight && set.amount === best.amount)
+  completedSets(exercise).some((set) => set.weight === best.weight && set.amount === best.amount)
 
 export function changeHolders(exercises: WorkoutExercise[], changes: Change[]): Map<WorkoutExercise, Change> {
   const holders = new Map<WorkoutExercise, Change>()
