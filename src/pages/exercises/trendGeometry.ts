@@ -19,7 +19,11 @@ export function trendGeometry(points: TrendPoint[]): { path: string; dots: { x: 
   const [minWeight, maxWeight] = [Math.min(...weights), Math.max(...weights)]
 
   const dots = points.map((point) => ({
-    x: round(INSET + ((point.startedAt - minTime) / (maxTime - minTime)) * (CHART_WIDTH - 2 * INSET)),
+    x: round(
+      maxTime === minTime
+        ? CHART_WIDTH / 2
+        : INSET + ((point.startedAt - minTime) / (maxTime - minTime)) * (CHART_WIDTH - 2 * INSET),
+    ),
     y: round(
       maxWeight === minWeight
         ? (TOP + BOTTOM) / 2

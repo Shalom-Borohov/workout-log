@@ -88,4 +88,14 @@ describe('changeHolders', () => {
 
     expect([...holders]).toEqual([[heavy, change]])
   })
+
+  it('skips a skipped row that holds the same numbers as the counted best set', () => {
+    const skipped = { ...exercise('סקוואט', [done(60, 8)]), skipped: true }
+    const counted = exercise('סקוואט', [done(60, 8)])
+    const change: Change = { name: 'סקוואט', kind: 'up', set: done(60, 8), target: reps(8) }
+
+    const holders = changeHolders([skipped, counted], [change])
+
+    expect([...holders]).toEqual([[counted, change]])
+  })
 })
