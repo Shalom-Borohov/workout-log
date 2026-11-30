@@ -2,6 +2,14 @@ import type { Release } from '../domain/releases'
 
 export const CHANGELOG: Release[] = [
   {
+    version: '4.4.0',
+    features: [
+      'בעריכת תרגיל, ״הוספת תרגיל לפני״ מוסיף תרגילים לפניו, גם בתחילת חלק',
+      'בלשונית אימונים, בעריכת אימון, ״סידור החלקים״ מזיז חלקים ומוסיף חלק בהתחלה',
+    ],
+    fixes: [],
+  },
+  {
     version: '4.3.1',
     features: [],
     fixes: [

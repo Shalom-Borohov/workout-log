@@ -2,6 +2,7 @@ export const ITEM_EDITOR_COPY = {
   editExercise: 'עריכת תרגיל',
   pair: 'זוג',
   deleteExercise: 'מחיקת התרגיל',
+  addExerciseBefore: 'הוספת תרגיל לפני',
   addExerciseAfter: 'הוספת תרגיל אחרי',
   revealDelete: (title: string) => `הצגת מחיקה · ${title}`,
   deleteItem: (title: string) => `מחיקת ${title}`,

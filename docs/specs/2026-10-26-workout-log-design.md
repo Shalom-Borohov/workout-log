@@ -310,6 +310,18 @@ Replaces Apple Notes workout notes. iPhone-only PWA that behaves like a native a
     - Out of scope: amounts in words (`פלאנק דקה`, `דקה וחצי`), which leave no number in the name.
     - Why: each of these forms left numbers in the exercise name, or made the whole line the name with 0 reps, so the exercise became a new one with no history (assumption 4). The owner chose to read the weight because the unit settles which number is the weight, so the note's weight isn't lost, and `~10` as 10 because "about 10" has one meaning, which item 116 reads.
 121. **Weight line when every session started at the same time (added 2026-11-29, clarifies 17, issue #127):** when all the weighted sessions on an exercise's history page have the same start time, their points sit at the middle of the width, as equal weights sit at the middle height. A gap of a few seconds is real time and is spaced like any other. Why: the time axis divided by a zero span and drew nothing; spreading the points would show time that didn't pass.
+122. **Adding an exercise before another (added 2026-11-29, extends 51 and 112, issue #130):** an exercise's sheet has "הוספת תרגיל לפני" right above "הוספת תרגיל אחרי", in the routine editor and in a workout's "עריכה" (active or finished). It opens the same list as "הוספת תרגיל" (items 39 and 112), and the ticked exercises go right before that exercise, in tick order (before a pair, before the whole pair). "+ תרגיל חדש" adds the ticked ones, then the new one, and opens its sheet, as item 112 does.
+    - In the routine editor they take the sets of the exercise they go before, as "אחרי" takes the one they go after (item 110). In a workout they take the section's usual count, as "אחרי" does.
+    - The live card stays on its exercise, and its position line counts the new ones ("עיקרי · 2 מתוך 3"). The live card's ⋯ is unchanged.
+    - To add at the start of a section, use "לפני" on its first exercise. In an empty section, "הוספת תרגיל" already adds at the start.
+    - Why: the owner asked to add exercises at the start, not only at the end (issue #130). A row in the sheet adds nothing to the screen (principle 10), and it mirrors "אחרי".
+123. **Arranging sections in the routine editor (added 2026-11-29, issue #130):** with two sections or more, "סידור החלקים" sits under "הוספת חלק" and opens a sheet with that name (item 118), with "ביטול" and "סיום".
+    - The sheet starts with "הוספת חלק בהתחלה", which adds "חלק חדש" first. Under it, the section names each have a ≡ handle to drag. A blank name shows a dim "שם החלק".
+    - Tapping a name opens an action sheet titled with it: "הזזה למעלה" (not on the first section), "הזזה למטה" (not on the last) and "ביטול". This is the tap path for the drag (WCAG 2.5.7; principle 9 says the same of swipes).
+    - Nothing is saved until "סיום". "ביטול", or swiping the sheet down, drops the moves and the added sections. "סיום" keeps each section as it is stored, so a name saved just before the sheet opened stays, and a section whose save lands while the sheet is open is kept at the end.
+    - A workout's sections are unchanged: a workout can still only delete an empty section (items 107 and 114). With one section there is no "סידור החלקים". "הוספת חלק" still adds at the end, and the row appears.
+    - Known gap: dragging an exercise within a section, in the routine editor and in a workout's "עריכה", still has no tap path.
+    - Why: the owner asked to add a section at the start and to move sections (issue #130). A separate sheet keeps the editor to one extra row (principle 10), and the iOS edit list is the native way to reorder (principle 2).
 
 ## Assumptions (accepted by the user)
 
