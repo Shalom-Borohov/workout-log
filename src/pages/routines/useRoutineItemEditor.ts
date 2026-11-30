@@ -1,5 +1,5 @@
 import { useItemEditorFlow } from '../../components/itemEditor/useItemEditorFlow'
-import { addItemsAfter, appendItems, type Change, findItem, removeItem, updateItem, updateSection } from '../../domain/routineEdit'
+import { addItemsAfter, addItemsBefore, appendItems, type Change, findItem, removeItem, updateItem, updateSection } from '../../domain/routineEdit'
 import type { Routine, RoutineItem } from '../../domain/types'
 
 export function useRoutineItemEditor(routine: Routine, edit: (change: Change<Routine>) => void) {
@@ -12,7 +12,9 @@ export function useRoutineItemEditor(routine: Routine, edit: (change: Change<Rou
       edit((current) =>
         'after' in target
           ? addItemsAfter(current, target.after, items)
-          : updateSection(current, target.section, (section) => appendItems(section, items)),
+          : 'before' in target
+            ? addItemsBefore(current, target.before, items)
+            : updateSection(current, target.section, (section) => appendItems(section, items)),
       ),
     change,
   )

@@ -8,7 +8,7 @@ import { actionSheetPresented, buttonByLabel, dialogName, OPEN_MODAL } from '../
 import { chooseFromMenu, openOverviewEditing } from '../helpers/live'
 import { exercisePicker } from '../helpers/picker'
 import { renderAt } from '../helpers/renderAt'
-import { dailyRoutine, exercise, oct, open, reps, seconds, workout } from '../helpers/workouts'
+import { dailyRoutine, exercise, oct, open, reps, routine, seconds, workout } from '../helpers/workouts'
 
 const session = workout({
   id: 'w1',
@@ -99,6 +99,17 @@ describe('day sheet names', () => {
     await resetDb()
     await saveRoutine(drills)
     await saveRoutine(stretches)
+  })
+
+  it('names the section order sheet "סידור החלקים"', async () => {
+    const legs = routine('r1', 'רגליים', [[{ name: 'סקוואט', target: reps(12) }]])
+
+    await saveRoutine({ ...legs, sections: [...legs.sections, { id: 's2', name: 'מתיחות', sets: 1, items: [] }] })
+    renderAt('/tabs/routines/r1')
+
+    fireEvent.click(await screen.findByText('סידור החלקים', { selector: 'ion-label' }))
+
+    await expectOpenSheets(['סידור החלקים'])
   })
 
   it('names each day’s sheet with that day', async () => {

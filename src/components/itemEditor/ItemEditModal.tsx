@@ -34,6 +34,7 @@ interface Props {
   showStartWeight?: boolean
   onChange: (id: string, change: Change<RoutineItem>) => void
   onDelete: (id: string) => void
+  onAddBefore: (id: string) => void
   onAddAfter: (id: string) => void
   onReplace: (id: string, exerciseIndex: number) => void
   onClose: () => void
@@ -41,7 +42,7 @@ interface Props {
 
 type FormProps = Omit<Props, 'editing' | 'onClose'> & ItemInSection & { showStartWeight: boolean }
 
-function ItemForm({ item, sectionSets, showStartWeight, onChange, onDelete, onAddAfter, onReplace }: FormProps) {
+function ItemForm({ item, sectionSets, showStartWeight, onChange, onDelete, onAddBefore, onAddAfter, onReplace }: FormProps) {
   function changeExercise(index: number, change: Change<RoutineExercise>) {
     onChange(item.id, (current) => ({
       ...current,
@@ -86,6 +87,10 @@ function ItemForm({ item, sectionSets, showStartWeight, onChange, onDelete, onAd
         </IonItem>
       </IonList>
       <IonList inset>
+        <IonItem button detail={false} onClick={() => onAddBefore(item.id)}>
+          <IonIcon slot="start" color="primary" icon={addCircle} aria-hidden="true" />
+          <IonLabel color="primary">{ITEM_EDITOR_COPY.addExerciseBefore}</IonLabel>
+        </IonItem>
         <IonItem button detail={false} onClick={() => onAddAfter(item.id)}>
           <IonIcon slot="start" color="primary" icon={addCircle} aria-hidden="true" />
           <IonLabel color="primary">{ITEM_EDITOR_COPY.addExerciseAfter}</IonLabel>

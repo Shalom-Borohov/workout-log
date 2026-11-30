@@ -11,6 +11,7 @@ import {
   canRemoveItem,
   editItem,
   insertItemsAfter,
+  insertItemsBefore,
   locateItem,
   removeItem,
 } from '../../domain/workoutStructure'
@@ -26,7 +27,9 @@ export function useOverviewEditor(workout: Workout, previous: PreviousExerciseLo
     onEdit((current) =>
       'section' in target
         ? addItems(current, target.section, items, previousExercises)
-        : insertItemsAfter(current, target.after, items, previousExercises),
+        : 'before' in target
+          ? insertItemsBefore(current, target.before, items, previousExercises)
+          : insertItemsAfter(current, target.after, items, previousExercises),
     )
   }
 
