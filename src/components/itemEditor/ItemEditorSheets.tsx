@@ -20,6 +20,7 @@ export function ItemEditorSheets({ flow, editing, showStartWeight, onChange, onD
         showStartWeight={showStartWeight}
         onChange={onChange}
         onDelete={onDelete}
+        onAddBefore={flow.addBefore}
         onAddAfter={flow.addAfter}
         onReplace={flow.replace}
         onClose={flow.sheetClosed}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { NO_HISTORY, type PreviousExerciseLookup } from '../../src/domain/progress'
 import type { RoutineItem, Workout } from '../../src/domain/types'
-import { insertItemsAfter } from '../../src/domain/workoutStructure'
+import { insertItemsAfter, insertItemsBefore } from '../../src/domain/workoutStructure'
 import { done, exercise, oct, open, reps, routineExercise } from '../helpers/workouts'
 
 const squatHistory: PreviousExerciseLookup = ({ name }) => ({
@@ -56,5 +56,27 @@ describe('insertItemsAfter', () => {
 
   it('leaves the workout as it is when the item is gone', () => {
     expect(insertItemsAfter(session, 'gone', [squat], NO_HISTORY)).toBe(session)
+  })
+})
+
+describe('insertItemsBefore', () => {
+  it('puts the items right before the given one, in order, in its section', () => {
+    const second = { ...squat, id: 'second' }
+
+    expect(ids(insertItemsBefore(session, 'c', [squat, second], NO_HISTORY))).toEqual([['a'], ['b', 'new', 'second', 'c']])
+  })
+
+  it('before the first item of a section, starts that section', () => {
+    expect(ids(insertItemsBefore(session, 'b', [squat], NO_HISTORY))).toEqual([['a'], ['new', 'b', 'c']])
+  })
+
+  it("takes the most common set count of the item's section, prefilled from history", () => {
+    const added = insertItemsBefore(session, 'b', [squat], squatHistory).sections[1].items[0]
+
+    expect(added.exercises[0].sets).toEqual([open(60, 8), open(60, 8)])
+  })
+
+  it('leaves the workout as it is when the item is gone', () => {
+    expect(insertItemsBefore(session, 'gone', [squat], NO_HISTORY)).toBe(session)
   })
 })

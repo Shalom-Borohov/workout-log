@@ -37,4 +37,13 @@ describe('trendGeometry', () => {
 
     expect(trendGeometry(points).path).toBe('M8 68 L312 68')
   })
+
+  it('draws sessions that started at the same time through the middle of the width', () => {
+    const points = [
+      { startedAt: 5, weight: 55 },
+      { startedAt: 5, weight: 60 },
+    ]
+
+    expect(trendGeometry(points).path).toBe('M160 104 L160 32')
+  })
 })

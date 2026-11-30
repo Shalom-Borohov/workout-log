@@ -3,6 +3,7 @@ import {
   type Change,
   DEFAULT_SETS,
   insertAfter,
+  insertBefore,
   itemSets,
   moveItem as moveInList,
   newItem,
@@ -51,14 +52,28 @@ export function addItems(workout: Workout, sectionIndex: number, routineItems: R
   return mapItems(workout, sectionIndex, (items) => [...items, ...added])
 }
 
-export function insertItemsAfter(workout: Workout, afterId: string, routineItems: RoutineItem[], previous: PreviousExerciseLookup): Workout {
-  const located = locateItem(workout, afterId)
+function insertItemsBeside(
+  workout: Workout,
+  neighbourId: string,
+  routineItems: RoutineItem[],
+  previous: PreviousExerciseLookup,
+  insert: typeof insertAfter,
+): Workout {
+  const located = locateItem(workout, neighbourId)
   if (!located) {
     return workout
   }
   const added = workoutItems(routineItems, workout.sections[located.ref.section], previous)
 
-  return mapItems(workout, located.ref.section, (items) => insertAfter(items, afterId, added))
+  return mapItems(workout, located.ref.section, (items) => insert(items, neighbourId, added))
+}
+
+export function insertItemsAfter(workout: Workout, afterId: string, routineItems: RoutineItem[], previous: PreviousExerciseLookup): Workout {
+  return insertItemsBeside(workout, afterId, routineItems, previous, insertAfter)
+}
+
+export function insertItemsBefore(workout: Workout, beforeId: string, routineItems: RoutineItem[], previous: PreviousExerciseLookup): Workout {
+  return insertItemsBeside(workout, beforeId, routineItems, previous, insertBefore)
 }
 
 export function mapItems(workout: Workout, sectionIndex: number, change: (items: WorkoutItem[]) => WorkoutItem[]): Workout {

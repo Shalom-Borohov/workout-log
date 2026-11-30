@@ -20,6 +20,13 @@ const squats = (finishedAt: number | null, sets = 3) =>
     exercises: [exercise('סקוואט', Array.from({ length: sets }, () => open(60, 10)))],
   })
 
+const squatThenRow = workout({
+  id: 'w1',
+  startedAt: oct(26),
+  finishedAt: null,
+  exercises: [exercise('סקוואט', [open(60, 10)]), exercise('חתירה', [open(30, 12)])],
+})
+
 beforeEach(async () => {
   await resetDb()
 })
@@ -63,6 +70,32 @@ describe('live rest timer', () => {
     await tick(user, 2)
 
     expect(screen.getByRole('timer')).toHaveTextContent('1:15')
+  })
+
+  it('keeps the rest running when a set is un-ticked', async () => {
+    await saveWorkout(squats(null))
+    const user = userEvent.setup()
+    renderAt('/tabs/timeline/workout/w1')
+
+    await tick(user, 1)
+    vi.setSystemTime(Date.now() + 20_000)
+    await user.click(await screen.findByRole('button', { name: 'סקוואט סט 1', pressed: true }))
+    await openRest(user)
+
+    expect(screen.getByRole('timer')).toHaveTextContent('0:40')
+  })
+
+  it('restarts the rest at full length when the next set is ticked', async () => {
+    await saveWorkout(squats(null))
+    const user = userEvent.setup()
+    renderAt('/tabs/timeline/workout/w1')
+
+    await tick(user, 1)
+    vi.setSystemTime(Date.now() + 20_000)
+    await tick(user, 2)
+    await openRest(user)
+
+    expect(screen.getByRole('timer')).toHaveTextContent('1:00')
   })
 
   it('plays a sound and marks the timer when the rest is over', async () => {
@@ -203,15 +236,19 @@ describe('live rest timer', () => {
     await waitFor(() => expect(restButton()).toBeNull())
   })
 
+  it('does not start a rest when skipping an exercise with more to do', async () => {
+    await saveWorkout(squatThenRow)
+    const user = userEvent.setup()
+    renderAt('/tabs/timeline/workout/w1')
+
+    await user.click(await cardButton('דלג'))
+
+    expect(await heading('חתירה')).toBeInTheDocument()
+    expect(restButton()).toBeNull()
+  })
+
   it('stops a running rest when skipping the last exercise left', async () => {
-    await saveWorkout(
-      workout({
-        id: 'w1',
-        startedAt: oct(26),
-        finishedAt: null,
-        exercises: [exercise('סקוואט', [open(60, 10)]), exercise('חתירה', [open(30, 12)])],
-      }),
-    )
+    await saveWorkout(squatThenRow)
     const user = userEvent.setup()
     renderAt('/tabs/timeline/workout/w1')
 

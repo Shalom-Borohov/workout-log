@@ -14,15 +14,16 @@ import {
   IonToggle,
   IonToolbar,
 } from '@ionic/react'
-import { addCircle } from 'ionicons/icons'
+import { addCircle, swapVertical } from 'ionicons/icons'
+import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { commitName } from '../../components/commitName'
 import { COMMON_COPY } from '../../copy/common'
 import { ROUTINES_COPY } from './copy'
 import { useRoutine } from '../../data/hooks'
 import { setRoutineDaily, updateRoutine } from '../../data/repo'
-import { type Change, newSection, removeSection, updateSection } from '../../domain/routineEdit'
-import type { Routine } from '../../domain/types'
+import { arrangeSections, type Change, newSection, removeSection, updateSection } from '../../domain/routineEdit'
+import type { Routine, RoutineSection } from '../../domain/types'
 import { useConfirmDelete } from '../../hooks/useConfirmDelete'
 import { useSave } from '../../hooks/useSave'
 import type { RoutineHostPath } from '../../navigation/paths'
@@ -30,19 +31,28 @@ import { ItemEditorSheets } from '../../components/itemEditor/ItemEditorSheets'
 import { DrillColorPicker } from './DrillColorPicker'
 import { RoutineEditActions } from './RoutineEditActions'
 import { SectionEditor } from './SectionEditor'
+import { SectionOrderSheet } from './SectionOrderSheet'
 import { useRoutineItemEditor } from './useRoutineItemEditor'
 import './routines.css'
+
+const MIN_SECTIONS_TO_ARRANGE = 2
 
 function RoutineEditor({ routine, tab }: { routine: Routine; tab: RoutineHostPath }) {
   const confirmDelete = useConfirmDelete()
   const { save } = useSave()
   const edit = (change: Change<Routine>) => void save(() => updateRoutine(routine.id, change))
   const items = useRoutineItemEditor(routine, edit)
+  const [arranging, setArranging] = useState(false)
 
   function addSection() {
     const section = newSection(crypto.randomUUID(), ROUTINES_COPY.newSection)
 
     edit((current) => ({ ...current, sections: [...current.sections, section] }))
+  }
+
+  function arrange(arranged: RoutineSection[]) {
+    setArranging(false)
+    edit((current) => ({ ...current, sections: arrangeSections(current.sections, arranged) }))
   }
 
   function rename(name: string) {
@@ -98,8 +108,20 @@ function RoutineEditor({ routine, tab }: { routine: Routine; tab: RoutineHostPat
           <IonIcon slot="start" color="primary" icon={addCircle} aria-hidden="true" />
           <IonLabel color="primary">{ROUTINES_COPY.addSection}</IonLabel>
         </IonItem>
+        {routine.sections.length >= MIN_SECTIONS_TO_ARRANGE && (
+          <IonItem button detail={false} onClick={() => setArranging(true)}>
+            <IonIcon slot="start" color="primary" icon={swapVertical} aria-hidden="true" />
+            <IonLabel color="primary">{ROUTINES_COPY.arrangeSections}</IonLabel>
+          </IonItem>
+        )}
       </IonList>
       <RoutineEditActions routine={routine} tab={tab} />
+      <SectionOrderSheet
+        isOpen={arranging}
+        sections={routine.sections}
+        onDone={arrange}
+        onClose={() => setArranging(false)}
+      />
       <ItemEditorSheets flow={items.flow} editing={items.editing} onChange={items.change} onDelete={items.remove} />
     </>
   )

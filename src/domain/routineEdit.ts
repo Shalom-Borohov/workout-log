@@ -24,6 +24,13 @@ export function removeSection(routine: Routine, id: string): Routine {
   return { ...routine, sections: routine.sections.filter((section) => section.id !== id) }
 }
 
+export function arrangeSections(stored: RoutineSection[], arranged: RoutineSection[]): RoutineSection[] {
+  const arrangedIds = new Set(arranged.map((section) => section.id))
+  const unseen = stored.filter((section) => !arrangedIds.has(section.id))
+
+  return [...arranged.map((section) => stored.find((storedSection) => storedSection.id === section.id) ?? section), ...unseen]
+}
+
 export interface ItemInSection {
   item: RoutineItem
   sectionSets: number
@@ -59,6 +66,12 @@ export function insertAfter<T extends { id: string }>(list: T[], afterId: string
   return index === -1 ? list : [...list.slice(0, index + 1), ...added, ...list.slice(index + 1)]
 }
 
+export function insertBefore<T extends { id: string }>(list: T[], beforeId: string, added: T[]): T[] {
+  const index = list.findIndex((entry) => entry.id === beforeId)
+
+  return index === -1 ? list : [...list.slice(0, index), ...added, ...list.slice(index)]
+}
+
 function withSetsOf(neighbour: RoutineItem | undefined, items: RoutineItem[]): RoutineItem[] {
   const sets = neighbour === undefined ? null : neighbour.sets
 
@@ -69,17 +82,25 @@ export function appendItems(section: RoutineSection, items: RoutineItem[]): Rout
   return { ...section, items: [...section.items, ...withSetsOf(section.items.at(-1), items)] }
 }
 
-export function addItemsAfter(routine: Routine, afterId: string, items: RoutineItem[]): Routine {
+function addItemsBeside(routine: Routine, neighbourId: string, items: RoutineItem[], insert: typeof insertAfter): Routine {
   return {
     ...routine,
     sections: routine.sections.map((section) => {
-      const neighbour = section.items.find((item) => item.id === afterId)
+      const neighbour = section.items.find((item) => item.id === neighbourId)
 
       return neighbour === undefined
         ? section
-        : { ...section, items: insertAfter(section.items, afterId, withSetsOf(neighbour, items)) }
+        : { ...section, items: insert(section.items, neighbourId, withSetsOf(neighbour, items)) }
     }),
   }
+}
+
+export function addItemsAfter(routine: Routine, afterId: string, items: RoutineItem[]): Routine {
+  return addItemsBeside(routine, afterId, items, insertAfter)
+}
+
+export function addItemsBefore(routine: Routine, beforeId: string, items: RoutineItem[]): Routine {
+  return addItemsBeside(routine, beforeId, items, insertBefore)
 }
 
 export function replaceExercise(item: RoutineItem, exerciseIndex: number, exercise: RoutineExercise): RoutineItem {

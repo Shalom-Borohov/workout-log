@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addItemsAfter, appendItems, replaceExercise } from '../../src/domain/routineEdit'
+import { addItemsAfter, addItemsBefore, appendItems, replaceExercise } from '../../src/domain/routineEdit'
 import type { Routine, RoutineItem, RoutineSection } from '../../src/domain/types'
 import { reps, routineExercise, seconds } from '../helpers/workouts'
 
@@ -79,6 +79,31 @@ describe('addItemsAfter', () => {
 
   it('leaves the routine as it is for an unknown item', () => {
     expect(addItemsAfter(legs, 'missing', [picked('n1')])).toEqual(legs)
+  })
+})
+
+describe('addItemsBefore', () => {
+  it('inserts the items right before the item, in order, with that item’s sets', () => {
+    expect(sectionItems(addItemsBefore(legs, 'i1', [picked('n1'), picked('n2')]))).toEqual([
+      { id: 'n1', sets: 5 },
+      { id: 'n2', sets: 5 },
+      { id: 'i1', sets: 5 },
+      { id: 'i2', sets: null },
+      { id: 'i3', sets: 2 },
+    ])
+  })
+
+  it('before a pair, goes before the whole pair and keeps the section default', () => {
+    expect(sectionItems(addItemsBefore(legs, 'i2', [picked('n1')]))).toEqual([
+      { id: 'i1', sets: 5 },
+      { id: 'n1', sets: null },
+      { id: 'i2', sets: null },
+      { id: 'i3', sets: 2 },
+    ])
+  })
+
+  it('leaves the routine as it is for an unknown item', () => {
+    expect(addItemsBefore(legs, 'missing', [picked('n1')])).toEqual(legs)
   })
 })
 

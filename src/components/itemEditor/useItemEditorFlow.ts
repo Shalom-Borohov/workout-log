@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { type Change, namedOrDefault, newExercise, newItem, replaceExercise } from '../../domain/routineEdit'
 import type { RoutineExercise, RoutineItem } from '../../domain/types'
 
-export type AddTarget<Section> = { section: Section } | { after: string }
+export type AddTarget<Section> = { section: Section } | { after: string } | { before: string }
 
 type PickerRequest<Section> =
   | { mode: 'add'; target: AddTarget<Section> }
@@ -15,6 +15,7 @@ export type ExerciseReplace = (id: string, exerciseIndex: number, exercise: Rout
 export interface ItemSheetsFlow {
   picking: boolean
   pickerMode: PickerMode
+  addBefore: (id: string) => void
   addAfter: (id: string) => void
   replace: (id: string, exerciseIndex: number) => void
   sheetClosed: () => void
@@ -104,6 +105,7 @@ export function useItemEditorFlow<Section>(
     picking,
     pickerMode: request === null ? 'add' : request.mode,
     addTo: (section) => showPicker({ mode: 'add', target: { section } }),
+    addBefore: (id) => requestFromSheet({ mode: 'add', target: { before: id } }),
     addAfter: (id) => requestFromSheet({ mode: 'add', target: { after: id } }),
     replace: (id, exerciseIndex) => requestFromSheet({ mode: 'replace', id, exerciseIndex }),
     sheetClosed,
