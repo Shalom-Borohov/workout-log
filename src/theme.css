@@ -113,7 +113,6 @@ body {
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  font-variant-numeric: tabular-nums;
 }
 
 input,
@@ -204,7 +203,7 @@ ion-label p {
   font-size: 0.9375rem;
   line-height: 1.4;
   color: var(--app-label-secondary);
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 ion-toolbar ion-button {

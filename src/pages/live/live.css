@@ -8,6 +8,7 @@
   font-size: 12px;
   font-weight: 400;
   line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
 
 .live-progress {
@@ -196,6 +197,7 @@
   --padding-bottom: 0;
   --placeholder-color: var(--app-label-tertiary);
   --placeholder-opacity: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .stepper-unit {

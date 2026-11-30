@@ -54,6 +54,7 @@
   text-align: center;
   font-size: 22px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .rest-note {
