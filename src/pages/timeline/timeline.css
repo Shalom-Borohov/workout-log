@@ -38,6 +38,7 @@ ion-tabs:has(.ion-page:not(.ion-page-hidden) > .timeline-footer) ion-tab-bar {
 
 .active-workout-clock {
   margin-inline-start: 0.75rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .active-workout ion-icon[slot='end'] {

@@ -322,6 +322,7 @@ Replaces Apple Notes workout notes. iPhone-only PWA that behaves like a native a
     - A workout's sections are unchanged: a workout can still only delete an empty section (items 107 and 114). With one section there is no "סידור החלקים". "הוספת חלק" still adds at the end, and the row appears.
     - Known gap: dragging an exercise within a section, in the routine editor and in a workout's "עריכה", still has no tap path.
     - Why: the owner asked to add a section at the start and to move sections (issue #130). A separate sheet keeps the editor to one extra row (principle 10), and the iOS edit list is the native way to reorder (principle 2).
+124. **Digits and paragraph wrapping (added 2026-11-29, issue #132):** numbers that change while you watch them use fixed-width digits, so they don't jitter: the elapsed clock in the live header and on the ציר זמן banner, the rest countdown, the live stepper values and the set-count stepper. Every other number uses the system font's normal digits, as iOS does. Empty-state paragraphs wrap with `text-wrap: pretty`. Why: an unslop audit (rules TY-1 and KR-7). SF's digits are proportional by default, and iOS switches to monospaced digits only for values that update in place. Balanced wrapping is for short headings and leaves paragraphs with uneven breaks; Safari 26 supports `pretty`, and older versions ignore it and wrap normally (the owner chose this on 2026-11-29).
 
 ## Assumptions (accepted by the user)
 

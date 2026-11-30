@@ -9,6 +9,7 @@
   font-size: 1.0625rem;
   text-align: center;
   color: var(--app-label-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .count-stepper {
