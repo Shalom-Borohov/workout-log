@@ -41,6 +41,7 @@ export const COMMON_COPY = {
   durationMinutes: 'משך (דקות)',
   routineName: 'שם האימון',
   exerciseName: 'שם התרגיל',
+  exerciseActions: 'פעולות לתרגיל',
   newRoutine: 'אימון חדש',
   emptyRoutine: 'אימון ריק',
   pasteNote: 'הדבקת פתק',

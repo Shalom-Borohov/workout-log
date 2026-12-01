@@ -34,10 +34,12 @@ Code is in three layers, and dependencies point downward only:
   - `workoutReplace.ts`: "החלפת תרגיל" in a workout, which splits an exercise with ticked sets and marks the ticked part (`replacedBy`, spec item 119).
   - `routineEdit.ts`: routine editor operations.
   - `routineFromWorkout.ts`: an edited workout → routine (for "עדכון"/"שמירה כאימון חדש" at סיום), and `matchesRoutine` for whether to offer it.
+  - `flatExercises.ts`: exercises whose best set hasn't moved, for "בלי שינוי" in תרגילים (spec item 126).
   - `timeline.ts`: week grouping.
   - `format.ts`: display formatting.
 - `src/data/`:
-  - `db.ts`: the Dexie database (`routines`, `workouts`, `dailyLogs`, `exerciseAreas`, `activityDetails`, and `settings` for the background photo and backup status).
+  - `db.ts`: the Dexie database (`routines`, `workouts`, `dailyLogs`, `exerciseAreas`, `activityDetails`, and `settings` for the background photo, backup status and hidden flat exercises).
+  - `hiddenFlat.ts`: exercises hidden from "בלי שינוי", each until its best changes. Kept in `settings`, not in backups.
   - `activityDetails.ts`: notes and locations per activity. No screen uses it since the rollback to the 1.17.0 app (spec item 106); backups and restore still carry the table, and issue #99 brings the screen back.
   - `migrate.ts`: `Legacy*` types and `upgrade*` functions, shared by the Dexie upgrade and backup import.
   - `repo.ts`: thin write and query functions.
