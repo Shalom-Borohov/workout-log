@@ -34,7 +34,7 @@ Code is in three layers, and dependencies point downward only:
   - `workoutReplace.ts`: "החלפת תרגיל" in a workout, which splits an exercise with ticked sets and marks the ticked part (`replacedBy`, spec item 119).
   - `routineEdit.ts`: routine editor operations.
   - `routineFromWorkout.ts`: an edited workout → routine (for "עדכון"/"שמירה כאימון חדש" at סיום), and `matchesRoutine` for whether to offer it.
-  - `flatExercises.ts`: exercises whose best set hasn't moved, for "בלי שינוי" in תרגילים (spec item 125).
+  - `flatExercises.ts`: exercises whose best set hasn't moved, for "בלי שינוי" in תרגילים (spec item 126).
   - `timeline.ts`: week grouping.
   - `format.ts`: display formatting.
 - `src/data/`:

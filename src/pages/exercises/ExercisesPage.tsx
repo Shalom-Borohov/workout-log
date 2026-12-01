@@ -11,6 +11,7 @@ import {
 } from '@ionic/react'
 import { useMemo } from 'react'
 import { EmptyState } from '../../components/EmptyState'
+import { nameSearchField } from '../../components/searchField'
 import { BODY_AREA_COPY } from '../../copy/bodyAreas'
 import { COMMON_COPY } from '../../copy/common'
 import { EXERCISES_COPY } from './copy'
@@ -51,6 +52,7 @@ export function ExercisesPage() {
           </IonToolbar>
           <IonToolbar>
             <IonSearchbar
+              ref={nameSearchField}
               placeholder={COMMON_COPY.search}
               value={search.query}
               onIonInput={(event) => search.onInput(event.detail)}

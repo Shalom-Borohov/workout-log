@@ -5,6 +5,7 @@ export const ROUTINES_COPY = {
   emptyRoutineHint: 'מוסיפים חלקים ותרגילים בעצמכם',
   addRoutine: 'הוספת אימון',
   start: 'התחל',
+  startRoutine: (name: string) => `התחל ${name}`,
   dailyToggle: 'אימון יומי',
   dailyHint: 'אימון יומי לא מתחילים: הוא עובר ללשונית יומי, ושם מסמנים את הימים שעשיתם אותו.',
   duplicate: 'שכפול',

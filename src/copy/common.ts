@@ -24,6 +24,8 @@ export const COMMON_COPY = {
   done: 'סיום',
   close: 'סגירה',
   search: 'חיפוש',
+  clearSearch: 'ניקוי החיפוש',
+  resizeSheet: 'שינוי גודל',
   back: 'חזרה',
   timeline: 'ציר זמן',
   routines: 'אימונים',
