@@ -2,6 +2,13 @@ import type { Release } from '../domain/releases'
 
 export const CHANGELOG: Release[] = [
   {
+    version: '4.5.0',
+    features: [
+      'בלשונית תרגילים, ״בלי שינוי״ מראה תרגילים שהסט הטוב ביותר שלהם לא השתנה 4 שבועות או יותר. אפשר להסתיר תרגיל בהחלקה',
+    ],
+    fixes: [],
+  },
+  {
     version: '4.4.0',
     features: [
       'בעריכת תרגיל, ״הוספת תרגיל לפני״ מוסיף תרגילים לפניו, גם בתחילת חלק',

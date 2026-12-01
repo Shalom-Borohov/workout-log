@@ -16,6 +16,8 @@ import { formatDay, formatSets } from '../../domain/format'
 import { exerciseHistory, recordSessionId, weightTrend } from '../../domain/progress'
 import { EXERCISES_PATH } from '../../navigation/paths'
 import { BodyAreaRow } from './BodyAreaRow'
+import { FlatMenuButton } from './FlatMenuButton'
+import { useFlatExercises } from './useFlatExercises'
 import { MIN_TREND_POINTS } from './trendGeometry'
 import { WeightChart } from './WeightChart'
 import './exercises.css'
@@ -25,6 +27,7 @@ export function ExerciseHistory({ name }: { name: string }) {
   const sessions = workouts ? exerciseHistory(workouts, name) : []
   const record = recordSessionId(sessions)
   const trend = weightTrend(sessions)
+  const flat = useFlatExercises()?.find((entry) => entry.name === name)
 
   return (
     <>
@@ -34,6 +37,11 @@ export function ExerciseHistory({ name }: { name: string }) {
             <IonBackButton text={COMMON_COPY.back} defaultHref={EXERCISES_PATH} />
           </IonButtons>
           <IonTitle>{name}</IonTitle>
+          {flat && (
+            <IonButtons slot="end">
+              <FlatMenuButton flat={flat} />
+            </IonButtons>
+          )}
         </IonToolbar>
       </IonHeader>
       <IonContent fullscreen>

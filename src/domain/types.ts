@@ -147,4 +147,14 @@ export interface RestoreCopySetting extends DataSnapshot {
   status: BackupStatus
 }
 
-export type Setting = BackgroundSetting | BackupSetting | RestoreUndoSetting | RestoreCopySetting
+export interface HiddenFlat {
+  name: string
+  bestWorkoutId: string
+}
+
+export interface HiddenFlatSetting {
+  key: 'hiddenFlat'
+  exercises: HiddenFlat[]
+}
+
+export type Setting = BackgroundSetting | BackupSetting | RestoreUndoSetting | RestoreCopySetting | HiddenFlatSetting
