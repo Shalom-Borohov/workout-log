@@ -268,7 +268,7 @@ describe('taps right after the page scrolls to the next set', () => {
   let now = WELL_PAST_ANY_EARLIER_SCROLL_MS
 
   beforeEach(() => {
-    now = performance.now() + WELL_PAST_ANY_EARLIER_SCROLL_MS
+    now = Math.max(now, performance.now()) + WELL_PAST_ANY_EARLIER_SCROLL_MS
     vi.spyOn(performance, 'now').mockImplementation(() => now)
     Object.defineProperty(document, 'getAnimations', { configurable: true, value: () => [] })
     release = guardTapsDuringTransitions(document)
