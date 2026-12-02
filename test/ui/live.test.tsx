@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../src/data/db'
 import { saveWorkout } from '../../src/data/repo'
 import { resetDb, savedWorkout } from '../helpers/db'
-import { alertPresented, ionChange, ionInput, visibleAll } from '../helpers/ionic'
+import { alertPresented, buttonByLabel, ionChange, ionInput, visibleAll } from '../helpers/ionic'
 import { currentPath, renderAt } from '../helpers/renderAt'
 import { done, exercise, oct, open, seconds, workout } from '../helpers/workouts'
 import { userEvent } from '@testing-library/user-event'
@@ -120,7 +120,7 @@ describe('live workout', () => {
     const user = userEvent.setup()
     renderAt('/tabs/timeline/workout/w1')
 
-    await user.click(await screen.findByLabelText('כל התרגילים'))
+    await user.click(await buttonByLabel('כל התרגילים'))
     const rows = await screen.findAllByText(/סקוואט|לחיצת חזה|חתירה/, { selector: 'ion-modal ion-item ion-label' })
 
     expect(rows.map((row) => row.textContent)).toEqual(['סקוואט', 'לחיצת חזה', 'חתירה'])

@@ -4,7 +4,7 @@ import { db } from '../../src/data/db'
 import { finishedWorkouts, saveRoutine, saveWorkout } from '../../src/data/repo'
 import { startWorkout } from '../../src/domain/progress'
 import { resetDb, savedWorkout } from '../helpers/db'
-import { ionChange, ionField } from '../helpers/ionic'
+import { buttonByLabel, ionChange, ionField } from '../helpers/ionic'
 import { renderAt } from '../helpers/renderAt'
 import { done, exercise, oct, reps, routine, workout } from '../helpers/workouts'
 
@@ -94,7 +94,7 @@ describe('an exercise name in a workout', () => {
       workout({ id: 'w1', startedAt: oct(26), finishedAt: null, exercises: [exercise('סקוואט', [done(60, 10)]), exercise('חתירה', [done(30, 10)])] }),
     )
     renderAt('/tabs/timeline/workout/w1')
-    fireEvent.click(await screen.findByLabelText('כל התרגילים'))
+    fireEvent.click(await buttonByLabel('כל התרגילים'))
     fireEvent.click(await screen.findByText('עריכה', { selector: 'ion-modal ion-button' }))
     fireEvent.click(await screen.findByText('סקוואט', { selector: 'ion-modal ion-item ion-label' }))
 
