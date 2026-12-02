@@ -24,7 +24,7 @@ export function LiveHeader({ title, startedAt, progress, restTimer, onMenu, onFi
     <IonHeader>
       <IonToolbar>
         <IonButtons slot="start">
-          <IonButton aria-label={LIVE_COPY.exerciseActions} onClick={onMenu}>
+          <IonButton aria-label={COMMON_COPY.exerciseActions} onClick={onMenu}>
             <IonIcon slot="icon-only" icon={ellipsisHorizontal} aria-hidden="true" />
           </IonButton>
           {rest && <RestButton rest={rest} onToggle={peek.toggle} />}

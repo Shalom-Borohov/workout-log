@@ -5,6 +5,7 @@ import { background } from './background'
 import { backupStatus } from './backupStatus'
 import { db } from './db'
 import { exerciseAreaMap } from './exerciseAreas'
+import { hiddenFlat } from './hiddenFlat'
 import { activeWorkout, dailyLogs, finishedRecords, finishedWorkouts } from './repo'
 import { restoreUndo } from './restore'
 
@@ -52,6 +53,10 @@ export function useRestoreUndo(now: number) {
 
 export function useExerciseAreas() {
   return useLiveQuery(exerciseAreaMap)
+}
+
+export function useHiddenFlat() {
+  return useLiveQuery(hiddenFlat)
 }
 
 export function useBackground() {

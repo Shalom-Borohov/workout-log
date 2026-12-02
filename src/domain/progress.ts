@@ -125,7 +125,7 @@ function weightRank(weight: number | null): number {
   return weight === null ? -Infinity : weight
 }
 
-function beats(candidate: SetLog, current: SetLog): boolean {
+export function beats(candidate: SetLog, current: SetLog): boolean {
   const candidateWeight = weightRank(candidate.weight)
   const currentWeight = weightRank(current.weight)
 

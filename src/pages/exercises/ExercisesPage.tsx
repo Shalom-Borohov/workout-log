@@ -11,6 +11,7 @@ import {
 } from '@ionic/react'
 import { useMemo } from 'react'
 import { EmptyState } from '../../components/EmptyState'
+import { nameSearchField } from '../../components/searchField'
 import { BODY_AREA_COPY } from '../../copy/bodyAreas'
 import { COMMON_COPY } from '../../copy/common'
 import { EXERCISES_COPY } from './copy'
@@ -19,6 +20,9 @@ import { areaKey, groupByArea } from '../../domain/bodyAreas'
 import { exerciseNames, latestSessions } from '../../domain/progress'
 import { useSearch } from '../../hooks/useSearch'
 import { ExerciseRow } from './ExerciseRow'
+import { FlatGroup } from './FlatGroup'
+import { useFlatExercises } from './useFlatExercises'
+import { useFoldOnTabLeave } from './useFoldOnTabLeave'
 import './exercises.css'
 
 export function ExercisesPage() {
@@ -29,6 +33,10 @@ export function ExercisesPage() {
   const latest = useMemo(() => workouts && latestSessions(workouts), [workouts])
   const areas = useExerciseAreas()
   const names = allNames.filter(search.matches)
+  const flat = useFlatExercises()
+  const shownFlat = flat ? flat.filter((entry) => !entry.hidden) : []
+  const searching = search.query.trim() !== ''
+  const fold = useFoldOnTabLeave()
 
   return (
     <IonPage>
@@ -44,14 +52,19 @@ export function ExercisesPage() {
           </IonToolbar>
           <IonToolbar>
             <IonSearchbar
+              ref={nameSearchField}
               placeholder={COMMON_COPY.search}
               value={search.query}
               onIonInput={(event) => search.onInput(event.detail)}
             />
           </IonToolbar>
         </IonHeader>
+        {latest && areas && flat && !searching && shownFlat.length > 0 && (
+          <FlatGroup entries={shownFlat} expanded={fold.expanded} onExpand={fold.expand} />
+        )}
         {latest &&
           areas &&
+          flat &&
           groupByArea(names, areas).map((group) => (
             <section key={areaKey(group.area)}>
               <IonListHeader>

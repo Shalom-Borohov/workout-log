@@ -25,6 +25,7 @@ import { useNow } from '../../hooks/useNow'
 import { useSearch } from '../../hooks/useSearch'
 import { BodyAreaIcon } from '../bodyArea/BodyAreaIcon'
 import { NamedModal } from '../NamedModal'
+import { nameSearchField } from '../searchField'
 import { FULL_SHEET } from '../sheet'
 import { ITEM_EDITOR_COPY } from './copy'
 import type { PickerMode } from './useItemEditorFlow'
@@ -110,6 +111,7 @@ export function ExercisePicker({ isOpen, mode, onAdd, onCreate, onReplace, onClo
         </IonToolbar>
         <IonToolbar>
           <IonSearchbar
+            ref={nameSearchField}
             placeholder={COMMON_COPY.search}
             value={search.query}
             onIonInput={(event) => search.onInput(event.detail)}

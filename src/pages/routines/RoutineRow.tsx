@@ -70,6 +70,7 @@ export function RoutineRow({ routine, now }: { routine: Routine; now: number }) 
             size="small"
             shape="round"
             className="start-button"
+            aria-label={ROUTINES_COPY.startRoutine(routine.name)}
             disabled={!hasExercises(routine)}
             onClick={start}
           >

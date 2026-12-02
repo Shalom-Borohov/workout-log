@@ -2,7 +2,6 @@ import { COMMON_COPY } from '../../copy/common'
 
 export const LIVE_COPY = {
   editWorkout: 'עריכת אימון',
-  exerciseActions: 'פעולות לתרגיל',
   workoutProgress: 'התקדמות האימון',
   previous: 'הקודם',
   next: 'הבא',

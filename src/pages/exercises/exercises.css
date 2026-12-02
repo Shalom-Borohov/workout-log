@@ -58,6 +58,10 @@
   gap: 6px;
 }
 
+.flat-name {
+  color: var(--app-label-secondary);
+}
+
 .exercise-best {
   font-size: 1.0625rem;
   white-space: nowrap;
