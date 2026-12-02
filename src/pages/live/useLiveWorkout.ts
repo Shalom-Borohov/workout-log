@@ -18,10 +18,8 @@ import {
 import { followIndex } from '../../domain/workoutStructure'
 import { useSave } from '../../hooks/useSave'
 import { recordLastError } from '../../data/lastError'
-import { ignoreTapsFor } from '../../navigation/tapGuard'
+import { DOUBLE_TAP_IGNORED_MS, ignoreTapsFor } from '../../navigation/tapGuard'
 import { useRestTimer } from './useRestTimer'
-
-const AFTER_ADVANCE_TAPS_IGNORED_MS = 300
 
 export type Travel = 'next' | 'prev' | null
 
@@ -119,7 +117,7 @@ export function useLiveWorkout(initial: Workout) {
     const next = nextUnfinished(latest.current, index)
 
     if (next !== null) {
-      ignoreTapsFor(AFTER_ADVANCE_TAPS_IGNORED_MS)
+      ignoreTapsFor(DOUBLE_TAP_IGNORED_MS)
       move(next)
     }
   }

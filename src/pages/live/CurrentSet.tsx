@@ -9,6 +9,7 @@ import { SetCheck } from '../../components/SetCheck'
 import { Stepper } from './Stepper'
 
 interface CurrentSetProps {
+  tileRef?: (element: HTMLElement | null) => void
   title: string
   label: string
   target: Target
@@ -16,12 +17,12 @@ interface CurrentSetProps {
   onChange: (patch: Partial<SetLog>) => void
 }
 
-export function CurrentSet({ title, label, target, set, onChange }: CurrentSetProps) {
+export function CurrentSet({ tileRef, title, label, target, set, onChange }: CurrentSetProps) {
   const unit = amountUnit(target)
   const max = maxAmount(target)
 
   return (
-    <div className="current-set">
+    <div ref={tileRef} className="current-set">
       <span className="current-title">{title}</span>
       <div className="current-steppers">
         {target.kind === 'reps' && (

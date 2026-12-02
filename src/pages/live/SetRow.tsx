@@ -13,6 +13,7 @@ interface SetRowProps {
   target: Target
   set: SetLog
   current: boolean
+  tileRef?: (element: HTMLElement | null) => void
   canRemove: boolean
   onSelect: () => void
   onChange: (patch: Partial<SetLog>) => void
@@ -20,7 +21,7 @@ interface SetRowProps {
   onRemove: () => void
 }
 
-export function SetRow({ title, label, target, set, current, canRemove, onSelect, onChange, onDuplicate, onRemove }: SetRowProps) {
+export function SetRow({ title, label, target, set, current, tileRef, canRemove, onSelect, onChange, onDuplicate, onRemove }: SetRowProps) {
   const sliding = useRef<HTMLIonItemSlidingElement>(null)
 
   function act(action: () => void) {
@@ -32,7 +33,7 @@ export function SetRow({ title, label, target, set, current, canRemove, onSelect
     <IonItemSliding ref={sliding} className="set-sliding">
       {current ? (
         <IonItem className="set-row set-row-current">
-          <CurrentSet title={title} label={label} target={target} set={set} onChange={onChange} />
+          <CurrentSet tileRef={tileRef} title={title} label={label} target={target} set={set} onChange={onChange} />
         </IonItem>
       ) : (
         <IonItem className={set.done ? 'set-row set-done' : 'set-row'}>

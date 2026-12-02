@@ -1,6 +1,7 @@
 import { IonIcon, IonInput } from '@ionic/react'
 import { add, remove } from 'ionicons/icons'
 import { COMMON_COPY } from '../../copy/common'
+import { useSelectAllOnTap } from './useSelectAllOnTap'
 
 interface StepperProps {
   field: string
@@ -15,6 +16,8 @@ interface StepperProps {
 }
 
 export function Stepper({ field, label, value, unit, inputMode, canDecrease, canIncrease, onStep, onType }: StepperProps) {
+  const selectAllOnTap = useSelectAllOnTap()
+
   return (
     <div className="stepper">
       <button
@@ -34,6 +37,7 @@ export function Stepper({ field, label, value, unit, inputMode, canDecrease, can
           inputmode={inputMode}
           placeholder="–"
           value={value}
+          {...selectAllOnTap}
           onIonChange={(event) => typeof event.detail.value === 'string' && onType(event.detail.value)}
         />
         <span className="stepper-unit">{unit}</span>

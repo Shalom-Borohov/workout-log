@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useConfirmDelete } from '../../hooks/useConfirmDelete'
 import { LIVE_COPY } from './copy'
 import type { SetLog, WorkoutItem } from '../../domain/types'
@@ -34,6 +34,7 @@ function stillThere(item: WorkoutItem, { exerciseName, cell: { exercise, set } }
 
 export function useSetSelection(item: WorkoutItem, { onChange, onDuplicate, onRemove }: SetHandlers) {
   const [selected, setSelected] = useState<Selected | null>(null)
+  const currentSet = useRef<HTMLElement | null>(null)
   const confirmDelete = useConfirmDelete()
 
   if (selected !== null && selected.itemId !== item.id) {
@@ -47,6 +48,10 @@ export function useSetSelection(item: WorkoutItem, { onChange, onDuplicate, onRe
 
   return {
     current: selected !== null && stillThere(item, selected) ? selected.cell : firstUndone(item),
+    currentSet,
+    attachCurrentSet: (element: HTMLElement | null) => {
+      currentSet.current = element
+    },
     select: (cell: Cell) => setSelected({ itemId: item.id, exerciseName: item.exercises[cell.exercise].name, cell }),
     change: (exercise: number, set: number, patch: Partial<SetLog>) => {
       if (patch.done === true) {
