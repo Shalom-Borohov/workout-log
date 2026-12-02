@@ -17,6 +17,9 @@ export function setCount(item: WorkoutItem): number {
   return Math.max(...item.exercises.map((exercise) => exercise.sets.length))
 }
 
+export const totalSets = (item: WorkoutItem): number =>
+  item.exercises.reduce((total, exercise) => total + exercise.sets.length, 0)
+
 export function plannedCount(items: WorkoutItem[], item: WorkoutItem): number {
   const leftover = items.find((other) => other.replacedBy?.id === item.id)
 

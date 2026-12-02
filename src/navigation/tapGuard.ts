@@ -2,6 +2,8 @@ import { SECOND_MS } from '../domain/time'
 
 const MAX_TRANSITION_MS = SECOND_MS
 
+export const DOUBLE_TAP_IGNORED_MS = 300
+
 let ignoreTapsUntil = 0
 
 export function ignoreTapsFor(milliseconds: number) {

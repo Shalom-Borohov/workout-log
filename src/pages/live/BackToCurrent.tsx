@@ -1,11 +1,17 @@
+import type { RefObject } from 'react'
 import { LIVE_COPY } from './copy'
 import './controls.css'
 
-export function BackToCurrent({ onBack }: { onBack: () => void }) {
+interface BackToCurrentProps {
+  pill: RefObject<HTMLDivElement | null>
+  onBack: () => void
+}
+
+export function BackToCurrent({ pill, onBack }: BackToCurrentProps) {
   return (
     <>
       <div className="back-to-current-space" />
-      <div slot="fixed" className="back-to-current">
+      <div ref={pill} slot="fixed" className="back-to-current">
         <button type="button" className="plain-button back-to-current-pill" onClick={onBack}>
           {LIVE_COPY.backToCurrent}
         </button>

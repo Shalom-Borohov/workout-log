@@ -1,5 +1,4 @@
 import { IonLabel, IonList, IonListHeader } from '@ionic/react'
-import { Fragment } from 'react'
 import { LIVE_COPY } from './copy'
 import type { WorkoutItem } from '../../domain/types'
 import { setCount } from '../../domain/workoutStructure'
@@ -11,7 +10,11 @@ interface SetRowsProps {
   selection: SetSelection
 }
 
-function ExerciseSetRow({ item, selection, exercise, set }: SetRowsProps & Cell) {
+interface ExerciseSetRowProps extends SetRowsProps, Cell {
+  tileRef?: (element: HTMLElement | null) => void
+}
+
+function ExerciseSetRow({ item, selection, exercise, set, tileRef }: ExerciseSetRowProps) {
   const workoutExercise = item.exercises[exercise]
   const { current } = selection
 
@@ -22,6 +25,7 @@ function ExerciseSetRow({ item, selection, exercise, set }: SetRowsProps & Cell)
       target={workoutExercise.target}
       set={workoutExercise.sets[set]}
       current={current !== undefined && current.exercise === exercise && current.set === set}
+      tileRef={tileRef}
       onSelect={() => selection.select({ exercise, set })}
       canRemove={workoutExercise.sets.length > 1}
       onChange={(patch) => selection.change(exercise, set, patch)}
@@ -35,15 +39,17 @@ function SingleSets(props: SetRowsProps) {
   return (
     <IonList inset>
       {props.item.exercises[0].sets.map((_, set) => (
-        <ExerciseSetRow key={set} {...props} exercise={0} set={set} />
+        <ExerciseSetRow key={set} {...props} exercise={0} set={set} tileRef={props.selection.attachCurrentSet} />
       ))}
     </IonList>
   )
 }
 
 function PairSets(props: SetRowsProps) {
+  const { current, attachCurrentSet } = props.selection
+
   return Array.from({ length: setCount(props.item) }, (_, set) => (
-    <Fragment key={set}>
+    <div key={set} className="pair-set" ref={current?.set === set ? attachCurrentSet : undefined}>
       <IonListHeader>
         <IonLabel>{LIVE_COPY.setNumber(set + 1)}</IonLabel>
       </IonListHeader>
@@ -55,7 +61,7 @@ function PairSets(props: SetRowsProps) {
             ),
         )}
       </IonList>
-    </Fragment>
+    </div>
   ))
 }
 
