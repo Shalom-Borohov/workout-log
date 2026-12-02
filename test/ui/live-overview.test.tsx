@@ -4,7 +4,7 @@ import { db } from '../../src/data/db'
 import { saveRoutine, saveWorkout } from '../../src/data/repo'
 import { freezeDate } from '../helpers/clock'
 import { resetDb, savedWorkout } from '../helpers/db'
-import { alertPresented, ionChange, ionElement, ionEvent, ionField, ionInput, OPEN_MODAL, toasts } from '../helpers/ionic'
+import { alertPresented, buttonByLabel, ionChange, ionElement, ionEvent, ionField, ionInput, OPEN_MODAL, toasts } from '../helpers/ionic'
 import { openOverviewEditing } from '../helpers/live'
 import { addPicked, exercisePicker, pickerRows, pickerSearch } from '../helpers/picker'
 import { renderAt } from '../helpers/renderAt'
@@ -115,7 +115,7 @@ describe('overview editing', () => {
     )
     renderAt('/tabs/timeline/workout/w1')
     fireEvent.click((await screen.findAllByText('סט 2', { selector: '.set-select .set-title' }))[0])
-    fireEvent.click(await screen.findByLabelText('כל התרגילים'))
+    fireEvent.click(await buttonByLabel('כל התרגילים'))
     fireEvent.click(await screen.findByText('עריכה', { selector: 'ion-modal ion-button' }))
 
     fireEvent.click(await screen.findByLabelText('מחיקת סקוואט'))

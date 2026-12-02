@@ -67,7 +67,7 @@ describe('VoiceOver names', () => {
   it('names a half-height sheet grabber and says whether the sheet is expanded', async () => {
     renderAt('/tabs/timeline/workout/w1')
     const presented = modalPresented()
-    fireEvent.click(await screen.findByLabelText('כל התרגילים'))
+    fireEvent.click(await buttonByLabel('כל התרגילים'))
     await presented
     const sheet = await openSheet('תרגילים')
     const grabber = sheet.shadowRoot?.querySelector('[part="handle"]')

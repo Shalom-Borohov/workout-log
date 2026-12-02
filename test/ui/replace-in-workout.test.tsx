@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { beforeEach, expect, it } from 'vitest'
 import { saveWorkout } from '../../src/data/repo'
 import { firstSectionNames, resetDb, savedWorkout } from '../helpers/db'
+import { buttonByLabel } from '../helpers/ionic'
 import { heading, openOverviewEditing } from '../helpers/live'
 import { exercisePicker } from '../helpers/picker'
 import { renderAt } from '../helpers/renderAt'
@@ -50,7 +51,7 @@ it('starts the new exercise at its first set even when a ticked set was chosen o
   renderAt('/tabs/timeline/workout/w1')
   await user.click(await screen.findByText('סט 2'))
   await screen.findByLabelText('סקוואט סט 2 משקל')
-  await user.click(screen.getByLabelText('כל התרגילים'))
+  await user.click(await buttonByLabel('כל התרגילים'))
   await user.click(await screen.findByText('עריכה', { selector: 'ion-modal ion-button' }))
 
   await user.click(await screen.findByText('סקוואט', { selector: 'ion-modal ion-item ion-label' }))

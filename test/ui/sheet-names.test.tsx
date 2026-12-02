@@ -38,7 +38,7 @@ describe('sheet names for VoiceOver', () => {
   it('names the live workout exercise list with its title', async () => {
     renderAt('/tabs/timeline/workout/w1')
 
-    fireEvent.click(await screen.findByLabelText('כל התרגילים'))
+    fireEvent.click(await buttonByLabel('כל התרגילים'))
 
     await expectOpenSheets(['תרגילים'])
   })

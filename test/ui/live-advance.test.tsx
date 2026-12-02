@@ -3,6 +3,7 @@ import { userEvent } from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { saveWorkout } from '../../src/data/repo'
 import { resetDb } from '../helpers/db'
+import { buttonByLabel } from '../helpers/ionic'
 import { cardButton } from '../helpers/live'
 import { renderAt } from '../helpers/renderAt'
 import { done, exercise, oct, open, workout } from '../helpers/workouts'
@@ -20,7 +21,7 @@ const threeItems = (finishedAt: number | null) =>
   })
 
 async function jumpTo(user: ReturnType<typeof userEvent.setup>, name: string) {
-  await user.click(await screen.findByLabelText('כל התרגילים'))
+  await user.click(await buttonByLabel('כל התרגילים'))
   await user.click((await screen.findAllByText(name, { selector: 'ion-modal ion-item ion-label' }))[0])
 }
 

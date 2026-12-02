@@ -1,7 +1,7 @@
 import { act, fireEvent, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { vi } from 'vitest'
-import { actionSheetPresented, ionElement } from './ionic'
+import { actionSheetPresented, buttonByLabel, ionElement } from './ionic'
 import { renderAt } from './renderAt'
 
 type User = ReturnType<typeof userEvent.setup>
@@ -19,7 +19,7 @@ export const openRest = async (user: User) => user.click(await ionElement('ion-b
 export async function openMenu() {
   const presented = actionSheetPresented()
 
-  fireEvent.click(await screen.findByLabelText('פעולות לתרגיל'))
+  fireEvent.click(await buttonByLabel('פעולות לתרגיל'))
   await presented
 
   return Array.from(document.querySelectorAll('.action-sheet-button'), (button) => button.textContent)
@@ -29,7 +29,7 @@ export async function openOverviewEditing() {
   const user = userEvent.setup()
 
   renderAt('/tabs/timeline/workout/w1')
-  await user.click(await screen.findByLabelText('כל התרגילים'))
+  await user.click(await buttonByLabel('כל התרגילים'))
   await user.click(await screen.findByText('עריכה', { selector: 'ion-modal ion-button' }))
 
   return user
