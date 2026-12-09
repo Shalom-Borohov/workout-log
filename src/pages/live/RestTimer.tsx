@@ -9,11 +9,18 @@ import { LIVE_COPY } from './copy'
 import type { Rest } from '../../rest/restClock'
 import './controls.css'
 
-export function RestButton({ rest, onToggle }: { rest: Rest; onToggle: () => void }) {
+interface RestButtonProps {
+  rest: Rest
+  expanded: boolean
+  onToggle: () => void
+}
+
+export function RestButton({ rest, expanded, onToggle }: RestButtonProps) {
   return (
     <IonButton
       className={rest.ended ? 'rest-button rest-ended' : 'rest-button'}
-      aria-label={rest.ended ? LIVE_COPY.restOver : LIVE_COPY.rest}
+      aria-label={rest.ended ? LIVE_COPY.restOver : COMMON_COPY.rest}
+      aria-expanded={expanded ? 'true' : 'false'}
       onClick={onToggle}
     >
       <IonIcon slot="icon-only" icon={rest.ended ? timer : timerOutline} aria-hidden="true" />
@@ -25,11 +32,12 @@ interface RestRowProps {
   rest: Rest
   seconds: number
   sound: boolean
+  showSoundNote: boolean
   onAdjust: (direction: 1 | -1) => void
   onToggleSound: () => void
 }
 
-export function RestRow({ rest, seconds, sound, onAdjust, onToggleSound }: RestRowProps) {
+export function RestRow({ rest, seconds, sound, showSoundNote, onAdjust, onToggleSound }: RestRowProps) {
   const now = useNow(SECOND_MS)
   const secondsLeft = Math.ceil(Math.max(rest.endsAt - now, 0) / SECOND_MS)
 
@@ -49,26 +57,26 @@ export function RestRow({ rest, seconds, sound, onAdjust, onToggleSound }: RestR
           <button
             type="button"
             className="stepper-button"
-            aria-label={COMMON_COPY.decrease(LIVE_COPY.rest)}
+            aria-label={COMMON_COPY.decrease(COMMON_COPY.rest)}
             disabled={seconds <= MIN_REST_SECONDS}
             onClick={() => onAdjust(-1)}
           >
             <IonIcon icon={remove} aria-hidden="true" />
           </button>
-          <span role="timer" className="rest-left">
+          <span role="timer" className={rest.ended ? 'rest-left rest-ended' : 'rest-left'}>
             {formatClock(secondsLeft * SECOND_MS)}
           </span>
           <button
             type="button"
             className="stepper-button"
-            aria-label={COMMON_COPY.increase(LIVE_COPY.rest)}
+            aria-label={COMMON_COPY.increase(COMMON_COPY.rest)}
             onClick={() => onAdjust(1)}
           >
             <IonIcon icon={add} aria-hidden="true" />
           </button>
         </div>
       </div>
-      {sound && <p className="rest-note">{LIVE_COPY.restSoundNeedsScreen}</p>}
+      {sound && showSoundNote && <p className="rest-note">{LIVE_COPY.restSoundNeedsScreen}</p>}
     </IonToolbar>
   )
 }

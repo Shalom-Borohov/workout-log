@@ -12,12 +12,14 @@ export function useRestTimer(workoutId: string) {
   const rest = running?.workoutId === workoutId ? running : null
   const [seconds, setSeconds] = useState(readRestSeconds)
   const [sound, setSound] = useState(readRestSound)
+  const [startCount, setStartCount] = useState(0)
 
   function start() {
     if (sound) {
       unlockRestSound()
     }
     startRest(workoutId, seconds)
+    setStartCount((count) => count + 1)
   }
 
   function adjust(direction: 1 | -1) {
@@ -36,5 +38,5 @@ export function useRestTimer(workoutId: string) {
     saveRestSound(!sound)
   }
 
-  return { rest, seconds, sound, start, adjust, toggleSound }
+  return { rest, seconds, sound, startCount, start, adjust, toggleSound }
 }

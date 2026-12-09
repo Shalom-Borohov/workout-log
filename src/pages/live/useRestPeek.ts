@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
+import { useRestOpen } from '../../data/restSettings'
 
 const REST_PEEK_MS = 5000
 
-export function useRestPeek() {
+export function useRestPeek(startCount: number) {
+  const keepOpen = useRestOpen()
   const [peekedAt, setPeekedAt] = useState<number | null>(null)
+  const [hiddenForStart, setHiddenForStart] = useState<number | null>(null)
 
   useEffect(() => {
     if (peekedAt === null) {
@@ -14,9 +17,23 @@ export function useRestPeek() {
     return () => clearTimeout(timer)
   }, [peekedAt])
 
+  const keep = () => setPeekedAt(Date.now())
+
+  if (keepOpen) {
+    return {
+      peeking: hiddenForStart !== startCount,
+      showSoundNote: peekedAt !== null,
+      toggle: () => setHiddenForStart((hidden) => (hidden === startCount ? null : startCount)),
+      keep: () => {},
+      announceSound: keep,
+    }
+  }
+
   return {
     peeking: peekedAt !== null,
+    showSoundNote: true,
     toggle: () => setPeekedAt((current) => (current === null ? Date.now() : null)),
-    keep: () => setPeekedAt(Date.now()),
+    keep,
+    announceSound: keep,
   }
 }

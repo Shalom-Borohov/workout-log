@@ -7,7 +7,6 @@ export const LIVE_COPY = {
   next: 'הבא',
   allExercises: 'כל התרגילים',
   backToCurrent: 'חזרה לתרגיל הנוכחי',
-  rest: 'מנוחה',
   restOver: 'המנוחה נגמרה',
   restSound: 'צליל בסוף המנוחה',
   restSoundNeedsScreen: 'הצליל נשמע רק כשהמסך דולק והאפליקציה פתוחה',

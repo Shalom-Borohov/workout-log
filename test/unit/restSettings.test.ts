@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { readRestSeconds, readRestSound, saveRestSeconds, saveRestSound } from '../../src/data/restSettings'
+import {
+  readRestOpen,
+  readRestSeconds,
+  readRestSound,
+  saveRestOpen,
+  saveRestSeconds,
+  saveRestSound,
+} from '../../src/data/restSettings'
 
 describe('rest length', () => {
   it('is a minute until one is saved', () => {
@@ -32,5 +39,17 @@ describe('rest length', () => {
     saveRestSound(true)
 
     expect(readRestSound()).toBe(true)
+  })
+
+  it('keeps the rest row hidden until it is set to stay open', () => {
+    expect(readRestOpen()).toBe(false)
+
+    saveRestOpen(true)
+
+    expect(readRestOpen()).toBe(true)
+
+    saveRestOpen(false)
+
+    expect(readRestOpen()).toBe(false)
   })
 })

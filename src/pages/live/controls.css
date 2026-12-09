@@ -57,6 +57,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.rest-left.rest-ended {
+  color: var(--app-up);
+}
+
 .rest-note {
   margin-block: 0 6px;
   margin-inline: 16px;

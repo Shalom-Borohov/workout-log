@@ -53,6 +53,7 @@ export const COMMON_COPY = {
   deleteWorkoutQuestion: 'למחוק את האימון?',
   deleteWorkout: 'מחיקת האימון',
   color: 'צבע',
+  rest: 'מנוחה',
   colorNames: {
     red: 'אדום',
     orange: 'כתום',

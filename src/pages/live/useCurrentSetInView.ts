@@ -85,13 +85,15 @@ interface SetPosition {
 
 export function useCurrentSetInView(page: Page, { itemId, exercise, set, setTotal }: SetPosition) {
   const shownItem = useRef<string | null>(null)
+  const lastScroll = useRef<Promise<void>>(Promise.resolve())
   const { content, currentSet, pill } = page
 
   useEffect(() => {
     const isNewItem = shownItem.current !== itemId
+    const scroll = () => (isNewItem ? openAtTop({ content, currentSet, pill }) : reveal({ content, currentSet, pill }, afterSetChange()))
 
     shownItem.current = itemId
-    void (isNewItem ? openAtTop({ content, currentSet, pill }) : reveal({ content, currentSet, pill }, afterSetChange()))
+    lastScroll.current = lastScroll.current.then(scroll, scroll)
   }, [content, currentSet, pill, itemId, exercise, set, setTotal])
 
   useEffect(() => {
@@ -102,6 +104,7 @@ export function useCurrentSetInView(page: Page, { itemId, exercise, set, setTota
     }
 
     let height = element.getBoundingClientRect().height
+    const jump = () => reveal({ content, currentSet, pill }, QUIET_JUMP)
 
     const observer = new ResizeObserver(() => {
       const shrunk = element.getBoundingClientRect().height < height
@@ -109,7 +112,7 @@ export function useCurrentSetInView(page: Page, { itemId, exercise, set, setTota
       height = element.getBoundingClientRect().height
 
       if (shrunk) {
-        void reveal({ content, currentSet, pill }, QUIET_JUMP)
+        lastScroll.current = lastScroll.current.then(jump, jump)
       }
     })
 
