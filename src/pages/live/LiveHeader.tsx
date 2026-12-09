@@ -17,7 +17,7 @@ interface LiveHeaderProps {
 }
 
 export function LiveHeader({ title, startedAt, progress, restTimer, onMenu, onFinish }: LiveHeaderProps) {
-  const peek = useRestPeek()
+  const peek = useRestPeek(restTimer.startCount)
   const { rest } = restTimer
 
   return (
@@ -27,7 +27,7 @@ export function LiveHeader({ title, startedAt, progress, restTimer, onMenu, onFi
           <IonButton aria-label={COMMON_COPY.exerciseActions} onClick={onMenu}>
             <IonIcon slot="icon-only" icon={ellipsisHorizontal} aria-hidden="true" />
           </IonButton>
-          {rest && <RestButton rest={rest} onToggle={peek.toggle} />}
+          {rest && <RestButton rest={rest} expanded={peek.peeking} onToggle={peek.toggle} />}
         </IonButtons>
         <IonTitle>
           <div className="live-title">{title}</div>
@@ -48,13 +48,18 @@ export function LiveHeader({ title, startedAt, progress, restTimer, onMenu, onFi
           rest={rest}
           seconds={restTimer.seconds}
           sound={restTimer.sound}
+          showSoundNote={peek.showSoundNote}
           onAdjust={(direction) => {
             restTimer.adjust(direction)
             peek.keep()
           }}
           onToggleSound={() => {
             restTimer.toggleSound()
-            peek.keep()
+            if (restTimer.sound) {
+              peek.keep()
+            } else {
+              peek.announceSound()
+            }
           }}
         />
       )}

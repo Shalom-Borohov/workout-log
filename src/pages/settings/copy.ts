@@ -28,6 +28,8 @@ export const SETTINGS_COPY = {
   history: 'היסטוריה',
   exportHistory: 'ייצוא היסטוריה',
   historyFooter: 'קובץ טקסט עם כל האימונים, לקריאה או לשמירה בפתקים.',
+  restOpen: 'שורת המנוחה פתוחה',
+  restOpenFooter: 'סימון סט פותח את שורת המנוחה. נגיעה בכפתור המנוחה מסתירה אותה עד הסט הבא.',
   accentFooter: 'הצבע של הכפתורים והסמלים.',
   background: 'רקע',
   backgroundPhoto: 'תמונת רקע',

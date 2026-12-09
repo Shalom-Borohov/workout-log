@@ -32,6 +32,7 @@ import { useSave } from '../../hooks/useSave'
 import { useShare } from '../../hooks/useShare'
 import type { HostTabPath } from '../../navigation/paths'
 import { AccentSettings } from './AccentSettings'
+import { RestSettings } from './RestSettings'
 import { BackgroundSettings } from './BackgroundSettings'
 import { BackupFooter } from './BackupFooter'
 import { FeedbackSettings } from './FeedbackSettings'
@@ -123,6 +124,7 @@ export function SettingsPage({ tab }: { tab: HostTabPath }) {
           </IonItem>
         </IonList>
         <IonNote className="list-footer">{SETTINGS_COPY.historyFooter}</IonNote>
+        <RestSettings />
         <AccentSettings />
         <BackgroundSettings onError={(error) => void toast(errorMessage(error))} />
         <IonList inset>

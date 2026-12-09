@@ -261,6 +261,26 @@ describe('the current set stays in view', () => {
 
     await waitFor(() => expect(scrollByPoint).toHaveBeenCalledWith(0, 53, 0))
   })
+
+  it('does not jump again when the page gets shorter while it glides to the next set', async () => {
+    const observers: ResizeObserverCallback[] = []
+    vi.stubGlobal('ResizeObserver', recordingResizeObserver(observers))
+    await saveWorkout(threeSquatSets([open(40, 10), open(40, 10), open(40, 10)]))
+    await openWorkout()
+    scrollByPoint.mockImplementation(async () => {
+      await pause(GLIDE_MS)
+      currentSet = IN_VIEW
+    })
+
+    currentSet = BEHIND_FOOTER
+    await tick('סקוואט סט 1')
+    await waitFor(() => expect(scrollByPoint).toHaveBeenCalled())
+    content = { top: 156, bottom: 597 }
+    observers.forEach((resized) => resized([], new ResizeObserver(() => {})))
+    await pause(GLIDE_MS + SETTLE_MS)
+
+    expect(scrollByPoint).toHaveBeenCalledTimes(1)
+  })
 })
 
 describe('taps right after the page scrolls to the next set', () => {
