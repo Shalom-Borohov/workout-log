@@ -37,10 +37,18 @@ interface RestRowProps {
   onToggleSound: () => void
 }
 
-export function RestRow({ rest, seconds, sound, showSoundNote, onAdjust, onToggleSound }: RestRowProps) {
+function RestLeft({ rest }: { rest: Rest }) {
   const now = useNow(SECOND_MS)
   const secondsLeft = Math.ceil(Math.max(rest.endsAt - now, 0) / SECOND_MS)
 
+  return (
+    <span role="timer" className={rest.ended ? 'rest-left rest-ended' : 'rest-left'}>
+      {formatClock(secondsLeft * SECOND_MS)}
+    </span>
+  )
+}
+
+export function RestRow({ rest, seconds, sound, showSoundNote, onAdjust, onToggleSound }: RestRowProps) {
   return (
     <IonToolbar className="rest-row">
       <div className="rest-controls">
@@ -63,9 +71,7 @@ export function RestRow({ rest, seconds, sound, showSoundNote, onAdjust, onToggl
           >
             <IonIcon icon={remove} aria-hidden="true" />
           </button>
-          <span role="timer" className={rest.ended ? 'rest-left rest-ended' : 'rest-left'}>
-            {formatClock(secondsLeft * SECOND_MS)}
-          </span>
+          <RestLeft key={rest.endsAt} rest={rest} />
           <button
             type="button"
             className="stepper-button"
