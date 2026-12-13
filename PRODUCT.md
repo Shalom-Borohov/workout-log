@@ -16,7 +16,7 @@ Replace workout notes kept in Apple Notes with a routine runner and log. Success
 
 ## Positioning
 
-Personal, free and Hebrew-first. Routines are pasted straight from the owner's existing Notes text and parsed. No account; the data stays on the phone.
+Personal, free and Hebrew-first. Routines are pasted straight from the owner's existing Notes text and parsed. No account; the log stays on the phone.
 
 ## Operating Context
 
@@ -47,7 +47,7 @@ Used mid-workout: one hand, sweaty fingers, quick glances between sets, screen k
 2. Native, not novel: iOS conventions over custom ones.
    - Wherever iOS uses a swipe, offer it too: swipe actions on list rows, swiping between periods such as months, and swipe-down to close a sheet. A swipe is always a shortcut for a visible control, never the only way. The app's own sideways swipes never start within 20px of either screen edge, and on a page that can swipe back they also leave the 50px at the back edge where that gesture starts.
 3. Progress at a glance.
-4. The phone owns the data: nothing leaves the device unless the owner exports it.
+4. The phone owns the data: the log (sets, numbers, notes) never leaves the device unless the owner exports it. The one thing sent out is usage: which screens and controls were tapped and where, with the label or name on them, to the owner's own PostHog project (spec item 130).
 5. Move on by itself: after the action that finishes something (the last set, a skip), go to the next thing at once. Undo is a swipe back, not a dialog or a toast.
 6. Out of sight until it matters: secondary information sits behind one small sign, and the screen shows the current set.
 7. Never lose what's running: leaving a page, switching apps, a reload or a locked phone doesn't drop progress or a running timer. It picks up where it left off.

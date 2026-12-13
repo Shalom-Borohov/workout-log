@@ -2,6 +2,13 @@ import type { Release } from '../domain/releases'
 
 export const CHANGELOG: Release[] = [
   {
+    version: '4.8.0',
+    features: [
+      'האפליקציה שולחת ל־PostHog אילו מסכים נפתחו, אילו כפתורים נלחצו ואיפה נגעת במסך, כדי לראות במה משתמשים ומה מפריע. מספרים והערות לא נשלחים',
+    ],
+    fixes: [],
+  },
+  {
     version: '4.7.0',
     features: ['בהגדרות אפשר לבחור ששורת המנוחה תישאר פתוחה בזמן מנוחה'],
     fixes: [],

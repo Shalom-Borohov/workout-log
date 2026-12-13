@@ -1,0 +1,5 @@
+ion-button,
+ion-back-button,
+ion-item-option {
+  cursor: pointer;
+}

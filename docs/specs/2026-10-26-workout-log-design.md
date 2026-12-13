@@ -7,7 +7,7 @@ Replaces Apple Notes workout notes. iPhone-only PWA that behaves like a native a
 1. **Core flow:** live session + history. Open a routine, go through it live checking off sets; each finished workout lands on a timeline feed. Tap an exercise to see its history.
 2. **Per set:** weight + reps, prefilled from last time; usually just tap ✓. Items are either reps-based or time-based (`15 דקות`, `30 שניות`).
 3. **Language:** Hebrew UI, full RTL.
-4. **Storage:** on device (IndexedDB) + Export/Import backup file. No account, no server.
+4. **Storage:** on device (IndexedDB) + Export/Import backup file. No account, no server. (updated 2026-12-10 by item 130)
 5. **Set order:** always straight sets — all sets of one exercise, then the next.
 6. **Routines:** paste a note → app parses it → user fixes the result; routines also editable in-app (add / reorder / delete exercises).
 7. **Timer:** workout clock (elapsed time), plus a rest timer that stays out of sight (item 43, updated 2026-11-03), unless Settings keeps its row open (updated 2026-12-09 by item 129).
@@ -358,6 +358,28 @@ Replaces Apple Notes workout notes. iPhone-only PWA that behaves like a native a
     - The row opening on a tick makes the page shorter while it glides to the next set (item 127). The jump back into view waits for the glide to end, so the page doesn't scroll twice.
     - ⏱ tells VoiceOver whether the row is shown (`aria-expanded`), in both modes.
     - Why: the owner wants the rest in sight without a tap mid-workout (principles 1 and 6). The owner chose on 2026-12-09: opening on each tick, hiding until the next tick, staying at 0:00, and the 5 s sound line.
+130. **Usage tracking (added 2026-12-10, updates 4):** the app sends how it is used to the owner's own PostHog project (EU cloud), so the owner can see which features they use and where the app gets in the way. It is the one exception to "no server" in item 4. The log itself still never leaves the phone.
+    - Sent: each screen opened (its address, which holds workout and routine ids, and on an exercise's page the exercise's name as typed); each tap on a control, with the label on it; the name on a tapped row (exercise, routine, activity, location); where on the screen every tap lands, taps on nothing included; a tap or a swipe that changes nothing within 2.5 s; three fast taps in one spot.
+    - Also sent, as PostHog does by default: leaving a screen and how far it was scrolled; that a field changed, never what it holds; the phone's model, system, browser and screen size. Why: they come with tap tracking and say nothing about the log.
+    - Never sent: numbers (every digit in a tapped label or name is removed, so weights, reps and times stay on the phone); notes, tips and סיכום; anything typed into a field, the search in תרגילים included (its "no results" heading carries the no-capture class); screen recordings; the backup.
+    - Dates: a tapped day in the calendar loses its number, but its weekday and month go out in words, with the names of that day's routines. An exercise name keeps its digits in a screen address ("T3"); they are part of the name, not of the log.
+    - Location: every request reaches PostHog from the phone's IP address. The project's "Discard client IP data" setting (on by default) keeps the address out of the stored event, but PostHog still works out a country and city from it first. So the app marks every event with `$geoip_disable`, which PostHog's docs give as the way to skip that for an event.
+    - How the "never sent" list is kept (`src/usage/scrubEvent.ts`): before an event leaves, digits are removed from texts and accessible names, and every attribute of a tapped element is dropped except a short list that describes structure (class, id, role, tab, pressed/checked/selected). Dropping by default matters: Ionic mirrors a typed note onto a `data-replicated-value` attribute, which PostHog would otherwise send. A note or tip shown on the page carries PostHog's no-capture class, so a tap on an existing note sends its position only.
+    - Ionic controls: PostHog skips a tap on `ion-button`, `ion-back-button` and `ion-item-option` unless the element has `cursor: pointer` (`src/usage/usage.css`), and it can't read the label of an icon-only button, a switch or a segment, which Ionic keeps inside the control. On a tap the app copies that label onto the control (`src/usage/controlNames.ts`), only when it isn't there already, so the copy doesn't count as the tap having changed something. PostHog sends it as the `control` property. No event is written by hand.
+    - Off without a token: tracking starts only in a build that has `VITE_POSTHOG_TOKEN`, which only the deploy workflow sets, from the repo variable `POSTHOG_TOKEN`. Dev, tests, CI and the screenshot build send nothing. There is no switch in Settings; the owner is the only user and chose this.
+    - A failure to load or start tracking is dropped: no message, and the last error kept for reports (item 64) is untouched.
+    - Not on: session replay, surveys, feature flags, error capture, web vitals, person profiles, cookies. PostHog's code is bundled with the app (its own chunk, about 145 KB gzipped, precached), so nothing is fetched from PostHog; the only requests are the events.
+    - Known limits, found on 2026-12-10:
+        - "Changes nothing" taps and swipes aren't reported while a workout is running, on any tab, because the running clocks change the page every second. Tap positions still are. Nor is the first tap on an Ionic button, switch or segment, since copying its label changes the page.
+        - A tap that the tap guard ignores (item 58) is still sent, so a fast second tap is not proof of an action.
+        - A tap on a disabled control, and a touch that starts in the 20 px edge strips off a control (`edgeSwipe.ts`), send nothing.
+        - Positions are relative to the screen, not to the scrolled list, carry no time of their own, and a sheet shares its page's address.
+        - Events made offline wait in memory and go out when the network returns; they are lost if iOS closes the app first.
+        - Body-area choices arrive without a name.
+        - Fast taps on the −/+ steppers aren't counted as angry taps.
+        - PostHog's free plan will collect tap positions from 3 page addresses only (its settings page, read 2026-12-13: "not enforced yet", positions still come from every page). When it is enforced, positions stop for the other screens unless the plan changes or the app records them itself.
+    - A usage review reads the events together with a backup and proposes issues; the first is about three weeks after tracking goes live. It isn't part of the app.
+    - Why: the owner asked on 2026-12-10 to see what they use more and less, and the pain points they don't notice themselves. They chose labels and names over unnamed taps, signals over screen recordings, and to keep it for good.
 
 ## Assumptions (accepted by the user)
 

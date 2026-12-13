@@ -2,6 +2,7 @@ import { IonIcon, IonItem, IonLabel, IonList } from '@ionic/react'
 import { createOutline } from 'ionicons/icons'
 import { LIVE_COPY } from './copy'
 import type { WorkoutItem } from '../../domain/types'
+import { NO_CAPTURE_CLASS } from '../../usage/usageTracking'
 
 export function ExerciseNotes({ item, onNote }: { item: WorkoutItem; onNote: () => void }) {
   const pair = item.exercises.length > 1
@@ -20,7 +21,7 @@ export function ExerciseNotes({ item, onNote }: { item: WorkoutItem; onNote: () 
         noted.map((exercise) => (
           <IonItem key={exercise.name} button detail onClick={onNote}>
             <IonIcon slot="start" color="medium" icon={createOutline} aria-hidden="true" />
-            <IonLabel className="item-note ion-text-wrap">{pair ? `${exercise.name}: ${exercise.note}` : exercise.note}</IonLabel>
+            <IonLabel className={`item-note ion-text-wrap ${NO_CAPTURE_CLASS}`}>{pair ? `${exercise.name}: ${exercise.note}` : exercise.note}</IonLabel>
           </IonItem>
         ))
       )}
@@ -34,7 +35,7 @@ export function Tips({ item }: { item: WorkoutItem }) {
   return item.exercises.map(
     (exercise, exerciseIndex) =>
       exercise.tip !== '' && (
-        <p key={exerciseIndex} className="item-tip">
+        <p key={exerciseIndex} className={`item-tip ${NO_CAPTURE_CLASS}`}>
           {pair ? `${exercise.name}: ${exercise.tip}` : exercise.tip}
         </p>
       ),

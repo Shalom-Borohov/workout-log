@@ -20,6 +20,7 @@ import { recordLastError } from './data/lastError'
 import { dropExpiredRestoreUndo } from './data/restore'
 import { blockSystemEdgeSwipe } from './navigation/edgeSwipe'
 import { guardTapsDuringTransitions } from './navigation/tapGuard'
+import { startUsageTracking } from './usage/usageTracking'
 
 setupIonicReact({ mode: 'ios' })
 
@@ -37,3 +38,5 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+void startUsageTracking(import.meta.env.VITE_POSTHOG_TOKEN)
