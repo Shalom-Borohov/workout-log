@@ -112,6 +112,22 @@ describe('exercises', () => {
     expect(screen.queryByText('עוד אין תרגילים')).not.toBeInTheDocument()
   })
 
+  it('keeps the typed search out of usage tracking when it matches nothing', async () => {
+    await saveRoutine(fullBody)
+    renderAt('/tabs/exercises')
+    await screen.findByText('סקוואט')
+
+    ionInput(await ionElement('ion-searchbar'), 'חתירה')
+
+    expect((await screen.findByText('אין תוצאות עבור ״חתירה״')).closest('.ph-no-capture')).not.toBeNull()
+  })
+
+  it('leaves the fixed empty text open to usage tracking', async () => {
+    renderAt('/tabs/exercises')
+
+    expect((await screen.findByText('עוד אין תרגילים')).closest('.ph-no-capture')).toBeNull()
+  })
+
   it('exercise history newest first', async () => {
     await saveWorkout(workout({ id: 'w1', startedAt: oct(12), exercises: [exercise('סקוואט', [done(20, 10)])] }))
     await saveWorkout(workout({ id: 'w2', startedAt: oct(19), exercises: [exercise('סקוואט', [done(25, 8), done(25, 6)])] }))

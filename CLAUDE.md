@@ -51,6 +51,7 @@ Code is in three layers, and dependencies point downward only:
 - `src/recovery/`: an error boundary above `IonApp`, and a plain screen with no Ionic and no router that can still export a backup (spec item 53). The boundary also shows it when the database fails to open, since live queries never report that (spec item 115).
 - `src/appUpdate/`: the update bar, the "מה חדש" sheet and `changelog.ts`, rendered by `Tabs.tsx` and Settings.
 - `src/rest/`: the rest timer's app-level clock and its sound. `Tabs.tsx` mounts it (`RestClock`), so a rest keeps running and rings on any tab. The running rest is saved in localStorage (`src/data/runningRest.ts`), and the clock re-syncs from it when the app returns from the background. It stops itself when the active workout is finished, deleted or done.
+- `src/usage/`: usage tracking with PostHog (spec item 130), started from `main.tsx` and off unless the build has `VITE_POSTHOG_TOKEN`. `scrubEvent.ts` removes digits and all but a short list of attributes from every event before it is sent, and `controlNames.ts` names the Ionic controls PostHog can't read. A new place that shows a note or other typed text outside a field needs `NO_CAPTURE_CLASS`.
 
 Updates:
 

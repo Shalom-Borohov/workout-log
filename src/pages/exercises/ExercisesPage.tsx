@@ -81,7 +81,7 @@ export function ExercisesPage() {
           <EmptyState title={EXERCISES_COPY.emptyTitle} body={EXERCISES_COPY.emptyBody} />
         )}
         {allNames.length > 0 && names.length === 0 && (
-          <EmptyState title={EXERCISES_COPY.noResultsTitle(search.query.trim())} body={EXERCISES_COPY.noResultsBody} />
+          <EmptyState title={EXERCISES_COPY.noResultsTitle(search.query.trim())} body={EXERCISES_COPY.noResultsBody} showsTypedText />
         )}
       </IonContent>
     </IonPage>
