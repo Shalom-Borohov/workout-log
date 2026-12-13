@@ -1,7 +1,6 @@
 export const TIMELINE_COPY = {
   addSummaryPlaceholder: 'הוספת סיכום…',
   irreversibleAction: 'אי אפשר לבטל את הפעולה.',
-  activeWorkout: 'אימון בתהליך',
   whichRoutineQuestion: 'באיזה אימון?',
   startWorkout: 'התחל אימון',
   emptyTitle: 'עוד אין אימונים',

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { type AddTarget, useItemEditorFlow } from '../../components/itemEditor/useItemEditorFlow'
 import { useConfirmDelete } from '../../hooks/useConfirmDelete'
 import { LIVE_COPY } from './copy'
@@ -9,18 +10,18 @@ import {
   addItems,
   asRoutineItem,
   canRemoveItem,
-  editItem,
   insertItemsAfter,
   insertItemsBefore,
   locateItem,
   removeItem,
 } from '../../domain/workoutStructure'
-import { replaceInWorkout } from '../../domain/workoutReplace'
+import { editInWorkout, type KindSplit, replaceInWorkout } from '../../domain/workoutReplace'
 
 export type WorkoutEdit = (edit: (current: Workout) => Workout) => void
 
 export function useOverviewEditor(workout: Workout, previous: PreviousExerciseLookup | undefined, onEdit: WorkoutEdit) {
   const confirmDelete = useConfirmDelete()
+  const pendingSplit = useRef<KindSplit | undefined>(undefined)
   const previousExercises = previous ?? NO_HISTORY
 
   function insert(target: AddTarget<number>, items: RoutineItem[]) {
@@ -35,6 +36,10 @@ export function useOverviewEditor(workout: Workout, previous: PreviousExerciseLo
 
   const flow = useItemEditorFlow<number>(insert, change, replace)
 
+  useEffect(() => {
+    pendingSplit.current = undefined
+  }, [flow.editingId])
+
   const located = flow.editingId === null ? undefined : locateItem(workout, flow.editingId)
 
   const editing = located && {
@@ -43,7 +48,12 @@ export function useOverviewEditor(workout: Workout, previous: PreviousExerciseLo
   }
 
   function change(id: string, edit: Change<RoutineItem>) {
-    onEdit((current) => editItem(current, id, edit, previousExercises))
+    onEdit((current) => {
+      const { workout: edited, split } = editInWorkout(current, id, edit, previousExercises, crypto.randomUUID(), pendingSplit.current)
+      pendingSplit.current = split
+
+      return edited
+    })
   }
 
   function replace(id: string, exerciseIndex: number, exercise: RoutineExercise) {

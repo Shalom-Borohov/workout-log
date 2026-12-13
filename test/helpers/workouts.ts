@@ -1,5 +1,16 @@
 import { dailyLogId } from '../../src/domain/daily'
-import type { Activity, DailyExercise, DailyLog, Routine, RoutineExercise, SetLog, Target, Workout, WorkoutExercise } from '../../src/domain/types'
+import type {
+  Activity,
+  DailyExercise,
+  DailyLog,
+  Routine,
+  RoutineExercise,
+  RoutineItem,
+  SetLog,
+  Target,
+  Workout,
+  WorkoutExercise,
+} from '../../src/domain/types'
 
 export const reps = (count: number): Target => ({ kind: 'reps', reps: count })
 
@@ -48,6 +59,19 @@ interface ActivityInput {
   summary?: string
   location?: string
 }
+
+export function itemWorkout(exercises: WorkoutExercise[], finishedAt: number | null = null): Workout {
+  const empty = workout({ id: 'w1', startedAt: oct(26), finishedAt, exercises: [] })
+
+  return { ...empty, sections: [{ name: 'עיקרי', items: [{ id: 'i0', exercises }] }] }
+}
+
+export const retarget =
+  (exerciseIndex: number, target: Target) =>
+  (item: RoutineItem): RoutineItem => ({
+    ...item,
+    exercises: item.exercises.map((routineExercise, index) => (index === exerciseIndex ? { ...routineExercise, target } : routineExercise)),
+  })
 
 export function activity({
   id,

@@ -65,7 +65,9 @@ function parseAmount(text: string | null | undefined): number | null {
 }
 
 export function ExerciseFields({ exercise, showStartWeight, onChange, onReplace }: Props) {
-  const [unit, setUnit] = useState(() => targetUnit(exercise.target))
+  const [storedUnit, setUnit] = useState(() => targetUnit(exercise.target))
+  const storedUnitFitsTarget = (storedUnit === 'reps') === (exercise.target.kind === 'reps')
+  const unit = storedUnitFitsTarget ? storedUnit : targetUnit(exercise.target)
   const unitLabel = UNIT_LABELS[unit]
   const step = unitStep(unit)
   const currentAmount = targetAmount(exercise.target)

@@ -18,7 +18,7 @@ import { findDailyLog } from '../../domain/daily'
 import { type DailyDay, recordsOn, sheetDrills } from '../../domain/dailyCalendar'
 import { formatDay } from '../../domain/format'
 import type { DailyLog, Routine, WorkoutRecord } from '../../domain/types'
-import { DAILY_PATH, workoutDetailPath } from '../../navigation/paths'
+import { DAILY_PATH, workoutDetailPath, workoutPath } from '../../navigation/paths'
 import { DAILY_COPY } from './copy'
 import { DayDrillRow } from './DayDrillRow'
 import { DayRecordRow } from './DayRecordRow'
@@ -35,9 +35,9 @@ export function DaySheet({ day, routines, logs, records, onClose }: DaySheetProp
   const modal = useRef<HTMLIonModalElement>(null)
   const router = useIonRouter()
 
-  async function openRecord(id: string) {
+  async function openRecord(record: WorkoutRecord) {
     await modal.current?.dismiss()
-    router.push(workoutDetailPath(DAILY_PATH, id))
+    router.push(record.finishedAt === null ? workoutPath(DAILY_PATH, record.id) : workoutDetailPath(DAILY_PATH, record.id))
   }
 
   if (day === null) {
@@ -76,7 +76,7 @@ export function DaySheet({ day, routines, logs, records, onClose }: DaySheetProp
               <IonLabel>{DAILY_COPY.records}</IonLabel>
             </IonListHeader>
             {dayRecords.map((record) => (
-              <DayRecordRow key={record.id} record={record} onOpen={() => void openRecord(record.id)} />
+              <DayRecordRow key={record.id} record={record} onOpen={() => void openRecord(record)} />
             ))}
           </IonList>
         )}

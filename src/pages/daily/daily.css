@@ -106,6 +106,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.daily-record-clock {
+  font-variant-numeric: tabular-nums;
+}
+
 .daily-drill-chevron {
   flex: none;
   font-size: 1rem;
