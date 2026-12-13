@@ -1,7 +1,7 @@
 import { type PreviousExerciseLookup, toWorkoutExercise } from './progress'
 import { type Change, replaceExercise } from './routineEdit'
-import type { RoutineExercise, RoutineItem, Workout, WorkoutExercise, WorkoutItem } from './types'
-import { hasTicked } from './workoutEdits'
+import type { RoutineExercise, RoutineItem, Target, Workout, WorkoutExercise, WorkoutItem } from './types'
+import { hasOpen, hasTicked } from './workoutEdits'
 import { asRoutineItem, editItem, type LocatedItem, locateItem, mapItems, plannedCount } from './workoutStructure'
 
 const withSetsWhere = (exercise: WorkoutExercise, done: boolean): WorkoutExercise => ({
@@ -10,8 +10,6 @@ const withSetsWhere = (exercise: WorkoutExercise, done: boolean): WorkoutExercis
 })
 
 const hasSets = (exercise: WorkoutExercise) => exercise.sets.length > 0
-
-const hasOpen = (exercise: WorkoutExercise) => exercise.sets.some((set) => !set.done)
 
 function continuingCount(replaced: WorkoutExercise): number {
   const setsLeft = replaced.sets.filter((set) => !set.done).length
@@ -66,7 +64,11 @@ export function replaceInWorkout(
 
 type KindSwitch = { index: number; replaced: WorkoutExercise; switched: RoutineExercise }
 
-export function kindSwitch(workout: Workout, item: WorkoutItem, edited: RoutineItem): KindSwitch | undefined {
+export type KindSplit = { donePartId: string; original: WorkoutItem; index: number; kind: Target['kind'] }
+
+export type WorkoutEditResult = { workout: Workout; split: KindSplit | undefined }
+
+function kindSwitch(workout: Workout, item: WorkoutItem, edited: RoutineItem): KindSwitch | undefined {
   if (workout.finishedAt !== null) {
     return undefined
   }
@@ -77,7 +79,9 @@ export function kindSwitch(workout: Workout, item: WorkoutItem, edited: RoutineI
 
       return replaced ? [{ index, replaced, switched }] : []
     })
-    .find(({ replaced, switched }) => replaced.target.kind !== switched.target.kind && hasTicked(replaced) && hasOpen(replaced))
+    .find(
+      ({ replaced, switched }) => replaced.target.kind !== switched.target.kind && !replaced.skipped && hasTicked(replaced) && hasOpen(replaced),
+    )
 }
 
 export function editInWorkout(
@@ -86,26 +90,37 @@ export function editInWorkout(
   change: Change<RoutineItem>,
   previous: PreviousExerciseLookup,
   donePartId: string,
-): Workout {
+  pending: KindSplit | undefined,
+): WorkoutEditResult {
   const located = locateItem(workout, id)
   if (!located) {
-    return workout
+    return { workout, split: pending }
   }
   const edited = change(asRoutineItem(located.item, located.sectionSets))
+  const undone = pending?.original.id === id ? undoSwitchBack(workout, pending, edited) : undefined
+  if (undone) {
+    return { workout: undone, split: undefined }
+  }
   const split = kindSwitch(workout, located.item, edited)
   if (!split) {
-    return editItem(workout, id, () => edited, previous)
+    return { workout: editItem(workout, id, () => edited, previous), split: pending }
   }
   const { index, replaced, switched } = split
   const fresh = { ...toWorkoutExercise(switched, continuingCount(replaced), previous), note: replaced.note }
 
-  return splitAtTicked(workout, located, index, fresh, donePartId)
+  return {
+    workout: splitAtTicked(workout, located, index, fresh, donePartId),
+    split: { donePartId, original: located.item, index: located.item.exercises.slice(0, index).filter(hasOpen).length, kind: replaced.target.kind },
+  }
 }
 
-export const undoSplit = (workout: Workout, donePartId: string, original: WorkoutItem): Workout => ({
-  ...workout,
-  sections: workout.sections.map((section) => ({
-    ...section,
-    items: section.items.filter((item) => item.id !== donePartId).map((item) => (item.id === original.id ? original : item)),
-  })),
-})
+function undoSwitchBack(workout: Workout, { donePartId, original, index, kind }: KindSplit, edited: RoutineItem): Workout | undefined {
+  const donePart = locateItem(workout, donePartId)
+  if (!donePart || edited.exercises.at(index)?.target.kind !== kind) {
+    return undefined
+  }
+
+  return mapItems(workout, donePart.ref.section, (items) =>
+    items.filter((item) => item.id !== donePartId).map((item) => (item.id === original.id ? original : item)),
+  )
+}

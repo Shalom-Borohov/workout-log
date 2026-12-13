@@ -4,7 +4,7 @@ import { useConfirmDelete } from '../../hooks/useConfirmDelete'
 import { LIVE_COPY } from './copy'
 import { NO_HISTORY, type PreviousExerciseLookup } from '../../domain/progress'
 import type { Change } from '../../domain/routineEdit'
-import type { RoutineExercise, RoutineItem, Workout, WorkoutExercise, WorkoutItem } from '../../domain/types'
+import type { RoutineExercise, RoutineItem, Workout } from '../../domain/types'
 import { hasTickedSet } from '../../domain/workoutEdits'
 import {
   addItems,
@@ -15,22 +15,13 @@ import {
   locateItem,
   removeItem,
 } from '../../domain/workoutStructure'
-import { editInWorkout, kindSwitch, replaceInWorkout, undoSplit } from '../../domain/workoutReplace'
+import { editInWorkout, type KindSplit, replaceInWorkout } from '../../domain/workoutReplace'
 
 export type WorkoutEdit = (edit: (current: Workout) => Workout) => void
 
-interface PendingSplit {
-  donePartId: string
-  original: WorkoutItem
-  switched: WorkoutExercise
-}
-
-const switchesBack = ({ switched }: PendingSplit, edited: RoutineItem) =>
-  edited.exercises.some(({ name, target }) => name === switched.name && target.kind === switched.target.kind)
-
 export function useOverviewEditor(workout: Workout, previous: PreviousExerciseLookup | undefined, onEdit: WorkoutEdit) {
   const confirmDelete = useConfirmDelete()
-  const pendingSplit = useRef<PendingSplit | null>(null)
+  const pendingSplit = useRef<KindSplit | undefined>(undefined)
   const previousExercises = previous ?? NO_HISTORY
 
   function insert(target: AddTarget<number>, items: RoutineItem[]) {
@@ -46,7 +37,7 @@ export function useOverviewEditor(workout: Workout, previous: PreviousExerciseLo
   const flow = useItemEditorFlow<number>(insert, change, replace)
 
   useEffect(() => {
-    pendingSplit.current = null
+    pendingSplit.current = undefined
   }, [flow.editingId])
 
   const located = flow.editingId === null ? undefined : locateItem(workout, flow.editingId)
@@ -58,22 +49,10 @@ export function useOverviewEditor(workout: Workout, previous: PreviousExerciseLo
 
   function change(id: string, edit: Change<RoutineItem>) {
     onEdit((current) => {
-      const located = locateItem(current, id)
-      if (!located) {
-        return current
-      }
-      const edited = edit(asRoutineItem(located.item, located.sectionSets))
-      const pending = pendingSplit.current
-      if (pending?.original.id === id && locateItem(current, pending.donePartId) && switchesBack(pending, edited)) {
-        return undoSplit(current, pending.donePartId, pending.original)
-      }
-      const donePartId = crypto.randomUUID()
-      const split = kindSwitch(current, located.item, edited)
-      if (split) {
-        pendingSplit.current = { donePartId, original: located.item, switched: split.replaced }
-      }
+      const { workout: edited, split } = editInWorkout(current, id, edit, previousExercises, crypto.randomUUID(), pendingSplit.current)
+      pendingSplit.current = split
 
-      return editInWorkout(current, id, () => edited, previousExercises, donePartId)
+      return edited
     })
   }
 

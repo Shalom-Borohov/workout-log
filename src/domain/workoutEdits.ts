@@ -18,7 +18,7 @@ export function itemTitle(item: { exercises: { name: string }[] }): string {
 }
 
 function isUnfinished(item: WorkoutItem): boolean {
-  return item.exercises.some((exercise) => !exercise.skipped && exercise.sets.some((set) => !set.done))
+  return item.exercises.some((exercise) => !exercise.skipped && hasOpen(exercise))
 }
 
 export function nextUnfinished(workout: Workout, current: number): number | null {
@@ -107,6 +107,8 @@ export function isDone(item: WorkoutItem): boolean {
 }
 
 export const hasTicked = (exercise: WorkoutExercise) => exercise.sets.some((set) => set.done)
+
+export const hasOpen = (exercise: WorkoutExercise) => exercise.sets.some((set) => !set.done)
 
 export function hasTickedSet(item: WorkoutItem): boolean {
   return item.exercises.some(hasTicked)

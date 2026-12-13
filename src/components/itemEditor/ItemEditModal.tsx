@@ -69,7 +69,7 @@ function ItemForm({ item, sectionSets, showStartWeight, onChange, onDelete, onAd
       </IonList>
       {item.exercises.map((exercise, index) => (
         <ExerciseFields
-          key={index}
+          key={`${item.exercises.length}-${index}`}
           exercise={exercise}
           showStartWeight={showStartWeight}
           onChange={(change) => changeExercise(index, change)}

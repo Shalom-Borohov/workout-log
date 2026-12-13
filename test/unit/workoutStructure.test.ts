@@ -153,6 +153,8 @@ describe('asRoutineItem', () => {
   })
 })
 
+const RUNNING = false
+
 const benchHistory: PreviousExerciseLookup = ({ target }) => ({
   sets: target.kind === 'reps' ? [done(50, 8)] : [done(null, 45)],
   note: '',
@@ -178,7 +180,7 @@ describe('applyItemEdit', () => {
       exercises: [{ name: 'לחיצת חזה בשיפוע', target: reps(8), weight: null, tip: 'לאט' }, view.exercises[1]],
     }
 
-    expect(applyItemEdit(pair, edited, 2, benchHistory).exercises).toEqual([
+    expect(applyItemEdit(pair, edited, 2, benchHistory, RUNNING).exercises).toEqual([
       { name: 'לחיצת חזה בשיפוע', target: reps(8), sets: [done(40, 10), open(40, 8)], skipped: false, tip: 'לאט', note: 'להעלות' },
       pair.exercises[1],
     ])
@@ -193,7 +195,7 @@ describe('applyItemEdit', () => {
       exercises: [{ ...view.exercises[0], name: 'דדליפט' }, view.exercises[1]],
     }
 
-    expect(applyItemEdit(pair, edited, 2, noted).exercises.map((pairExercise) => pairExercise.note)).toEqual([
+    expect(applyItemEdit(pair, edited, 2, noted, RUNNING).exercises.map((pairExercise) => pairExercise.note)).toEqual([
       'גב ישר',
       pair.exercises[1].note,
     ])
@@ -204,14 +206,14 @@ describe('applyItemEdit', () => {
     const view = asRoutineItem(fresh, 2)
     const edited = { ...view, exercises: [{ ...view.exercises[0], name: 'סקוואט', target: reps(5) }] }
 
-    expect(applyItemEdit(fresh, edited, 2, squatHistory).exercises[0].sets).toEqual([open(60, 8), open(65, 6)])
+    expect(applyItemEdit(fresh, edited, 2, squatHistory, RUNNING).exercises[0].sets).toEqual([open(60, 8), open(65, 6)])
   })
 
   it('keeps the ticked sets of an exercise whose kind changed and drops the second one when unpaired', () => {
     const view = asRoutineItem(pair, 2)
     const edited = { ...view, exercises: [{ ...view.exercises[0], target: seconds(60) }] }
 
-    expect(applyItemEdit(pair, edited, 2, benchHistory).exercises).toEqual([
+    expect(applyItemEdit(pair, edited, 2, benchHistory, RUNNING).exercises).toEqual([
       { name: 'לחיצת חזה', target: seconds(60), sets: [done(40, 10), open(40, 60)], skipped: false, tip: 'מרפקים פנימה', note: 'להעלות' },
     ])
   })
@@ -222,7 +224,7 @@ describe('applyItemEdit', () => {
     const current: WorkoutItem = { id: 'n', exercises: [exercise('סקוואט', [open(60, 8)])] }
     const edited = { ...asRoutineItem(current, 1), exercises: [routineExercise({ name: 'סקוואט', target: seconds(45), weight: 20 })] }
 
-    expect(applyItemEdit(current, edited, 1, previous).exercises[0].sets).toEqual([open(null, 45)])
+    expect(applyItemEdit(current, edited, 1, previous, RUNNING).exercises[0].sets).toEqual([open(null, 45)])
   })
 
   it('adds a prefilled exercise when paired', () => {
@@ -230,7 +232,7 @@ describe('applyItemEdit', () => {
     const view = asRoutineItem(single, 2)
     const edited = { ...view, exercises: [...view.exercises, routineExercise({ name: 'מתח', target: reps(6) })] }
 
-    expect(applyItemEdit(single, edited, 2, benchHistory).exercises[1]).toEqual({
+    expect(applyItemEdit(single, edited, 2, benchHistory, RUNNING).exercises[1]).toEqual({
       name: 'מתח',
       target: reps(6),
       sets: [open(50, 8), open(50, 8)],
@@ -241,7 +243,7 @@ describe('applyItemEdit', () => {
   })
 
   const setsAfter = (item: WorkoutItem, sets: number | null, sectionSets: number) =>
-    applyItemEdit(item, { ...asRoutineItem(item, sectionSets), sets }, sectionSets, benchHistory).exercises.map(
+    applyItemEdit(item, { ...asRoutineItem(item, sectionSets), sets }, sectionSets, benchHistory, RUNNING).exercises.map(
       (itemExercise) => itemExercise.sets,
     )
 
@@ -282,7 +284,7 @@ describe('editing one exercise of a pair with uneven sets', () => {
   const lengths = (item: WorkoutItem) => item.exercises.map((pairExercise) => pairExercise.sets.length)
 
   const edit = (change: (item: RoutineItem) => RoutineItem) =>
-    applyItemEdit(unevenPair, change(asRoutineItem(unevenPair, 3)), 3, NO_HISTORY)
+    applyItemEdit(unevenPair, change(asRoutineItem(unevenPair, 3)), 3, NO_HISTORY, RUNNING)
 
   const editFirst = (item: RoutineItem, change: { tip?: string; name?: string }) => ({
     ...item,

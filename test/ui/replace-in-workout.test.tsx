@@ -99,6 +99,42 @@ it('shows the switched unit when the split leaves only the switched exercise of 
   expect(await screen.findByRole('button', { name: 'הגדלת שניות · סקוואט' })).toBeInTheDocument()
 })
 
+it('shows seconds, not the dropped partner\'s minutes, when the split leaves only the switched exercise', async () => {
+  const pair = workout({ id: 'w1', startedAt: oct(26), finishedAt: null, exercises: [] })
+  const items = [{ id: 'i0', exercises: [exercise('פלאנק', [done(null, 60), done(null, 60)], seconds(60)), exercise('סקוואט', [done(60, 10), open(60, 10)])] }]
+  await saveWorkout({ ...pair, sections: [{ name: 'עיקרי', items }] })
+  const user = await openOverviewEditing()
+  await user.click(await screen.findByText('פלאנק + סקוואט', { selector: 'ion-modal ion-item ion-label' }))
+
+  await switchUnit('שניות', 1)
+
+  expect(await screen.findByRole('button', { name: 'הגדלת שניות · סקוואט' })).toBeInTheDocument()
+})
+
+it('starts the switched exercise at its first set when an open set was chosen on the card', async () => {
+  await saveWorkout(
+    workout({
+      id: 'w1',
+      startedAt: oct(26),
+      finishedAt: null,
+      exercises: [exercise('סקוואט', [done(60, 10), open(60, 10), open(60, 10)]), exercise('לחיצת חזה', [open(40, 10)])],
+    }),
+  )
+  const user = userEvent.setup()
+  renderAt('/tabs/timeline/workout/w1')
+  await user.click(await screen.findByText('סט 2'))
+  await screen.findByLabelText('סקוואט סט 2 משקל')
+  await user.click(await buttonByLabel('כל התרגילים'))
+  await user.click(await screen.findByText('עריכה', { selector: 'ion-modal ion-button' }))
+  await user.click(await screen.findByText('סקוואט', { selector: 'ion-modal ion-item ion-label' }))
+
+  await switchUnit('שניות')
+
+  await waitFor(async () => expect((await savedWorkout('w1'))?.sections[0].items).toHaveLength(3))
+  expect(await screen.findByLabelText('סקוואט סט 1 שנ׳')).toBeInTheDocument()
+  expect(screen.queryByLabelText('סקוואט סט 2 שנ׳')).not.toBeInTheDocument()
+})
+
 const savePair = (first: WorkoutExercise, second: WorkoutExercise) =>
   saveWorkout({ ...workout({ id: 'w1', startedAt: oct(26), finishedAt: null, exercises: [] }), sections: [{ name: 'עיקרי', items: [{ id: 'i0', exercises: [first, second] }] }] })
 

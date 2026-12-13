@@ -142,6 +142,7 @@ export function applyItemEdit(
   edited: RoutineItem,
   sectionSets: number,
   previous: PreviousExerciseLookup,
+  finished: boolean,
 ): WorkoutItem {
   const count = itemSets(edited, sectionSets)
   const countEdited = count !== setCount(item)
@@ -154,10 +155,12 @@ export function applyItemEdit(
     const exerciseCount = countEdited ? count : current.sets.length
     const renamed = current.name !== exercise.name
     const amount = targetAmount(exercise.target)
-    const keepsSets = (current.target.kind === exercise.target.kind && !renamed) || hasTicked(current)
+    const sameKind = current.target.kind === exercise.target.kind
+    const keepsSets = ((sameKind || finished) && !renamed) || hasTicked(current)
     const last = previous(exercise)
     const resized = keepsSets ? resize(current.sets, exerciseCount) : prefill(exercise, exerciseCount, last.sets)
-    const sets = keepsSets && amount !== targetAmount(current.target) ? withOpenAmount(resized, amount) : resized
+    const amountChanged = !sameKind || amount !== targetAmount(current.target)
+    const sets = keepsSets && amountChanged ? withOpenAmount(resized, amount) : resized
     const note = renamed && last.note !== '' ? last.note : current.note
 
     return { ...current, name: exercise.name, target: exercise.target, tip: exercise.tip, sets, note }
@@ -184,7 +187,7 @@ export function editItem(workout: Workout, id: string, change: Change<RoutineIte
     return workout
   }
   const { ref, item, sectionSets } = located
-  const edited = applyItemEdit(item, change(asRoutineItem(item, sectionSets)), sectionSets, previous)
+  const edited = applyItemEdit(item, change(asRoutineItem(item, sectionSets)), sectionSets, previous, workout.finishedAt !== null)
 
   return mapItems(workout, ref.section, (items) => items.map((existing, itemIndex) => (itemIndex === ref.item ? edited : existing)))
 }

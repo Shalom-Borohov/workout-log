@@ -31,7 +31,7 @@ Code is in three layers, and dependencies point downward only:
   - `progress.ts`: workout start/prefill, history, ↑/★ changes.
   - `workoutEdits.ts`: set and skip edits on a workout, plus navigation helpers.
   - `workoutStructure.ts`: adding, inserting, moving, editing and removing exercises in a workout, without touching its routine.
-  - `workoutReplace.ts`: "החלפת תרגיל" in a workout, which splits an exercise with ticked sets and marks the ticked part (`replacedBy`, spec item 119), and the same split for a switch between reps and time, with its undo (`editInWorkout`, `undoSplit`, spec item 133).
+  - `workoutReplace.ts`: "החלפת תרגיל" in a workout, which splits an exercise with ticked sets and marks the ticked part (`replacedBy`, spec item 119), and the same split for a switch between reps and time, undone by switching back while the sheet is open (`editInWorkout`, spec item 133).
   - `routineEdit.ts`: routine editor operations.
   - `routineFromWorkout.ts`: an edited workout → routine (for "עדכון"/"שמירה כאימון חדש" at סיום), and `matchesRoutine` for whether to offer it.
   - `flatExercises.ts`: exercises whose best set hasn't moved, for "בלי שינוי" in תרגילים (spec item 126).
