@@ -1,7 +1,7 @@
 import { durationUnit } from './format'
 import { exercisesOf } from './progress'
 import { SECONDS_PER_MINUTE } from './time'
-import type { SetLog, Target, Workout, WorkoutItem } from './types'
+import type { SetLog, Target, Workout, WorkoutExercise, WorkoutItem } from './types'
 
 export type ItemRef = { section: number; item: number }
 
@@ -106,8 +106,10 @@ export function isDone(item: WorkoutItem): boolean {
   return !isSkipped(item) && item.exercises.every((exercise) => exercise.sets.every((set) => set.done))
 }
 
+export const hasTicked = (exercise: WorkoutExercise) => exercise.sets.some((set) => set.done)
+
 export function hasTickedSet(item: WorkoutItem): boolean {
-  return item.exercises.some((exercise) => exercise.sets.some((set) => set.done))
+  return item.exercises.some(hasTicked)
 }
 
 export function workoutProgress(workout: Workout): { done: number; total: number } {

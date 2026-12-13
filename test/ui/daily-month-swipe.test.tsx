@@ -93,4 +93,29 @@ describe('swiping the daily calendar between months', () => {
     fireEvent.touchEnd(calendar, { touches: [], changedTouches: [second] })
     expect(screen.getByText('אוקטובר 2026')).toBeInTheDocument()
   })
+
+  it('cancels a swipe when a second finger lands in the edge strip mid-swipe', async () => {
+    await saveRoutine(drills)
+    renderAt('/tabs/daily')
+    const calendar = await octoberCalendar()
+    const swiping = { identifier: 0, clientX: 200, clientY: 300 }
+    const atEdge = { identifier: 1, clientX: window.innerWidth - 5, clientY: 300 }
+
+    fireEvent.touchStart(calendar, { touches: [swiping], changedTouches: [swiping] })
+    fireEvent.touchStart(calendar, { touches: [swiping, atEdge], changedTouches: [atEdge] })
+    fireEvent.touchEnd(calendar, { touches: [atEdge], changedTouches: [{ ...swiping, clientX: 80 }] })
+    expect(screen.getByText('אוקטובר 2026')).toBeInTheDocument()
+  })
+
+  it('follows the first of two fingers that land together', async () => {
+    await saveRoutine(drills)
+    renderAt('/tabs/daily')
+    const calendar = await octoberCalendar()
+    const first = { identifier: 0, clientX: 200, clientY: 300 }
+    const second = { identifier: 1, clientX: 300, clientY: 300 }
+
+    fireEvent.touchStart(calendar, { touches: [first, second], changedTouches: [first, second] })
+    fireEvent.touchEnd(calendar, { touches: [second], changedTouches: [{ ...first, clientX: 80 }] })
+    expect(await screen.findByText('ספטמבר 2026')).toBeInTheDocument()
+  })
 })

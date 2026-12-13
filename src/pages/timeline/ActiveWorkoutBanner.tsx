@@ -1,7 +1,7 @@
 import { IonButton, IonIcon } from '@ionic/react'
 import { chevronForward } from 'ionicons/icons'
 import { ElapsedClock } from '../../components/ElapsedClock'
-import { TIMELINE_COPY } from './copy'
+import { COMMON_COPY } from '../../copy/common'
 import type { Workout } from '../../domain/types'
 import { TIMELINE_PATH, workoutPath } from '../../navigation/paths'
 
@@ -14,7 +14,7 @@ export function ActiveWorkoutBanner({ workout }: { workout: Workout }) {
       routerLink={workoutPath(TIMELINE_PATH, workout.id)}
     >
       <span className="active-workout-text">
-        <strong>{TIMELINE_COPY.activeWorkout}</strong>
+        <strong>{COMMON_COPY.activeWorkout}</strong>
         <span className="active-workout-routine">{workout.routineName}</span>
       </span>
       <ElapsedClock startedAt={workout.startedAt} className="active-workout-clock" />

@@ -10,7 +10,7 @@ import {
   routineExercise,
   withSets,
 } from './routineEdit'
-import { type ItemRef, itemRefs } from './workoutEdits'
+import { hasTicked, type ItemRef, itemRefs } from './workoutEdits'
 import type { RoutineItem, SetLog, Workout, WorkoutItem, WorkoutSection } from './types'
 
 export function setCount(item: WorkoutItem): number {
@@ -135,6 +135,8 @@ function resize(sets: SetLog[], count: number): SetLog[] {
   return sets.slice(0, Math.max(count, sets.findLastIndex((set) => set.done) + 1))
 }
 
+const withOpenAmount = (sets: SetLog[], amount: number): SetLog[] => sets.map((set) => (set.done ? set : { ...set, amount }))
+
 export function applyItemEdit(
   item: WorkoutItem,
   edited: RoutineItem,
@@ -150,11 +152,13 @@ export function applyItemEdit(
       return toWorkoutExercise(exercise, count, previous)
     }
     const exerciseCount = countEdited ? count : current.sets.length
-    const sameExercise = current.name === exercise.name && targetAmount(current.target) === targetAmount(exercise.target)
-    const keepsSets = current.target.kind === exercise.target.kind && (sameExercise || current.sets.some((set) => set.done))
+    const renamed = current.name !== exercise.name
+    const amount = targetAmount(exercise.target)
+    const keepsSets = (current.target.kind === exercise.target.kind && !renamed) || hasTicked(current)
     const last = previous(exercise)
-    const sets = keepsSets ? resize(current.sets, exerciseCount) : prefill(exercise, exerciseCount, last.sets)
-    const note = current.name !== exercise.name && last.note !== '' ? last.note : current.note
+    const resized = keepsSets ? resize(current.sets, exerciseCount) : prefill(exercise, exerciseCount, last.sets)
+    const sets = keepsSets && amount !== targetAmount(current.target) ? withOpenAmount(resized, amount) : resized
+    const note = renamed && last.note !== '' ? last.note : current.note
 
     return { ...current, name: exercise.name, target: exercise.target, tip: exercise.tip, sets, note }
   })
@@ -162,7 +166,7 @@ export function applyItemEdit(
   return { ...item, exercises }
 }
 
-type LocatedItem = { ref: ItemRef; item: WorkoutItem; sectionSets: number }
+export type LocatedItem = { ref: ItemRef; item: WorkoutItem; sectionSets: number }
 
 export function locateItem(workout: Workout, id: string): LocatedItem | undefined {
   return workout.sections

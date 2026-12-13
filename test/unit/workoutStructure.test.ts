@@ -170,7 +170,7 @@ describe('setCount', () => {
 })
 
 describe('applyItemEdit', () => {
-  it('renames and retargets an exercise of the same kind, keeping its sets and note', () => {
+  it('renames and retargets an exercise of the same kind, keeping its ticked sets and note and retargeting the open one', () => {
     const view = asRoutineItem(pair, 2)
 
     const edited: RoutineItem = {
@@ -179,7 +179,7 @@ describe('applyItemEdit', () => {
     }
 
     expect(applyItemEdit(pair, edited, 2, benchHistory).exercises).toEqual([
-      { name: 'לחיצת חזה בשיפוע', target: reps(8), sets: [done(40, 10), open(40, 10)], skipped: false, tip: 'לאט', note: 'להעלות' },
+      { name: 'לחיצת חזה בשיפוע', target: reps(8), sets: [done(40, 10), open(40, 8)], skipped: false, tip: 'לאט', note: 'להעלות' },
       pair.exercises[1],
     ])
   })
@@ -207,12 +207,12 @@ describe('applyItemEdit', () => {
     expect(applyItemEdit(fresh, edited, 2, squatHistory).exercises[0].sets).toEqual([open(60, 8), open(65, 6)])
   })
 
-  it('re-prefills an exercise whose kind changed and drops the second one when unpaired', () => {
+  it('keeps the ticked sets of an exercise whose kind changed and drops the second one when unpaired', () => {
     const view = asRoutineItem(pair, 2)
     const edited = { ...view, exercises: [{ ...view.exercises[0], target: seconds(60) }] }
 
     expect(applyItemEdit(pair, edited, 2, benchHistory).exercises).toEqual([
-      { name: 'לחיצת חזה', target: seconds(60), sets: [open(null, 45), open(null, 45)], skipped: false, tip: 'מרפקים פנימה', note: 'להעלות' },
+      { name: 'לחיצת חזה', target: seconds(60), sets: [done(40, 10), open(40, 60)], skipped: false, tip: 'מרפקים פנימה', note: 'להעלות' },
     ])
   })
 

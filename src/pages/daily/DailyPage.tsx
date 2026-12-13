@@ -11,7 +11,7 @@ import {
 } from '@ionic/react'
 import { add } from 'ionicons/icons'
 import { COMMON_COPY } from '../../copy/common'
-import { useDailyLogs, useFinishedRecords, useRoutines } from '../../data/hooks'
+import { useActiveWorkout, useDailyLogs, useFinishedRecords, useRoutines } from '../../data/hooks'
 import { addDailyRoutine } from '../../data/repo'
 import { newRoutine } from '../../domain/routineEdit'
 import { MINUTE_MS } from '../../domain/time'
@@ -26,6 +26,7 @@ export function DailyPage() {
   const routines = useRoutines()
   const logs = useDailyLogs()
   const records = useFinishedRecords()
+  const runningWorkout = useActiveWorkout()
   const router = useIonRouter()
   const now = useNow(MINUTE_MS)
   const { save } = useSave()
@@ -56,7 +57,9 @@ export function DailyPage() {
             <IonTitle size="large">{COMMON_COPY.daily}</IonTitle>
           </IonToolbar>
         </IonHeader>
-        {routines && logs && records && <DailyBody routines={routines} logs={logs} records={records} now={now} />}
+        {routines && logs && records && runningWorkout !== undefined && (
+          <DailyBody routines={routines} logs={logs} records={runningWorkout ? [...records, runningWorkout] : records} now={now} />
+        )}
       </IonContent>
     </IonPage>
   )

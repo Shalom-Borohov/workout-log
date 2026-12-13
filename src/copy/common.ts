@@ -28,6 +28,7 @@ export const COMMON_COPY = {
   resizeSheet: 'שינוי גודל',
   back: 'חזרה',
   timeline: 'ציר זמן',
+  activeWorkout: 'אימון בתהליך',
   routines: 'אימונים',
   daily: 'יומי',
   exercises: 'תרגילים',
