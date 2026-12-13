@@ -187,6 +187,8 @@ describe('live rest timer', () => {
 
     await tick(user, 1)
     await openRest(user)
+    await user.click(screen.getByRole('button', { name: 'צליל בסוף המנוחה', pressed: true }))
+    await user.click(screen.getByRole('button', { name: 'צליל בסוף המנוחה', pressed: false }))
 
     expect(screen.getByText('הצליל נשמע רק כשהמסך דולק והאפליקציה פתוחה')).toBeInTheDocument()
 

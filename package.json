@@ -1,7 +1,7 @@
 {
   "name": "workout-log",
   "private": true,
-  "version": "4.9.0",
+  "version": "4.10.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,16 +11,16 @@
     "test": "vitest run --maxWorkers=25%"
   },
   "dependencies": {
-    "@ionic/react": "^9.0.13",
-    "@ionic/react-router": "^9.0.13",
+    "@ionic/react": "^9.1.0",
+    "@ionic/react-router": "^9.1.0",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
     "ionicons": "^8.1.0",
     "posthog-js": "^1.458.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router": "^6.30.6",
-    "react-router-dom": "^6.30.6"
+    "react-router": "^7.18.7",
+    "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^7.0.1",

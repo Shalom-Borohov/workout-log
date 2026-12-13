@@ -41,7 +41,7 @@ describe('rest length', () => {
     expect(readRestSound()).toBe(true)
   })
 
-  it('keeps the rest row hidden until it is set to stay open', () => {
+  it('keeps the rest row hidden until ⏱ opens it', () => {
     expect(readRestOpen()).toBe(false)
 
     saveRestOpen(true)
