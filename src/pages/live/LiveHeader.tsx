@@ -17,7 +17,7 @@ interface LiveHeaderProps {
 }
 
 export function LiveHeader({ title, startedAt, progress, restTimer, onMenu, onFinish }: LiveHeaderProps) {
-  const peek = useRestPeek(restTimer.startCount)
+  const peek = useRestPeek()
   const { rest } = restTimer
 
   return (
@@ -49,15 +49,10 @@ export function LiveHeader({ title, startedAt, progress, restTimer, onMenu, onFi
           seconds={restTimer.seconds}
           sound={restTimer.sound}
           showSoundNote={peek.showSoundNote}
-          onAdjust={(direction) => {
-            restTimer.adjust(direction)
-            peek.keep()
-          }}
+          onAdjust={restTimer.adjust}
           onToggleSound={() => {
             restTimer.toggleSound()
-            if (restTimer.sound) {
-              peek.keep()
-            } else {
+            if (!restTimer.sound) {
               peek.announceSound()
             }
           }}

@@ -30,13 +30,20 @@ async function startLive() {
 
 const SOUND_NOTE = 'הצליל נשמע רק כשהמסך דולק והאפליקציה פתוחה'
 
-const expandedOf =(button: Element) =>
+const expandedOf = (button: Element) =>
   button.getAttribute('aria-expanded') ?? button.shadowRoot?.querySelector('button')?.getAttribute('aria-expanded')
+
+const restButtonExpanded = async () => expandedOf(await ionElement('ion-button.rest-button'))
 
 const wait = (milliseconds: number) =>
   act(async () => {
     vi.advanceTimersByTime(milliseconds)
   })
+
+function reload() {
+  cleanup()
+  renderAt('/tabs/timeline/workout/w1')
+}
 
 beforeEach(async () => {
   await resetDb()
@@ -47,56 +54,74 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('rest row set to stay open', () => {
+describe('⏱ keeps the rest row open or hidden', () => {
   freezeDate(oct(26, 9, 30))
 
-  beforeEach(() => {
-    localStorage.setItem('workout-log:rest-open', 'on')
-  })
-
-  it('opens the rest row on a tick and keeps it open', async () => {
+  it('opens the rest row on ⏱ and keeps it open', async () => {
     const user = await startLive()
 
     await tick(user, 1)
+    await openRest(user)
 
-    expect(screen.getByRole('timer')).toHaveTextContent('1:00')
+    expect(await restButtonExpanded()).toBe('true')
+    expect(screen.queryByText(SOUND_NOTE)).not.toBeInTheDocument()
 
     await wait(6_000)
 
     expect(screen.getByRole('timer')).toHaveTextContent('0:54')
   })
 
-  it('hides the rest row on ⏱ until the next tick, and says whether it is shown', async () => {
+  it('keeps the rest row open for the next rest and after the app reloads', async () => {
     const user = await startLive()
 
     await tick(user, 1)
-    expect(expandedOf(await ionElement('ion-button.rest-button'))).toBe('true')
+    await openRest(user)
+    await tick(user, 2)
 
+    expect(screen.getByRole('timer')).toHaveTextContent('1:00')
+    expect(screen.queryByText(SOUND_NOTE)).not.toBeInTheDocument()
+
+    reload()
+
+    expect(await screen.findByRole('timer')).toHaveTextContent('1:00')
+    expect(screen.queryByText(SOUND_NOTE)).not.toBeInTheDocument()
+  })
+
+  it('keeps the rest row hidden once ⏱ hides it, for the next rest and after the app reloads', async () => {
+    const user = await startLive()
+
+    await tick(user, 1)
+    await openRest(user)
     await openRest(user)
 
     expect(screen.queryByRole('timer')).not.toBeInTheDocument()
-    expect(expandedOf(await ionElement('ion-button.rest-button'))).toBe('false')
+    expect(await restButtonExpanded()).toBe('false')
 
     await wait(6_000)
     await tick(user, 2)
 
-    expect(screen.getByRole('timer')).toHaveTextContent('1:00')
+    expect(screen.queryByRole('timer')).not.toBeInTheDocument()
+
+    reload()
+
+    expect(await restButtonExpanded()).toBe('false')
+    expect(screen.queryByRole('timer')).not.toBeInTheDocument()
   })
 
-  it('shows a rest that was already running when the app reloads', async () => {
+  it('opens the rest row on the first tick when Settings had it set to stay open', async () => {
+    localStorage.setItem('workout-log:rest-open', 'on')
     const user = await startLive()
 
     await tick(user, 1)
-    cleanup()
-    renderAt('/tabs/timeline/workout/w1')
 
-    expect(await screen.findByRole('timer')).toHaveTextContent('1:00')
+    expect(screen.getByRole('timer')).toHaveTextContent('1:00')
   })
 
   it('stays at 0:00, marked as over, once the rest ends', async () => {
     const user = await startLive()
 
     await tick(user, 1)
+    await openRest(user)
     await wait(60_000)
 
     expect(screen.getByRole('timer')).toHaveTextContent('0:00')
@@ -108,9 +133,7 @@ describe('rest row set to stay open', () => {
     const user = await startLive()
 
     await tick(user, 1)
-
-    expect(screen.queryByText(SOUND_NOTE)).not.toBeInTheDocument()
-
+    await openRest(user)
     await user.click(screen.getByRole('button', { name: 'צליל בסוף המנוחה', pressed: true }))
     await user.click(screen.getByRole('button', { name: 'צליל בסוף המנוחה', pressed: false }))
 
@@ -120,41 +143,5 @@ describe('rest row set to stay open', () => {
 
     expect(screen.queryByText(SOUND_NOTE)).not.toBeInTheDocument()
     expect(screen.getByRole('timer')).toBeInTheDocument()
-  })
-
-  it('shows ⏱ again when tapped while hidden', async () => {
-    const user = await startLive()
-
-    await tick(user, 1)
-    await openRest(user)
-    await openRest(user)
-
-    expect(screen.getByRole('timer')).toHaveTextContent('1:00')
-  })
-})
-
-describe('rest row left hidden', () => {
-  freezeDate(oct(26, 9, 30))
-
-  it('closes the rest row 5 seconds after the last change, with the sound line', async () => {
-    const user = await startLive()
-
-    await tick(user, 1)
-
-    expect(screen.queryByRole('timer')).not.toBeInTheDocument()
-
-    await openRest(user)
-
-    expect(screen.getByText(SOUND_NOTE)).toBeInTheDocument()
-
-    await wait(4_000)
-    await user.click(screen.getByRole('button', { name: 'הגדלת מנוחה' }))
-    await wait(4_000)
-
-    expect(screen.getByRole('timer')).toBeInTheDocument()
-
-    await wait(1_500)
-
-    expect(screen.queryByRole('timer')).not.toBeInTheDocument()
   })
 })
