@@ -2,6 +2,11 @@ import type { Release } from '../domain/releases'
 
 export const CHANGELOG: Release[] = [
   {
+    version: '4.11.0',
+    features: ['"סמן הכל" מעל שם התרגיל מסמן בנגיעה אחת את כל הסטים, ו"בטל סימון" מחזיר'],
+    fixes: [],
+  },
+  {
     version: '4.10.0',
     features: ['ביומי, אימון שעדיין רץ מופיע ביום שלו, ונגיעה בו מחזירה לאימון'],
     fixes: [

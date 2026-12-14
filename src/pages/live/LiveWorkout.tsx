@@ -16,6 +16,7 @@ import { LiveFooter } from './LiveFooter'
 import { LiveHeader } from './LiveHeader'
 import { NoteSheet } from './NoteSheet'
 import { RoutineActions } from './RoutineActions'
+import { TickAllButton } from './TickAllButton'
 import { useItemMenu } from './useItemMenu'
 import { useLiveWorkout } from './useLiveWorkout'
 import { useOverviewEditor } from './useOverviewEditor'
@@ -47,6 +48,7 @@ export function LiveWorkout({ initial, tab }: { initial: Workout; tab: WorkoutHo
     step,
     changeSet,
     toggleItemSkip,
+    toggleItemDone,
     finish,
   } = useLiveWorkout(initial)
 
@@ -143,6 +145,15 @@ export function LiveWorkout({ initial, tab }: { initial: Workout; tab: WorkoutHo
           total={total}
           selection={selection}
           onNote={openNote}
+          headingAction={
+            <TickAllButton
+              item={item}
+              onToggle={() => {
+                selection.clear()
+                toggleItemDone()
+              }}
+            />
+          }
         >
           <ItemActions
             item={item}

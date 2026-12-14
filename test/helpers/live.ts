@@ -12,6 +12,8 @@ export const pause = (milliseconds: number) => new Promise((resolve) => setTimeo
 
 export const cardButton = (text: string) => screen.findByText(text, { selector: '.item-actions ion-button' })
 
+export const headingButton = (text: string) => screen.findByText(text, { selector: '.item-section-row ion-button' })
+
 export const restButton = () => document.querySelector('ion-button.rest-button')
 
 export const openRest = async (user: User) => user.click(await ionElement('ion-button.rest-button'))

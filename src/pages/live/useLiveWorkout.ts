@@ -3,7 +3,7 @@ import { useFinishedWorkouts } from '../../data/hooks'
 import { saveWorkout } from '../../data/repo'
 import { previousExerciseLookup } from '../../domain/progress'
 import { MINUTE_MS } from '../../domain/time'
-import type { SetLog, Workout } from '../../domain/types'
+import type { SetLog, Workout, WorkoutItem } from '../../domain/types'
 import {
   currentIndex,
   editSet,
@@ -13,7 +13,9 @@ import {
   itemAt,
   itemRefs,
   nextUnfinished,
+  tickAll,
   toggleSkip,
+  untickAll,
 } from '../../domain/workoutEdits'
 import { followIndex } from '../../domain/workoutStructure'
 import { useSave } from '../../hooks/useSave'
@@ -38,6 +40,7 @@ export function useLiveWorkout(initial: Workout) {
   const active = workout.finishedAt === null
   const history = useFinishedWorkouts()
   const restTimer = useRestTimer(initial.id)
+  const tickAllMemory = useRef(new Map<string, { before: WorkoutItem; after: WorkoutItem }>())
 
   const previous = useMemo(
     () => history && previousExerciseLookup(history, workout.startedAt),
@@ -88,14 +91,8 @@ export function useLiveWorkout(initial: Workout) {
     }
   }
 
-  function changeSet(exercise: number, set: number, patch: Partial<SetLog>) {
-    apply((current) => editSet(current, ref, exercise, set, patch))
-
-    if (patch.done !== true || !active) {
-      return
-    }
-
-    if (currentIndex(latest.current) === null) {
+  function afterTick() {
+    if (!active || currentIndex(latest.current) === null) {
       return
     }
     restTimer.start()
@@ -103,6 +100,32 @@ export function useLiveWorkout(initial: Workout) {
     if (isDone(itemAt(latest.current, ref))) {
       moveOn()
     }
+  }
+
+  function changeSet(exercise: number, set: number, patch: Partial<SetLog>) {
+    apply((current) => editSet(current, ref, exercise, set, patch))
+
+    if (patch.done === true) {
+      afterTick()
+    }
+  }
+
+  function toggleItemDone() {
+    const shown = itemAt(latest.current, ref)
+
+    ignoreTapsFor(DOUBLE_TAP_IGNORED_MS)
+
+    if (isDone(shown)) {
+      const remembered = tickAllMemory.current.get(shown.id)
+      const unchangedSinceTickAll = remembered?.after === shown
+
+      apply((current) => untickAll(current, ref, unchangedSinceTickAll ? remembered.before : null))
+
+      return
+    }
+    apply((current) => tickAll(current, ref))
+    tickAllMemory.current.set(shown.id, { before: shown, after: itemAt(latest.current, ref) })
+    afterTick()
   }
 
   function toggleItemSkip() {
@@ -143,6 +166,7 @@ export function useLiveWorkout(initial: Workout) {
     step,
     changeSet,
     toggleItemSkip,
+    toggleItemDone,
     finish,
   }
 }
