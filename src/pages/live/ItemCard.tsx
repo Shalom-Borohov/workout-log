@@ -17,16 +17,20 @@ interface ItemCardProps {
   total: number
   selection: SetSelection
   onNote: () => void
+  headingAction: ReactNode
   children: ReactNode
 }
 
-export function ItemCard({ travel, item, sectionName, position, total, selection, onNote, children }: ItemCardProps) {
+export function ItemCard({ travel, item, sectionName, position, total, selection, onNote, headingAction, children }: ItemCardProps) {
   return (
     <div className={travel ? `item-card item-enter-${travel}` : 'item-card'}>
       <div className="item-heading">
-        <IonNote className="item-section">
-          {[sectionName, LIVE_COPY.positionOf(position, total)].filter((part) => part !== '').join(' · ')}
-        </IonNote>
+        <div className="item-section-row">
+          <IonNote className="item-section">
+            {[sectionName, LIVE_COPY.positionOf(position, total)].filter((part) => part !== '').join(' · ')}
+          </IonNote>
+          {headingAction}
+        </div>
         <IonText>
           <h1>{itemTitle(item)}</h1>
         </IonText>

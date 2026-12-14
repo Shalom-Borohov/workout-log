@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { saveWorkout } from '../../src/data/repo'
 import { guardTapsDuringTransitions } from '../../src/navigation/tapGuard'
 import { resetDb, savedWorkout } from '../helpers/db'
-import { cardButton, heading, pause } from '../helpers/live'
+import { cardButton, heading, pause, headingButton } from '../helpers/live'
 import { renderAt } from '../helpers/renderAt'
 import { exercise, oct, open, workout } from '../helpers/workouts'
 
@@ -90,6 +90,57 @@ describe('taps right after an advance', () => {
 
     expect(await heading('ב')).toBeInTheDocument()
     expect(await storedSkipped()).toEqual([true, false, false])
+  })
+
+  it('ignores a second סמן הכל that lands on the next exercise', async () => {
+    await saveWorkout(twoSets)
+    renderAt('/tabs/timeline/workout/w1')
+
+    fireEvent.click(await headingButton('סמן הכל'))
+    await heading('ב')
+    now += IGNORED_MS
+    fireEvent.click(await headingButton('סמן הכל'))
+    await pause(WRITES_SETTLED_MS)
+
+    expect(await heading('ב')).toBeInTheDocument()
+    expect(await storedDone()).toEqual([true, false])
+  })
+
+  it('ignores a second tap on סמן הכל when the exercise stays on screen', async () => {
+    await saveWorkout(twoSets)
+    renderAt('/tabs/timeline/workout/w1')
+
+    fireEvent.click(await headingButton('סמן הכל'))
+    await heading('ב')
+    now += IGNORED_MS + 1
+    fireEvent.click(await headingButton('סמן הכל'))
+    await headingButton('בטל סימון')
+    now += IGNORED_MS
+    fireEvent.click(await headingButton('בטל סימון'))
+    await pause(WRITES_SETTLED_MS)
+
+    expect(await headingButton('בטל סימון')).toBeInTheDocument()
+    expect(await storedDone()).toEqual([true, true])
+  })
+
+  it('ignores a second tap on בטל סימון, where סמן הכל takes its place', async () => {
+    await saveWorkout(twoSets)
+    renderAt('/tabs/timeline/workout/w1')
+
+    fireEvent.click(await headingButton('סמן הכל'))
+    await heading('ב')
+    now += IGNORED_MS + 1
+    fireEvent.click(await headingButton('סמן הכל'))
+    await headingButton('בטל סימון')
+    now += IGNORED_MS + 1
+    fireEvent.click(await headingButton('בטל סימון'))
+    await headingButton('סמן הכל')
+    now += IGNORED_MS
+    fireEvent.click(await headingButton('סמן הכל'))
+    await pause(WRITES_SETTLED_MS)
+
+    expect(await headingButton('סמן הכל')).toBeInTheDocument()
+    expect(await storedDone()).toEqual([true, false])
   })
 
   it('does not slow down ticking the sets of one exercise', async () => {

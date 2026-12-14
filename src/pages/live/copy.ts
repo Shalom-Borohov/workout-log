@@ -12,6 +12,8 @@ export const LIVE_COPY = {
   restSoundNeedsScreen: 'הצליל נשמע רק כשהמסך דולק והאפליקציה פתוחה',
   unskip: 'בטל דילוג',
   skip: 'דלג',
+  tickAll: 'סמן הכל',
+  untickAll: 'בטל סימון',
   addNote: 'הוספת הערה',
   addToSummary: 'הוספה לסיכום',
   duplicateSet: 'שכפול',

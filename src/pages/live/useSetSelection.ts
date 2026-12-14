@@ -52,6 +52,7 @@ export function useSetSelection(item: WorkoutItem, { onChange, onDuplicate, onRe
     attachCurrentSet: (element: HTMLElement | null) => {
       currentSet.current = element
     },
+    clear: () => setSelected(null),
     select: (cell: Cell) => setSelected({ itemId: item.id, exerciseName: item.exercises[cell.exercise].name, cell }),
     change: (exercise: number, set: number, patch: Partial<SetLog>) => {
       if (patch.done === true) {

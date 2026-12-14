@@ -152,6 +152,39 @@ export function toggleSkip(workout: Workout, ref: ItemRef): Workout {
   })
 }
 
+export function tickAll(workout: Workout, ref: ItemRef): Workout {
+  return mapItem(workout, ref, (item) => ({
+    ...item,
+    exercises: item.exercises.map((exercise) => ({
+      ...exercise,
+      skipped: false,
+      sets: exercise.sets.map((set) => ({ ...set, done: true })),
+    })),
+  }))
+}
+
+const sameSetShape = (item: WorkoutItem, other: WorkoutItem) =>
+  item.exercises.length === other.exercises.length &&
+  item.exercises.every((exercise, exerciseIndex) => exercise.sets.length === other.exercises[exerciseIndex].sets.length)
+
+export function untickAll(workout: Workout, ref: ItemRef, before: WorkoutItem | null): Workout {
+  return mapItem(workout, ref, (item) => {
+    const restored = before !== null && sameSetShape(item, before) ? before : null
+
+    return {
+      ...item,
+      exercises: item.exercises.map((exercise, exerciseIndex) => ({
+        ...exercise,
+        skipped: restored ? restored.exercises[exerciseIndex].skipped : exercise.skipped,
+        sets: exercise.sets.map((set, setIndex) => ({
+          ...set,
+          done: restored ? restored.exercises[exerciseIndex].sets[setIndex].done : false,
+        })),
+      })),
+    }
+  })
+}
+
 export function setNotes(workout: Workout, ref: ItemRef, notes: string[]): Workout {
   return mapItem(workout, ref, (item) => ({
     ...item,
