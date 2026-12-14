@@ -4,7 +4,7 @@ import { DurationMinutesItem } from '../../components/DurationMinutesItem'
 import { NamedModal } from '../../components/NamedModal'
 import { FULL_SHEET } from '../../components/sheet'
 import { COMMON_COPY } from '../../copy/common'
-import { finishMinutes, isClockPastLimit, MAX_DURATION_MINUTES } from '../../domain/pastTime'
+import { finishMinutes, isClockPastLimit } from '../../domain/pastTime'
 import { MINUTE_MS } from '../../domain/time'
 import { LIVE_COPY } from './copy'
 import { useConfirmDelete } from '../../hooks/useConfirmDelete'
@@ -19,6 +19,7 @@ type FinishFormProps = {
   mode: SheetMode
   initialSummary: string
   startedAt: number
+  lastLength: number
   onCancel: () => void
   onSave: (summary: string, minutes: number | null) => void
   onDelete: () => void
@@ -47,9 +48,10 @@ function DeleteRow({ onDelete }: { onDelete: () => void }) {
   )
 }
 
-function FinishForm({ mode, initialSummary, startedAt, onCancel, onSave, onDelete, children }: FinishFormProps) {
+function FinishForm({ mode, initialSummary, startedAt, lastLength, onCancel, onSave, onDelete, children }: FinishFormProps) {
   const [summary, setSummary] = useState(initialSummary)
-  const [duration, setDuration] = useState(String(MAX_DURATION_MINUTES))
+  const [typed, setTyped] = useState<string | null>(null)
+  const duration = typed ?? String(lastLength)
   const now = useNow(MINUTE_MS)
   const showDuration = mode === 'finish' && isClockPastLimit(startedAt, now)
 
@@ -58,10 +60,11 @@ function FinishForm({ mode, initialSummary, startedAt, onCancel, onSave, onDelet
       <SheetHeader
         title={sheetTitle(mode)}
         onCancel={onCancel}
-        onSave={() => onSave(summary.trim(), showDuration ? finishMinutes(duration) : null)}
+        onSave={() => onSave(summary.trim(), showDuration ? finishMinutes(duration, lastLength) : null)}
       />
       <IonContent>
         <IonList inset>
+          {showDuration && <DurationMinutesItem value={duration} placeholder={String(lastLength)} onChange={setTyped} />}
           <IonItem>
             <IonTextarea
               aria-label={COMMON_COPY.workoutSummary}
@@ -72,7 +75,6 @@ function FinishForm({ mode, initialSummary, startedAt, onCancel, onSave, onDelet
               onIonInput={(event) => typeof event.detail.value === 'string' && setSummary(event.detail.value)}
             />
           </IonItem>
-          {showDuration && <DurationMinutesItem value={duration} onChange={setDuration} />}
         </IonList>
         {mode === 'finish' && children}
         {mode === 'finish' && <DeleteRow onDelete={onDelete} />}

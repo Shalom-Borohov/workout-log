@@ -30,6 +30,10 @@
   pointer-events: auto;
 }
 
+.back-to-current-pill:active {
+  opacity: 0.6;
+}
+
 .rest-button {
   --color: var(--app-label-secondary);
 }

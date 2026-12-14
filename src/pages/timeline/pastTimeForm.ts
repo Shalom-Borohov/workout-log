@@ -1,4 +1,5 @@
 import { formatTime, isoDate } from '../../domain/format'
+import { DEFAULT_DURATION_MINUTES } from '../../domain/pastTime'
 import { HOUR_MS } from '../../domain/time'
 import { summarize } from '../../domain/timeline'
 import type { Activity } from '../../domain/types'
@@ -8,8 +9,6 @@ export interface PastTime {
   time: string
   duration: string
 }
-
-const DEFAULT_DURATION_MINUTES = 60
 
 const pastTimeAt = (startedAt: number, minutes: number): PastTime => ({
   date: isoDate(startedAt),

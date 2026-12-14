@@ -43,4 +43,7 @@ export const LIVE_COPY = {
   routineUpdated: 'האימון עודכן',
   savedNewRoutine: 'נשמר אימון חדש',
   updateRoutine: (routineName: string) => `עדכון ${routineName}`,
+  replaceNamed: (exerciseName: string) => `החלפת ${exerciseName}`,
+  undoReplace: 'ביטול החלפה',
+  finishWorkout: 'סיום האימון',
 } as const

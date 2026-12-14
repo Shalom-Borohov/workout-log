@@ -71,6 +71,66 @@ describe('changes across a switch between reps and time', () => {
   })
 })
 
+describe('a best without weight', () => {
+  const pullUps = (id: string, day: number, sets: SetLog[], target: Target = reps(10)) =>
+    workout({ id, startedAt: oct(day), exercises: [exercise('מתח', sets, target)] })
+
+  it('more reps than every earlier session without weight is a record', () => {
+    const first = pullUps('a', 12, [done(null, 8)])
+    const second = pullUps('b', 19, [done(null, 10)])
+    const current = pullUps('now', 26, [done(null, 12), done(null, 9)])
+
+    expect(changesOf(current, [first, second, current])).toEqual([
+      { name: 'מתח', kind: 'record', set: done(null, 12), target: reps(10) },
+    ])
+  })
+
+  it('equal reps are no record and no improvement', () => {
+    const first = pullUps('a', 19, [done(null, 10)])
+    const current = pullUps('now', 26, [done(null, 10)])
+
+    expect(changesOf(current, [first, current])).toEqual([])
+  })
+
+  it('more reps than last time but fewer than the best is an improvement only', () => {
+    const best = pullUps('a', 12, [done(null, 12)])
+    const last = pullUps('b', 19, [done(null, 8)])
+    const current = pullUps('now', 26, [done(null, 10)])
+
+    expect(changesOf(current, [best, last, current])).toEqual([
+      { name: 'מתח', kind: 'up', set: done(null, 10), target: reps(10) },
+    ])
+  })
+
+  it('a session with a weight in between does not count against sessions without', () => {
+    const bodyweight = pullUps('a', 12, [done(null, 10)])
+    const belt = pullUps('b', 19, [done(10, 6)])
+    const current = pullUps('now', 26, [done(null, 15)])
+
+    expect(changesOf(current, [bodyweight, belt, current])).toEqual([
+      { name: 'מתח', kind: 'record', set: done(null, 15), target: reps(10) },
+    ])
+  })
+
+  it('the first session without weight after weighted ones gets none', () => {
+    const belt = pullUps('a', 19, [done(10, 6)])
+    const current = pullUps('now', 26, [done(null, 15)])
+
+    expect(changesOf(current, [belt, current])).toEqual([])
+  })
+
+  it('compares time with time only', () => {
+    const counted = pullUps('a', 5, [done(null, 50)])
+    const firstTimed = pullUps('b', 12, [done(null, 30)], seconds(30))
+    const longer = pullUps('now', 19, [done(null, 45)], seconds(30))
+
+    expect(changesOf(firstTimed, [counted, firstTimed, longer])).toEqual([])
+    expect(changesOf(longer, [counted, firstTimed, longer])).toEqual([
+      { name: 'מתח', kind: 'record', set: done(null, 45), target: seconds(30) },
+    ])
+  })
+})
+
 describe('changes per workout', () => {
   it('no changes on first session', () => {
     const current =workout({ id: 'now', startedAt: oct(26), exercises: [exercise('סקוואט', [done(40, 12)])] })

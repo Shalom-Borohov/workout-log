@@ -106,6 +106,22 @@ describe('taps right after an advance', () => {
     expect(await storedDone()).toEqual([true, false])
   })
 
+  it.each([
+    ['the last ✓', () => tick('א סט 1')],
+    ['the last דלג', async () => fireEvent.click(await cardButton('דלג'))],
+  ])('ignores a second tap on סיום האימון right after %s', async (_name, lastTap) => {
+    await saveWorkout(workout({ id: 'w1', startedAt: oct(26), finishedAt: null, exercises: [exercise('א', [open(60, 10)])] }))
+    renderAt('/tabs/timeline/workout/w1')
+
+    await lastTap()
+    const finishPill = await screen.findByText('סיום האימון')
+    now += IGNORED_MS
+    fireEvent.click(finishPill)
+    await pause(WRITES_SETTLED_MS)
+
+    expect(screen.queryByText('סיכום האימון', { selector: 'ion-title' })).not.toBeInTheDocument()
+  })
+
   it('ignores a second tap on סמן הכל when the exercise stays on screen', async () => {
     await saveWorkout(twoSets)
     renderAt('/tabs/timeline/workout/w1')

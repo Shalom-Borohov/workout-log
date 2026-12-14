@@ -1,4 +1,4 @@
-import type { TrendPoint } from '../../domain/progress'
+import type { TrendPoint } from '../../domain/exerciseTrend'
 
 export const CHART_WIDTH = 320
 

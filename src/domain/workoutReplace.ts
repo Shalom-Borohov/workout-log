@@ -120,7 +120,19 @@ function undoSwitchBack(workout: Workout, { donePartId, original, index, kind }:
     return undefined
   }
 
-  return mapItems(workout, donePart.ref.section, (items) =>
-    items.filter((item) => item.id !== donePartId).map((item) => (item.id === original.id ? original : item)),
-  )
+  return restoreReplaced(workout, original, donePartId)
+}
+
+export function restoreReplaced(workout: Workout, original: WorkoutItem, donePartId: string): Workout {
+  if (!locateItem(workout, original.id)) {
+    return workout
+  }
+
+  return {
+    ...workout,
+    sections: workout.sections.map((section) => ({
+      ...section,
+      items: section.items.filter((item) => item.id !== donePartId).map((item) => (item.id === original.id ? original : item)),
+    })),
+  }
 }

@@ -142,6 +142,17 @@ describe('exercises', () => {
     expect(screen.queryByText('★')).not.toBeInTheDocument()
   })
 
+  it('marks the best session of an exercise done without weight', async () => {
+    await saveWorkout(workout({ id: 'w1', startedAt: oct(12), exercises: [exercise('מתח', [done(null, 8)])] }))
+    await saveWorkout(workout({ id: 'w2', startedAt: oct(19), exercises: [exercise('מתח', [done(null, 12)])] }))
+    await saveWorkout(workout({ id: 'w3', startedAt: oct(26, 8), exercises: [exercise('מתח', [done(null, 10)])] }))
+    renderAt(`/tabs/exercises/${encodeURIComponent('מתח')}`)
+
+    await screen.findByText('יום ב׳ 19.10')
+    expect(screen.getByLabelText('שיא חדש').closest('ion-item')).toHaveTextContent('יום ב׳ 19.10')
+    expect(screen.getAllByLabelText('שיא חדש')).toHaveLength(1)
+  })
+
   it('exercise history charts the heaviest weight once there are two weighted sessions', async () => {
     await saveWorkout(workout({ id: 'w1', startedAt: oct(12), exercises: [exercise('סקוואט', [done(20, 10)])] }))
     await saveWorkout(workout({ id: 'w2', startedAt: oct(19), exercises: [exercise('סקוואט', [done(null, 12)])] }))

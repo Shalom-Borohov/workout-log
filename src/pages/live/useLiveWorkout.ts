@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { useFinishedWorkouts } from '../../data/hooks'
 import { saveWorkout } from '../../data/repo'
+import { DEFAULT_DURATION_MINUTES, usualMinutes } from '../../domain/pastTime'
 import { previousExerciseLookup } from '../../domain/progress'
 import { MINUTE_MS } from '../../domain/time'
 import type { SetLog, Workout, WorkoutItem } from '../../domain/types'
@@ -47,6 +48,11 @@ export function useLiveWorkout(initial: Workout) {
     [history, workout.startedAt],
   )
 
+  const lastLength = useMemo(
+    () => (history ? usualMinutes(history, initial.routineId, initial.startedAt) : DEFAULT_DURATION_MINUTES),
+    [history, initial.routineId, initial.startedAt],
+  )
+
   async function saveOrTakeBack(before: Workout, next: Workout) {
     try {
       await saveWorkout(next)
@@ -91,7 +97,15 @@ export function useLiveWorkout(initial: Workout) {
     }
   }
 
+  function guardFinishPill() {
+    if (active && currentIndex(latest.current) === null) {
+      ignoreTapsFor(DOUBLE_TAP_IGNORED_MS)
+    }
+  }
+
   function afterTick() {
+    guardFinishPill()
+
     if (!active || currentIndex(latest.current) === null) {
       return
     }
@@ -130,6 +144,7 @@ export function useLiveWorkout(initial: Workout) {
 
   function toggleItemSkip() {
     apply((current) => toggleSkip(current, ref))
+    guardFinishPill()
 
     if (active && isSkipped(itemAt(latest.current, ref))) {
       moveOn()
@@ -160,6 +175,7 @@ export function useLiveWorkout(initial: Workout) {
     item,
     active,
     previous,
+    lastLength,
     restTimer,
     apply,
     move,

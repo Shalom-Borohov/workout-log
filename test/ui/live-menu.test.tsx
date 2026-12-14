@@ -15,13 +15,14 @@ beforeEach(async () => {
 })
 
 describe('the exercise menu', () => {
-  it('lists adding after, the highlighted set actions, the summary, editing the workout and cancel', async () => {
+  it('lists replacing, adding after, the highlighted set actions, the summary, editing the workout and cancel', async () => {
     await saveWorkout(
       workout({ id: 'w1', startedAt: oct(26), finishedAt: null, exercises: [exercise('סקוואט', [done(60, 10), open(60, 10)])] }),
     )
     renderAt('/tabs/timeline/workout/w1')
 
     expect(await openMenu()).toEqual([
+      'החלפת תרגיל',
       'הוספת תרגיל אחרי',
       'שכפול סט 2',
       'מחיקת סט 2',
@@ -55,7 +56,7 @@ describe('the exercise menu', () => {
     await saveWorkout(workout({ id: 'w1', startedAt: oct(26), finishedAt: null, exercises: [exercise('מתח', [open(null, 8)])] }))
     renderAt('/tabs/timeline/workout/w1')
 
-    expect(await openMenu()).toEqual(['הוספת תרגיל אחרי', 'שכפול סט 1', 'הוספה לסיכום', 'עריכת האימון', 'ביטול'])
+    expect(await openMenu()).toEqual(['החלפת תרגיל', 'הוספת תרגיל אחרי', 'שכפול סט 1', 'הוספה לסיכום', 'עריכת האימון', 'ביטול'])
   })
 
   it('asks before deleting a ticked set', async () => {
@@ -86,6 +87,8 @@ describe('the exercise menu', () => {
     renderAt('/tabs/timeline/workout/w1')
 
     expect(await openMenu()).toEqual([
+      'החלפת מתח',
+      'החלפת לחיצת חזה',
       'הוספת תרגיל אחרי',
       'שכפול סט 2 · מתח',
       'מחיקת סט 2 · מתח',
@@ -108,7 +111,7 @@ describe('the exercise menu', () => {
     fireEvent.click(await screen.findByText('הקודם', { selector: 'ion-button' }))
 
     expect(await screen.findByText('סקוואט', { selector: 'h1' })).toBeInTheDocument()
-    expect(await openMenu()).toEqual(['הוספת תרגיל אחרי', 'הוספה לסיכום', 'עריכת האימון', 'ביטול'])
+    expect(await openMenu()).toEqual(['החלפת תרגיל', 'הוספת תרגיל אחרי', 'הוספה לסיכום', 'עריכת האימון', 'ביטול'])
   })
 })
 

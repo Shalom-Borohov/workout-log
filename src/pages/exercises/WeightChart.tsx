@@ -1,7 +1,7 @@
 import { IonLabel, IonList, IonListHeader } from '@ionic/react'
 import { EXERCISES_COPY } from './copy'
 import { dayMonth, formatWeight } from '../../domain/format'
-import type { TrendPoint } from '../../domain/progress'
+import type { TrendPoint } from '../../domain/exerciseTrend'
 import { CHART_HEIGHT, CHART_WIDTH, trendGeometry } from './trendGeometry'
 
 const MAX_DOTS = 20
