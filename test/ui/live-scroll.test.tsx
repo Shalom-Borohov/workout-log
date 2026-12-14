@@ -248,6 +248,17 @@ describe('the current set stays in view', () => {
     await waitFor(() => expect(scrollByPoint).toHaveBeenCalledWith(0, 42, 0))
   })
 
+  it('scrolls up what the סיום האימון pill covers when it appears', async () => {
+    await saveWorkout(threeSquatSets([done(40, 10), done(40, 10), open(40, 10)]))
+    await openWorkout()
+
+    pill = PILL_ABOVE_FOOTER
+    await tick('סקוואט סט 3')
+    await screen.findByText('סיום האימון')
+
+    await waitFor(() => expect(scrollByPoint).toHaveBeenCalledWith(0, 57, GLIDE_MS))
+  })
+
   it('jumps the current set back into view when the page gets shorter', async () => {
     const observers: ResizeObserverCallback[] = []
     vi.stubGlobal('ResizeObserver', recordingResizeObserver(observers))

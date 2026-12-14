@@ -7,11 +7,16 @@ import { resetDb, savedWorkout } from '../helpers/db'
 import { ionField, ionInput } from '../helpers/ionic'
 import { chooseFromMenu, setVisibility } from '../helpers/live'
 import { currentPath, renderAt } from '../helpers/renderAt'
-import { exercise, oct, open, workout } from '../helpers/workouts'
+import { done, exercise, oct, open, workout } from '../helpers/workouts'
 
 const NOW = oct(26, 12)
 const OVER_LIMIT_START = oct(26, 8)
 const DURATION_LABEL = 'משך (דקות)'
+
+const earlierWorkout = (id: string, routineId: string, minutes: number) => ({
+  ...workout({ id, startedAt: oct(19, 10), finishedAt: oct(19, 10, minutes), exercises: [exercise('סקוואט', [done(60, 10)])] }),
+  routineId,
+})
 
 const startWorkoutAt = (startedAt: number) =>
   saveWorkout(workout({ id: 'w1', startedAt, finishedAt: null, exercises: [exercise('סקוואט', [open(60, 10)])] }))
@@ -38,14 +43,36 @@ beforeEach(async () => {
 describe('finishing a forgotten workout', () => {
   freezeDate(NOW)
 
-  it('offers 180 minutes and ends the workout 3 hours after its start in one tap', async () => {
+  it('offers 60 minutes with no earlier workout of the routine, and saves it in one tap', async () => {
     await startWorkoutAt(OVER_LIMIT_START)
     const user = await openFinishSheet()
 
-    expect(screen.getByLabelText(DURATION_LABEL)).toHaveValue(180)
+    expect(screen.getByLabelText(DURATION_LABEL)).toHaveValue(60)
     await saveAndLeave(user)
 
-    expect((await savedWorkout('w1'))?.finishedAt).toBe(oct(26, 11))
+    expect((await savedWorkout('w1'))?.finishedAt).toBe(oct(26, 9))
+  })
+
+  it('offers how long the routine took last time, ignoring other routines', async () => {
+    await saveWorkout(earlierWorkout('last', 'r1', 50))
+    await saveWorkout({ ...earlierWorkout('other', 'r2', 25), startedAt: oct(22, 10), finishedAt: oct(22, 10, 25) })
+    await startWorkoutAt(OVER_LIMIT_START)
+    const user = await openFinishSheet()
+
+    expect(await screen.findByLabelText(DURATION_LABEL)).toHaveValue(50)
+    await saveAndLeave(user)
+
+    expect((await savedWorkout('w1'))?.finishedAt).toBe(oct(26, 8, 50))
+  })
+
+  it('shows the length above the summary', async () => {
+    await startWorkoutAt(OVER_LIMIT_START)
+    await openFinishSheet()
+
+    const duration = screen.getByLabelText(DURATION_LABEL)
+    const summary = screen.getByLabelText('סיכום האימון')
+
+    expect(duration.compareDocumentPosition(summary) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('ends the workout after the minutes typed', async () => {
@@ -58,14 +85,20 @@ describe('finishing a forgotten workout', () => {
     expect((await savedWorkout('w1'))?.finishedAt).toBe(oct(26, 8, 45))
   })
 
-  it('saves 180 minutes when the field is left blank', async () => {
+  it('keeps a cleared field empty, shows the length it will save, and saves it', async () => {
+    await saveWorkout(earlierWorkout('last', 'r1', 50))
     await startWorkoutAt(OVER_LIMIT_START)
     const user = await openFinishSheet()
 
     ionInput(await ionField(DURATION_LABEL), '')
+
+    const field = screen.getByLabelText(DURATION_LABEL)
+
+    expect(field).toHaveValue(null)
+    expect(field).toHaveAttribute('placeholder', '50')
     await saveAndLeave(user)
 
-    expect((await savedWorkout('w1'))?.finishedAt).toBe(oct(26, 11))
+    expect((await savedWorkout('w1'))?.finishedAt).toBe(oct(26, 8, 50))
   })
 
   it.each([
@@ -90,10 +123,10 @@ describe('finishing a forgotten workout', () => {
     vi.setSystemTime(oct(27, 9))
     await setVisibility('visible')
 
-    expect(await screen.findByLabelText(DURATION_LABEL)).toHaveValue(180)
+    expect(await screen.findByLabelText(DURATION_LABEL)).toHaveValue(60)
     await saveAndLeave(user)
 
-    expect((await savedWorkout('w1'))?.finishedAt).toBe(oct(26, 14, 30))
+    expect((await savedWorkout('w1'))?.finishedAt).toBe(oct(26, 12, 30))
   })
 
   it('does not ask or finish when adding to the summary mid-workout', async () => {

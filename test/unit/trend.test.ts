@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { exerciseHistory, previousExerciseLookup, startWorkout, weightTrend } from '../../src/domain/progress'
+import { weightTrend } from '../../src/domain/exerciseTrend'
+import { exerciseHistory, previousExerciseLookup, startWorkout } from '../../src/domain/progress'
 import { counter } from '../helpers/ids'
 import { done, exercise, oct, open, reps, routine, seconds, workout } from '../helpers/workouts'
 

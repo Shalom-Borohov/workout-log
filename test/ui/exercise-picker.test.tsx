@@ -185,6 +185,15 @@ describe('replacing an exercise in the routine editor', () => {
     expect(pickerOpen()).toBe(false)
   })
 
+  it('offers a typed name as a new exercise and puts it in place', async () => {
+    await openReplace()
+    ionInput(await pickerSearch(), 'פולאובר')
+    await waitFor(async () => expect(await pickerRows()).toEqual(['תרגיל חדש: פולאובר']))
+    fireEvent.click(await (await exercisePicker()).findByText('תרגיל חדש: פולאובר'))
+
+    await waitFor(async () => expect((await savedItems())?.[1].exercises.map((routineExercise) => routineExercise.name)).toEqual(['לחיצת חזה', 'פולאובר']))
+  })
+
   it('"ביטול" reopens the sheet unchanged', async () => {
     await openReplace()
     fireEvent.click(await (await exercisePicker()).findByText('ביטול'))

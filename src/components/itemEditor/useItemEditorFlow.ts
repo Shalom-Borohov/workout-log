@@ -6,7 +6,7 @@ export type AddTarget<Section> = { section: Section } | { after: string } | { be
 
 type PickerRequest<Section> =
   | { mode: 'add'; target: AddTarget<Section> }
-  | { mode: 'replace'; id: string; exerciseIndex: number }
+  | { mode: 'replace'; id: string; exerciseIndex: number; reopenSheet: boolean }
 
 export type PickerMode = 'add' | 'replace'
 
@@ -92,7 +92,7 @@ export function useItemEditorFlow<Section>(
   function pickerClosed() {
     setPicking(false)
 
-    if (request?.mode === 'replace') {
+    if (request?.mode === 'replace' && request.reopenSheet) {
       setEditingId(request.id)
     }
     setRequest(null)
@@ -107,7 +107,7 @@ export function useItemEditorFlow<Section>(
     addTo: (section) => showPicker({ mode: 'add', target: { section } }),
     addBefore: (id) => requestFromSheet({ mode: 'add', target: { before: id } }),
     addAfter: (id) => requestFromSheet({ mode: 'add', target: { after: id } }),
-    replace: (id, exerciseIndex) => requestFromSheet({ mode: 'replace', id, exerciseIndex }),
+    replace: (id, exerciseIndex) => requestFromSheet({ mode: 'replace', id, exerciseIndex, reopenSheet: editingId !== null }),
     sheetClosed,
     addPicked: (exercises) => add(exercises, false),
     create: (ticked, name) => add([...ticked, newExercise(namedOrDefault(name))], true),

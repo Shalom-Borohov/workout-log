@@ -140,7 +140,32 @@ const CHANGE_KINDS = ['up', 'record'] as const
 
 export type Change = { name: string; kind: (typeof CHANGE_KINDS)[number]; set: SetLog; target: Target }
 
-type ExerciseState = { heaviest: number; previousBest: SetLog; previousKind: Target['kind'] }
+type MostWithoutWeight = Partial<Record<Target['kind'], number>>
+
+type ExerciseState = {
+  heaviest: number
+  previousBest: SetLog
+  previousKind: Target['kind']
+  mostWithoutWeight: MostWithoutWeight
+}
+
+function withoutWeightAfter(earlier: MostWithoutWeight, best: SetLog, kind: Target['kind']): MostWithoutWeight {
+  if (best.weight !== null) {
+    return earlier
+  }
+  const most = earlier[kind]
+
+  return { ...earlier, [kind]: most === undefined ? best.amount : Math.max(most, best.amount) }
+}
+
+function isRecord(best: SetLog, kind: Target['kind'], earlier: ExerciseState): boolean {
+  if (best.weight !== null) {
+    return best.weight > earlier.heaviest
+  }
+  const most = earlier.mostWithoutWeight[kind]
+
+  return most !== undefined && best.amount > most
+}
 
 function improved(best: SetLog, kind: Target['kind'], earlier: ExerciseState): boolean {
   return kind === earlier.previousKind
@@ -170,11 +195,12 @@ function changeTracker() {
         heaviest: Math.max(heaviest, earlier ? earlier.heaviest : -Infinity),
         previousBest: best,
         previousKind: session.target.kind,
+        mostWithoutWeight: withoutWeightAfter(earlier ? earlier.mostWithoutWeight : {}, best, session.target.kind),
       })
       if (!earlier) {
         return []
       }
-      if (best.weight !== null && best.weight > earlier.heaviest) {
+      if (isRecord(best, session.target.kind, earlier)) {
         return [{ name, kind: 'record', set: best, target: session.target }]
       }
 
@@ -215,33 +241,6 @@ export function changeTally(changes: Change[]): { kind: Change['kind']; count: n
   return CHANGE_KINDS.map((kind) => ({ kind, count: changes.filter((change) => change.kind === kind).length })).filter(
     ({ count }) => count > 0,
   )
-}
-
-function weightsOf(sets: SetLog[]): number[] {
-  return sets.flatMap((set) => (set.weight === null ? [] : [set.weight]))
-}
-
-export function recordSessionId(sessions: ExerciseSession[]): string | null {
-  const weights = weightsOf(sessions.flatMap((session) => session.sets))
-  if (weights.length === 0) {
-    return null
-  }
-  const max = Math.max(...weights)
-  const holders = sessions.filter((session) => session.sets.some((set) => set.weight === max))
-
-  return holders[holders.length - 1].workoutId
-}
-
-export type TrendPoint = { startedAt: number; weight: number }
-
-export function weightTrend(sessions: ExerciseSession[]): TrendPoint[] {
-  return [...sessions]
-    .sort((first, second) => first.startedAt - second.startedAt)
-    .flatMap((session) => {
-      const weights = weightsOf(session.sets)
-
-      return weights.length > 0 ? [{ startedAt: session.startedAt, weight: Math.max(...weights) }] : []
-    })
 }
 
 export function latestSessions(history: Workout[]): Map<string, ExerciseSession> {

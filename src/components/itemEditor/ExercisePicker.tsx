@@ -17,8 +17,9 @@ import { useMemo, useRef } from 'react'
 import { COMMON_COPY } from '../../copy/common'
 import { useExerciseAreas, useFinishedWorkouts, useRoutines } from '../../data/hooks'
 import { areaOf } from '../../domain/bodyAreas'
-import { exerciseChoices } from '../../domain/exerciseChoices'
+import { type ExerciseChoice, exerciseChoices } from '../../domain/exerciseChoices'
 import { shortDate } from '../../domain/format'
+import { newExercise } from '../../domain/routineEdit'
 import { HOUR_MS } from '../../domain/time'
 import type { RoutineExercise } from '../../domain/types'
 import { useNow } from '../../hooks/useNow'
@@ -41,6 +42,7 @@ interface Props {
 }
 
 interface ChoiceRowsProps {
+  choices: ExerciseChoice[]
   matches: (name: string) => boolean
   isTicked: (name: string) => boolean
   onTap: (exercise: RoutineExercise) => void
@@ -48,16 +50,9 @@ interface ChoiceRowsProps {
 
 const neverTicked = () => false
 
-function ChoiceRows({ matches, isTicked, onTap }: ChoiceRowsProps) {
-  const routines = useRoutines()
-  const finishedWorkouts = useFinishedWorkouts()
+function ChoiceRows({ choices, matches, isTicked, onTap }: ChoiceRowsProps) {
   const areas = useExerciseAreas()
   const now = useNow(HOUR_MS)
-
-  const choices = useMemo(
-    () => (routines && finishedWorkouts ? exerciseChoices(routines, finishedWorkouts) : []),
-    [routines, finishedWorkouts],
-  )
 
   return choices
     .filter(({ exercise }) => matches(exercise.name))
@@ -82,8 +77,17 @@ export function ExercisePicker({ isOpen, mode, onAdd, onCreate, onReplace, onClo
   const modal = useRef<HTMLIonModalElement>(null)
   const search = useSearch()
   const ticks = useTickedExercises()
+  const routines = useRoutines()
+  const finishedWorkouts = useFinishedWorkouts()
+
+  const choices = useMemo(
+    () => (routines && finishedWorkouts ? exerciseChoices(routines, finishedWorkouts) : []),
+    [routines, finishedWorkouts],
+  )
+
   const typedName = search.query.trim()
   const adding = mode === 'add'
+  const offersNewExercise = adding || (typedName !== '' && !choices.some(({ exercise }) => exercise.name === typedName))
   const tickedCount = ticks.ticked.length
   const title = adding ? COMMON_COPY.addExercise : ITEM_EDITOR_COPY.replaceExercise
 
@@ -120,8 +124,12 @@ export function ExercisePicker({ isOpen, mode, onAdd, onCreate, onReplace, onClo
       </IonHeader>
       <IonContent>
         <IonList inset>
-          {adding && (
-            <IonItem button detail={false} onClick={() => onCreate(ticks.ticked, typedName)}>
+          {offersNewExercise && (
+            <IonItem
+              button
+              detail={false}
+              onClick={() => (adding ? onCreate(ticks.ticked, typedName) : onReplace(newExercise(typedName)))}
+            >
               <IonIcon slot="start" color="primary" icon={addCircle} aria-hidden="true" />
               <IonLabel color="primary">
                 {typedName ? ITEM_EDITOR_COPY.newExerciseNamed(typedName) : ITEM_EDITOR_COPY.newExercise}
@@ -129,6 +137,7 @@ export function ExercisePicker({ isOpen, mode, onAdd, onCreate, onReplace, onClo
             </IonItem>
           )}
           <ChoiceRows
+            choices={choices}
             matches={search.matches}
             isTicked={adding ? ticks.isTicked : neverTicked}
             onTap={adding ? ticks.toggle : onReplace}

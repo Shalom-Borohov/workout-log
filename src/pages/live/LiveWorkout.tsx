@@ -7,13 +7,13 @@ import type { Workout } from '../../domain/types'
 import { addSet, currentIndex, duplicateSetAt, removeSetAt, setNotes, workoutProgress } from '../../domain/workoutEdits'
 import { totalSets } from '../../domain/workoutStructure'
 import { TIMELINE_PATH, type WorkoutHostPath, workoutDetailPath } from '../../navigation/paths'
-import { BackToCurrent } from './BackToCurrent'
 import { FinishSheet, type SheetMode } from './FinishSheet'
 import { ItemActions } from './ItemActions'
 import { ItemCard } from './ItemCard'
 import { ItemListModal, type ListMode } from './ItemListModal'
 import { LiveFooter } from './LiveFooter'
 import { LiveHeader } from './LiveHeader'
+import { LivePill } from './LivePill'
 import { NoteSheet } from './NoteSheet'
 import { RoutineActions } from './RoutineActions'
 import { TickAllButton } from './TickAllButton'
@@ -42,6 +42,7 @@ export function LiveWorkout({ initial, tab }: { initial: Workout; tab: WorkoutHo
     item,
     active,
     previous,
+    lastLength,
     restTimer,
     apply,
     move,
@@ -59,6 +60,7 @@ export function LiveWorkout({ initial, tab }: { initial: Workout; tab: WorkoutHo
   const pill = useRef<HTMLDivElement>(null)
   const photo = useBackgroundUrl()
   const backTo = currentIndex(workout)
+  const finishable = active && backTo === null
   const openNote = () => setNoting(true)
 
   useWakeLock(active)
@@ -78,6 +80,7 @@ export function LiveWorkout({ initial, tab }: { initial: Workout; tab: WorkoutHo
       set: selection.current?.set,
       setTotal: totalSets(item),
     },
+    finishable,
   )
 
   const editor = useOverviewEditor(workout, previous, apply)
@@ -85,6 +88,9 @@ export function LiveWorkout({ initial, tab }: { initial: Workout; tab: WorkoutHo
   const openMenu = useItemMenu({
     item,
     selection,
+    undoableExercise: editor.replacedExercise,
+    onReplace: (exerciseIndex) => editor.flow.replace(item.id, exerciseIndex),
+    onUndoReplace: editor.undoReplace,
     onAddAfter: () => editor.flow.addAfter(item.id),
     onSummary: () => setSheet('summary'),
     onEditWorkout: () => setListing('editing'),
@@ -161,7 +167,10 @@ export function LiveWorkout({ initial, tab }: { initial: Workout; tab: WorkoutHo
             onAddSet={() => apply((current) => addSet(current, ref))}
           />
         </ItemCard>
-        {active && backTo !== null && backTo !== index && <BackToCurrent pill={pill} onBack={() => move(backTo)} />}
+        {active && backTo !== null && backTo !== index && (
+          <LivePill pill={pill} label={LIVE_COPY.backToCurrent} onTap={() => move(backTo)} />
+        )}
+        {finishable && <LivePill pill={pill} label={LIVE_COPY.finishWorkout} onTap={() => setSheet('finish')} />}
       </IonContent>
       <LiveFooter index={index} total={total} onMove={move} onList={() => setListing('progress')} />
       <ItemListModal
@@ -196,6 +205,7 @@ export function LiveWorkout({ initial, tab }: { initial: Workout; tab: WorkoutHo
         mode={sheet}
         initialSummary={workout.summary}
         startedAt={workout.startedAt}
+        lastLength={lastLength}
         onCancel={() => setSheet(null)}
         onSave={saveSheet}
         onDelete={remove}

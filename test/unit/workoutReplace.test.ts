@@ -3,7 +3,7 @@ import { NO_HISTORY, type PreviousExerciseLookup } from '../../src/domain/progre
 import { newItem } from '../../src/domain/routineEdit'
 import { addItems } from '../../src/domain/workoutStructure'
 import type { Workout, WorkoutExercise } from '../../src/domain/types'
-import { replaceInWorkout } from '../../src/domain/workoutReplace'
+import { replaceInWorkout, restoreReplaced } from '../../src/domain/workoutReplace'
 import { done, exercise, oct, open, reps, routineExercise, seconds, workout } from '../helpers/workouts'
 
 const inclineHistory: PreviousExerciseLookup = ({ name }) => ({
@@ -16,6 +16,33 @@ const incline = routineExercise({ name: 'לחיצה בשיפוע', target: reps(
 function single(benchExercise: WorkoutExercise): Workout {
   return workout({ id: 'w1', startedAt: oct(26), finishedAt: null, exercises: [benchExercise, exercise('סקוואט', [open(60, 8)])] })
 }
+
+describe('restoreReplaced', () => {
+  it('drops the split-off part and puts the exercise back with its ticks', () => {
+    const before = single(exercise('לחיצת חזה', [done(50, 10), open(50, 10)]))
+    const replaced = replaceInWorkout(before, 'i0', 0, incline, inclineHistory, 'done-part')
+
+    expect(restoreReplaced(replaced, before.sections[0].items[0], 'done-part')).toEqual(before)
+  })
+
+  it('drops the split-off part from its own section after the exercise moved to another one', () => {
+    const before = single(exercise('לחיצת חזה', [done(50, 10), open(50, 10)]))
+    const replaced = replaceInWorkout(before, 'i0', 0, incline, inclineHistory, 'done-part')
+    const [donePart, continuing, squat] = replaced.sections[0].items
+    const moved: Workout = { ...replaced, sections: [{ ...replaced.sections[0], items: [donePart, squat] }, { name: 'סיום', items: [continuing] }] }
+
+    const restored = restoreReplaced(moved, before.sections[0].items[0], 'done-part')
+
+    expect(restored.sections.map((section) => section.items.map((item) => item.id))).toEqual([['i1'], ['i0']])
+  })
+
+  it('puts the exercise back when nothing was split off', () => {
+    const before = single(exercise('לחיצת חזה', [open(50, 10)]))
+    const replaced = replaceInWorkout(before, 'i0', 0, incline, inclineHistory, 'done-part')
+
+    expect(restoreReplaced(replaced, before.sections[0].items[0], 'done-part')).toEqual(before)
+  })
+})
 
 describe('replaceInWorkout', () => {
   it('leaves the ticked sets on the old exercise and starts the new one after it with the sets left', () => {

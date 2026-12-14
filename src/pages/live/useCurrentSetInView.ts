@@ -71,6 +71,21 @@ async function reveal({ content, currentSet, pill }: Page, { duration, ignoreTap
   await page.scrollByPoint(0, delta, duration)
 }
 
+async function uncoverBehindPill({ content, pill }: Page) {
+  const page = content.current
+  const shown = pill.current
+
+  if (page === null || shown === null) {
+    return
+  }
+
+  const covered = page.getBoundingClientRect().bottom - shown.getBoundingClientRect().top
+
+  if (covered > 0) {
+    await page.scrollByPoint(0, covered, afterSetChange().duration)
+  }
+}
+
 async function openAtTop(page: Page) {
   await page.content.current?.scrollToTop(0)
   await reveal(page, QUIET_JUMP)
@@ -83,10 +98,23 @@ interface SetPosition {
   setTotal: number
 }
 
-export function useCurrentSetInView(page: Page, { itemId, exercise, set, setTotal }: SetPosition) {
+export function useCurrentSetInView(page: Page, { itemId, exercise, set, setTotal }: SetPosition, finishPillShown: boolean) {
   const shownItem = useRef<string | null>(null)
   const lastScroll = useRef<Promise<void>>(Promise.resolve())
+  const finishPillWasShown = useRef(finishPillShown)
   const { content, currentSet, pill } = page
+
+  useEffect(() => {
+    const appeared = finishPillShown && !finishPillWasShown.current
+
+    finishPillWasShown.current = finishPillShown
+
+    if (appeared) {
+      const scroll = () => uncoverBehindPill({ content, currentSet, pill })
+
+      lastScroll.current = lastScroll.current.then(scroll, scroll)
+    }
+  }, [content, currentSet, pill, finishPillShown])
 
   useEffect(() => {
     const isNewItem = shownItem.current !== itemId

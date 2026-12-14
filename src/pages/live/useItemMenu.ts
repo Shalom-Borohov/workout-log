@@ -9,9 +9,25 @@ import type { SetSelection } from './useSetSelection'
 interface ItemMenu {
   item: WorkoutItem
   selection: SetSelection
+  undoableExercise: (item: WorkoutItem) => number | undefined
+  onReplace: (exerciseIndex: number) => void
+  onUndoReplace: () => void
   onAddAfter: () => void
   onSummary: () => void
   onEditWorkout: () => void
+}
+
+function replaceButtons(item: WorkoutItem, undoable: number | undefined, onReplace: (exerciseIndex: number) => void, onUndoReplace: () => void): ActionSheetButton[] {
+  const pair = item.exercises.length > 1
+
+  return item.exercises.map((workoutExercise, exerciseIndex) =>
+    exerciseIndex === undoable
+      ? { text: LIVE_COPY.undoReplace, handler: onUndoReplace }
+      : {
+          text: pair ? LIVE_COPY.replaceNamed(workoutExercise.name) : ITEM_EDITOR_COPY.replaceExercise,
+          handler: () => onReplace(exerciseIndex),
+        },
+  )
 }
 
 function setButtons(item: WorkoutItem, selection: SetSelection): ActionSheetButton[] {
@@ -35,13 +51,14 @@ function setButtons(item: WorkoutItem, selection: SetSelection): ActionSheetButt
   return workoutExercise.sets.length > 1 ? [duplicate, remove] : [duplicate]
 }
 
-export function useItemMenu({ item, selection, onAddAfter, onSummary, onEditWorkout }: ItemMenu) {
+export function useItemMenu({ item, selection, undoableExercise, onReplace, onUndoReplace, onAddAfter, onSummary, onEditWorkout }: ItemMenu) {
   const [present] = useIonActionSheet()
 
   return () =>
     present({
       header: itemTitle(item),
       buttons: [
+        ...replaceButtons(item, undoableExercise(item), onReplace, onUndoReplace),
         { text: ITEM_EDITOR_COPY.addExerciseAfter, handler: onAddAfter },
         ...setButtons(item, selection),
         { text: LIVE_COPY.addToSummary, handler: onSummary },
