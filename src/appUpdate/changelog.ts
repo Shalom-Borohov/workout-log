@@ -2,6 +2,11 @@ import type { Release } from '../domain/releases'
 
 export const CHANGELOG: Release[] = [
   {
+    version: '4.12.1',
+    features: [],
+    fixes: ['אפשר להגדיל את המסך בצביטה בשתי אצבעות'],
+  },
+  {
     version: '4.12.0',
     features: [
       '"החלפת תרגיל" נמצא עכשיו בתפריט ⋯ של התרגיל, ו"ביטול החלפה" מחזיר אותו כמו שהיה',
