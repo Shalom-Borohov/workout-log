@@ -59,7 +59,7 @@ describe('finishing a forgotten workout', () => {
     await startWorkoutAt(OVER_LIMIT_START)
     const user = await openFinishSheet()
 
-    expect(await screen.findByLabelText(DURATION_LABEL)).toHaveValue(50)
+    await waitFor(() => expect(screen.getByLabelText(DURATION_LABEL)).toHaveValue(50))
     await saveAndLeave(user)
 
     expect((await savedWorkout('w1'))?.finishedAt).toBe(oct(26, 8, 50))
@@ -90,6 +90,7 @@ describe('finishing a forgotten workout', () => {
     await startWorkoutAt(OVER_LIMIT_START)
     const user = await openFinishSheet()
 
+    await waitFor(() => expect(screen.getByLabelText(DURATION_LABEL)).toHaveValue(50))
     ionInput(await ionField(DURATION_LABEL), '')
 
     const field = screen.getByLabelText(DURATION_LABEL)
