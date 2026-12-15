@@ -1,5 +1,6 @@
 :root {
   --ion-font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Arial Hebrew', sans-serif;
+  --app-focus-zoom-safe-text-size: 16px;
 
   --app-accent-orange: #b34e00;
   --app-accent-orange-rgb: 179, 78, 0;
@@ -119,6 +120,19 @@ input,
 textarea {
   -webkit-user-select: text;
   user-select: text;
+}
+
+:root ion-input .native-input,
+:root ion-textarea .native-textarea {
+  font-size: max(var(--app-focus-zoom-safe-text-size), 1em);
+}
+
+:root ion-searchbar .searchbar-input {
+  font-size: max(var(--app-focus-zoom-safe-text-size), 1.0625rem);
+}
+
+:root ion-alert .alert-input {
+  font-size: max(var(--app-focus-zoom-safe-text-size), 1rem);
 }
 
 ::selection {
