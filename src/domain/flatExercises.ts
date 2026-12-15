@@ -10,23 +10,32 @@ export const FLAT_VISIBLE_ROWS = 3
 
 export type FlatExercise = { name: string; since: number; bestWorkoutId: string; weeks: number }
 
-type HeldBest = { best: SetLog; workoutId: string; startedAt: number; after: number }
+type HeldBest = { best: SetLog; workoutId: string; startedAt: number; after: number; rose: boolean }
+
+const hasNoWeight = (session: ExerciseSession) => bestSet(session.sets)?.weight === null
+
+function comparedSessions(sessions: ExerciseSession[]): ExerciseSession[] {
+  const kind = sessions[0].target.kind
+  const sameKind = sessions.filter((session) => session.target.kind === kind)
+  const latest = sameKind.find((session) => bestSet(session.sets) !== null)
+
+  return latest && hasNoWeight(latest) ? sameKind.filter(hasNoWeight) : sameKind
+}
 
 function heldBest(sessions: ExerciseSession[]): HeldBest | null {
   if (sessions.length === 0) {
     return null
   }
-  const kind = sessions[0].target.kind
-  const sameKindOldestFirst = sessions.filter((session) => session.target.kind === kind).reverse()
+  const comparedOldestFirst = comparedSessions(sessions).reverse()
   let held: HeldBest | null = null
 
-  for (const session of sameKindOldestFirst) {
+  for (const session of comparedOldestFirst) {
     const best = bestSet(session.sets)
     if (!best) {
       continue
     }
     if (!held || beats(best, held.best)) {
-      held = { best, workoutId: session.workoutId, startedAt: session.startedAt, after: 0 }
+      held = { best, workoutId: session.workoutId, startedAt: session.startedAt, after: 0, rose: held !== null }
     } else {
       held.after += 1
     }
@@ -40,7 +49,7 @@ const weeksSince = (at: number, now: number) => Math.floor(daysSince(at, now) / 
 function flatExercise(name: string, workouts: Workout[], now: number): FlatExercise[] {
   const sessions = exerciseHistory(workouts, name)
   const held = heldBest(sessions)
-  if (!held || held.best.weight === null || held.after < FLAT_MIN_SESSIONS) {
+  if (!held || (held.best.weight === null && !held.rose) || held.after < FLAT_MIN_SESSIONS) {
     return []
   }
   const weeks = weeksSince(held.startedAt, now)

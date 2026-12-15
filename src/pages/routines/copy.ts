@@ -21,8 +21,6 @@ export const ROUTINES_COPY = {
   addSection: 'הוספת חלק',
   arrangeSections: 'סידור החלקים',
   addSectionFirst: 'הוספת חלק בהתחלה',
-  moveSectionUp: 'הזזה למעלה',
-  moveSectionDown: 'הזזה למטה',
   sectionName: 'שם החלק',
   deleteSectionQuestion: 'למחוק את החלק?',
   note: 'פתק',

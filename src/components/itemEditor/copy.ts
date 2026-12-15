@@ -6,6 +6,7 @@ export const ITEM_EDITOR_COPY = {
   addExerciseAfter: 'הוספת תרגיל אחרי',
   revealDelete: (title: string) => `הצגת מחיקה · ${title}`,
   deleteItem: (title: string) => `מחיקת ${title}`,
+  moveItem: (title: string) => `הזזת ${title}`,
   minutes: 'דקות',
   startWeight: 'משקל התחלתי (ק״ג)',
   tips: 'דגשים',

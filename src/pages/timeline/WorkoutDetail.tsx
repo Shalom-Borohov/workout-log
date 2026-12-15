@@ -17,19 +17,15 @@ import { TIMELINE_COPY } from './copy'
 import { useFinishedRecords, useWorkout } from '../../data/hooks'
 import { deleteWorkout } from '../../data/repo'
 import { recordName, sectionsOf } from '../../domain/activities'
-import { formatDay } from '../../domain/format'
 import { changesOf } from '../../domain/progress'
-import { summaryLine } from '../../domain/timeline'
-import type { WorkoutRecord } from '../../domain/types'
 import { useConfirmDelete } from '../../hooks/useConfirmDelete'
 import { useSave } from '../../hooks/useSave'
 import { type DetailHostPath, workoutPath } from '../../navigation/paths'
 import { ActivityEditButton } from './ActivityEditButton'
 import { SummaryEditor } from './SummaryEditor'
 import { WorkoutSections } from './WorkoutSections'
+import { WorkoutTimeRow } from './WorkoutTimeRow'
 import './timeline.css'
-
-const overview = (workout: WorkoutRecord) => `${formatDay(workout.startedAt)} · ${summaryLine(workout)}`
 
 export function WorkoutDetail({ id, tab }: { id: string; tab: DetailHostPath }) {
   const workout = useWorkout(id)
@@ -85,7 +81,7 @@ export function WorkoutDetail({ id, tab }: { id: string; tab: DetailHostPath }) 
                 <IonTitle size="large">{recordName(workout)}</IonTitle>
               </IonToolbar>
             </IonHeader>
-            <p className="workout-overview">{overview(workout)}</p>
+            <WorkoutTimeRow record={workout} />
             <SummaryEditor workout={workout} />
             <WorkoutSections sections={sectionsOf(workout)} changes={changes} />
             <IonList inset className="workout-delete">
