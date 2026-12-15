@@ -41,10 +41,38 @@ describe('flatExercises', () => {
     expect(flatExercises(gym, history, oct(66))).toEqual([{ name: PRESS, since: oct(29), bestWorkoutId: 'w29', weeks: 5 }])
   })
 
-  it('leaves out an exercise whose best has no weight', () => {
+  it('leaves out an exercise without weight whose best never rose', () => {
     const history = sessions([26, 29, 33, 40, 47, 61], [[done(null, 10)], [done(null, 10)], [done(null, 10)], [done(null, 10)], [done(null, 10)], [done(null, 10)]])
 
     expect(flatExercises(gym, history, oct(66))).toEqual([])
+  })
+
+  it('lists an exercise without weight whose reps rose and then held, from the session that set the best', () => {
+    const history = sessions([26, 29, 33, 40, 47, 54, 61], [[done(null, 8)], [done(null, 10)], [done(null, 10)], [done(null, 9)], [done(null, 10)], [done(null, 10)], [done(null, 10)]])
+
+    expect(flatExercises(gym, history, oct(66))).toEqual([{ name: PRESS, since: oct(29), bestWorkoutId: 'w29', weeks: 5 }])
+  })
+
+  it('lists a timed exercise without weight whose time rose and then held', () => {
+    const history = [26, 29, 33, 40, 47, 54, 61].map((day) =>
+      workout({ id: `w${day}`, startedAt: oct(day), exercises: [exercise(PRESS, [done(null, day === 26 ? 30 : 45)], seconds(45))] }),
+    )
+
+    expect(flatExercises(gym, history, oct(66))).toEqual([{ name: PRESS, since: oct(29), bestWorkoutId: 'w29', weeks: 5 }])
+  })
+
+  it('leaves out an exercise that dropped its weight and is still adding reps', () => {
+    const weighted = sessions([5, 8], [[done(60, 8)], [done(60, 8)]])
+    const bodyweight = sessions([12, 15, 19, 22, 26, 29, 33], [[done(null, 8)], [done(null, 9)], [done(null, 10)], [done(null, 11)], [done(null, 12)], [done(null, 13)], [done(null, 14)]])
+
+    expect(flatExercises(gym, [...weighted, ...bodyweight], oct(50))).toEqual([])
+  })
+
+  it('lists an exercise that dropped its weight, rose once without it and held, counting only the sessions without weight', () => {
+    const weighted = sessions([5, 8], [[done(60, 8)], [done(60, 12)]])
+    const bodyweight = sessions([12, 15, 19, 22, 26, 29, 33], [[done(null, 8)], [done(null, 10)], [done(null, 10)], [done(null, 10)], [done(null, 10)], [done(null, 10)], [done(null, 10)]])
+
+    expect(flatExercises(gym, [...weighted, ...bodyweight], oct(50))).toEqual([{ name: PRESS, since: oct(15), bestWorkoutId: 'w15', weeks: 5 }])
   })
 
   it('compares only sessions of the latest kind', () => {

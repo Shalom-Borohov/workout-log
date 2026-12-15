@@ -1,5 +1,4 @@
 import {
-  type ActionSheetButton,
   IonButton,
   IonButtons,
   IonContent,
@@ -12,8 +11,6 @@ import {
   IonReorderGroup,
   IonTitle,
   IonToolbar,
-  type ReorderEndCustomEvent,
-  useIonActionSheet,
 } from '@ionic/react'
 import { addCircle } from 'ionicons/icons'
 import { useState } from 'react'
@@ -22,6 +19,7 @@ import { NamedModal } from '../../components/NamedModal'
 import { FULL_SHEET } from '../../components/sheet'
 import { COMMON_COPY } from '../../copy/common'
 import { moveItem, newSection } from '../../domain/routineEdit'
+import { useMoveMenu } from '../../hooks/useMoveMenu'
 import type { RoutineSection } from '../../domain/types'
 import { ROUTINES_COPY } from './copy'
 
@@ -38,36 +36,16 @@ const sectionTitle = (section: RoutineSection) => (isBlank(section) ? ROUTINES_C
 
 export function SectionOrderSheet({ isOpen, sections, onDone, onClose }: Props) {
   const [draft, setDraft] = useState<RoutineSection[] | null>(null)
-  const [presentMenu] = useIonActionSheet()
   const arranged = draft ?? sections
 
-  function move(from: number, to: number) {
-    setDraft((current) => moveItem(current ?? sections, from, to))
-  }
+  const { openMoveMenu, endReorder } = useMoveMenu(arranged.map(sectionTitle), (from, to) =>
+    setDraft((current) => moveItem(current ?? sections, from, to)),
+  )
 
   function addFirst() {
     const section = newSection(crypto.randomUUID(), ROUTINES_COPY.newSection)
 
     setDraft((current) => [section, ...(current ?? sections)])
-  }
-
-  function reorder(event: ReorderEndCustomEvent) {
-    const { from, to } = event.detail
-
-    event.detail.complete()
-    move(from, to)
-  }
-
-  function openMoveMenu(index: number) {
-    const up: ActionSheetButton[] = index > 0 ? [{ text: ROUTINES_COPY.moveSectionUp, handler: () => move(index, index - 1) }] : []
-
-    const down: ActionSheetButton[] =
-      index < arranged.length - 1 ? [{ text: ROUTINES_COPY.moveSectionDown, handler: () => move(index, index + 1) }] : []
-
-    void presentMenu({
-      header: sectionTitle(arranged[index]),
-      buttons: [...up, ...down, { text: COMMON_COPY.cancel, role: 'cancel' }],
-    })
   }
 
   function dismissed() {
@@ -98,7 +76,7 @@ export function SectionOrderSheet({ isOpen, sections, onDone, onClose }: Props) 
           </IonItem>
         </IonList>
         <IonList inset>
-          <IonReorderGroup disabled={false} onIonReorderEnd={reorder}>
+          <IonReorderGroup disabled={false} onIonReorderEnd={endReorder}>
             {arranged.map((section, index) => (
               <ButtonRow
                 key={section.id}

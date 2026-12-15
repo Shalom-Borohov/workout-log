@@ -1,21 +1,23 @@
 import { IonButton, IonIcon, IonItemOption, IonItemOptions, IonItemSliding, IonReorder } from '@ionic/react'
-import { removeCircle } from 'ionicons/icons'
+import { removeCircle, reorderThreeOutline } from 'ionicons/icons'
 import type { ReactNode } from 'react'
 import { useRef } from 'react'
 import { COMMON_COPY } from '../../copy/common'
 import { ButtonRow } from '../ButtonRow'
 import { ITEM_EDITOR_COPY } from './copy'
 import { useRevealedDelete } from './useRevealedDelete'
+import './itemEditor.css'
 
 interface Props {
   title: string
   canDelete: boolean
   onEdit: () => void
   onDelete: () => void
+  onMoveMenu: () => void
   children: ReactNode
 }
 
-export function EditableItemRow({ title, canDelete, onEdit, onDelete, children }: Props) {
+export function EditableItemRow({ title, canDelete, onEdit, onDelete, onMoveMenu, children }: Props) {
   const sliding = useRef<HTMLIonItemSlidingElement>(null)
   const { revealed, toggle, hide } = useRevealedDelete(sliding)
 
@@ -71,7 +73,19 @@ export function EditableItemRow({ title, canDelete, onEdit, onDelete, children }
                 {COMMON_COPY.delete}
               </IonButton>
             ) : (
-              <IonReorder slot="end" />
+              <IonReorder slot="end">
+                <button
+                  type="button"
+                  className="plain-button move-handle"
+                  aria-label={ITEM_EDITOR_COPY.moveItem(title)}
+                  onClickCapture={(event) => {
+                    event.stopPropagation()
+                    onMoveMenu()
+                  }}
+                >
+                  <IonIcon icon={reorderThreeOutline} aria-hidden="true" />
+                </button>
+              </IonReorder>
             )}
           </>
         }

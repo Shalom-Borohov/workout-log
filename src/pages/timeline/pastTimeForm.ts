@@ -1,8 +1,8 @@
 import { formatTime, isoDate } from '../../domain/format'
-import { DEFAULT_DURATION_MINUTES } from '../../domain/pastTime'
+import { DEFAULT_DURATION_MINUTES, MIN_DURATION_MINUTES } from '../../domain/pastTime'
 import { HOUR_MS } from '../../domain/time'
 import { summarize } from '../../domain/timeline'
-import type { Activity } from '../../domain/types'
+import type { WorkoutRecord } from '../../domain/types'
 
 export interface PastTime {
   date: string
@@ -18,7 +18,7 @@ const pastTimeAt = (startedAt: number, minutes: number): PastTime => ({
 
 export const defaultPastTime = (now: number) => pastTimeAt(now - HOUR_MS, DEFAULT_DURATION_MINUTES)
 
-export const pastTimeOf = (activity: Activity) => pastTimeAt(activity.startedAt, summarize(activity).minutes)
+export const pastTimeOf = (record: WorkoutRecord) => pastTimeAt(record.startedAt, Math.max(summarize(record).minutes, MIN_DURATION_MINUTES))
 
 const CLOCK_TIME = /\d{2}:\d{2}/
 

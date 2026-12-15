@@ -118,7 +118,7 @@ ion-item .workout-card {
   gap: 0.5rem;
 }
 
-.workout-overview {
+p.workout-overview {
   margin-block: 0 0.5rem;
   margin-inline: 20px;
   font-size: 0.9375rem;

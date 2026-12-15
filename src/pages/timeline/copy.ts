@@ -8,6 +8,7 @@ export const TIMELINE_COPY = {
   pastWorkout: 'אימון קודם',
   otherActivity: 'פעילות אחרת',
   editActivity: 'עריכת פעילות',
+  workoutTime: 'זמן האימון',
   activityName: 'שם הפעילות',
   activityNamePlaceholder: 'למשל אגרוף תאילנדי',
   location: 'מיקום',

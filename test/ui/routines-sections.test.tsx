@@ -85,12 +85,16 @@ describe('arranging sections in the routine editor', () => {
   })
 
   describe('with three sections', () => {
-    it('names each row for VoiceOver, and a tap on the handle opens no menu', async () => {
+    it('names each row for VoiceOver, and a handle dropped where it started opens that row\'s menu once', async () => {
       expect(screen.getByRole('button', { name: 'עיקרי' })).toBeInTheDocument()
+      const presented = actionSheetPresented()
 
+      ionEvent(await ionElement('ion-reorder-group', OPEN_MODAL), 'ionReorderEnd', { from: 1, to: 1, complete: () => {} })
       fireEvent.click(await ionElement('ion-reorder', OPEN_MODAL))
+      await presented
 
-      expect(document.querySelector('ion-action-sheet')).toBeNull()
+      expect(document.querySelectorAll('ion-action-sheet')).toHaveLength(1)
+      expect(document.querySelector('ion-action-sheet .action-sheet-title')?.textContent).toBe('עיקרי')
     })
 
     beforeEach(async () => {

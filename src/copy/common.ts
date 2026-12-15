@@ -48,6 +48,8 @@ export const COMMON_COPY = {
   pasteNote: 'הדבקת פתק',
   addExercise: 'הוספת תרגיל',
   deleteSection: 'מחיקת החלק',
+  moveUp: 'הזזה למעלה',
+  moveDown: 'הזזה למטה',
   addSet: 'הוספת סט',
   removeSet: 'הורדת סט',
   saveAsNewRoutine: 'שמירה כאימון חדש',

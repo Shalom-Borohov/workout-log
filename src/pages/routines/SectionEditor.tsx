@@ -1,13 +1,4 @@
-import {
-  IonIcon,
-  IonInput,
-  IonItem,
-  IonLabel,
-  IonList,
-  IonListHeader,
-  IonReorderGroup,
-  type ReorderEndCustomEvent,
-} from '@ionic/react'
+import { IonIcon, IonInput, IonItem, IonLabel, IonList, IonListHeader, IonReorderGroup } from '@ionic/react'
 import { addCircle } from 'ionicons/icons'
 import { COMMON_COPY } from '../../copy/common'
 import { ROUTINES_COPY } from './copy'
@@ -16,6 +7,7 @@ import { type Change, moveItem } from '../../domain/routineEdit'
 import { itemTitle } from '../../domain/workoutEdits'
 import { ItemLabel } from './ItemLabel'
 import { EditableItemRow } from '../../components/itemEditor/EditableItemRow'
+import { useMoveMenu } from '../../hooks/useMoveMenu'
 
 interface Props {
   section: RoutineSection
@@ -27,12 +19,9 @@ interface Props {
 }
 
 export function SectionEditor({ section, onChange, onEditItem, onDeleteItem, onAddItem, onDelete }: Props) {
-  function reorder(event: ReorderEndCustomEvent) {
-    const { from, to } = event.detail
-
-    event.detail.complete()
-    onChange((current) => ({ ...current, items: moveItem(current.items, from, to) }))
-  }
+  const { endReorder, clickHandle } = useMoveMenu(section.items.map(itemTitle), (from, to) =>
+    onChange((current) => ({ ...current, items: moveItem(current.items, from, to) })),
+  )
 
   function rename(name: string) {
     onChange((current) => ({ ...current, name }))
@@ -50,14 +39,15 @@ export function SectionEditor({ section, onChange, onEditItem, onDeleteItem, onA
         />
       </IonListHeader>
       <IonList inset className="section-group">
-        <IonReorderGroup disabled={false} onIonReorderEnd={reorder}>
-          {section.items.map((item) => (
+        <IonReorderGroup disabled={false} onIonReorderEnd={endReorder}>
+          {section.items.map((item, index) => (
             <EditableItemRow
               key={item.id}
               title={itemTitle(item)}
               canDelete
               onEdit={() => onEditItem(item.id)}
               onDelete={() => onDeleteItem(item.id)}
+              onMoveMenu={() => clickHandle(index)}
             >
               <ItemLabel item={item} sectionSets={section.sets} />
             </EditableItemRow>

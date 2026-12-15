@@ -1,13 +1,4 @@
-import {
-  IonIcon,
-  IonItem,
-  IonLabel,
-  IonList,
-  IonListHeader,
-  IonNote,
-  IonReorderGroup,
-  type ReorderEndCustomEvent,
-} from '@ionic/react'
+import { IonIcon, IonItem, IonLabel, IonList, IonListHeader, IonNote, IonReorderGroup } from '@ionic/react'
 import { addCircle, checkmarkCircle } from 'ionicons/icons'
 import { COMMON_COPY } from '../../copy/common'
 import { LIVE_COPY } from './copy'
@@ -15,6 +6,7 @@ import type { WorkoutItem, WorkoutSection } from '../../domain/types'
 import { isDone, isSkipped, itemTitle } from '../../domain/workoutEdits'
 import { canRemoveSection } from '../../domain/workoutStructure'
 import { EditableItemRow } from '../../components/itemEditor/EditableItemRow'
+import { useMoveMenu } from '../../hooks/useMoveMenu'
 
 function DoneMark({ item }: { item: WorkoutItem }) {
   return isDone(item) && <IonIcon slot="end" color="success" icon={checkmarkCircle} aria-label={LIVE_COPY.completed} />
@@ -35,17 +27,12 @@ interface Props {
 }
 
 function EditableItems({ section, canDelete, onEditItem, onDeleteItem, onReorder, onAdd, onDeleteSection }: Props) {
-  function reorder(event: ReorderEndCustomEvent) {
-    const { from, to } = event.detail
-
-    event.detail.complete()
-    onReorder(from, to)
-  }
+  const { endReorder, clickHandle } = useMoveMenu(section.items.map(itemTitle), onReorder)
 
   return (
     <>
-      <IonReorderGroup disabled={false} onIonReorderEnd={reorder}>
-        {section.items.map((item) => {
+      <IonReorderGroup disabled={false} onIonReorderEnd={endReorder}>
+        {section.items.map((item, index) => {
           const title = itemTitle(item)
 
           return (
@@ -55,6 +42,7 @@ function EditableItems({ section, canDelete, onEditItem, onDeleteItem, onReorder
               canDelete={canDelete}
               onEdit={() => onEditItem(item.id)}
               onDelete={() => onDeleteItem(item.id)}
+              onMoveMenu={() => clickHandle(index)}
             >
               <IonLabel>{title}</IonLabel>
               <DoneMark item={item} />
