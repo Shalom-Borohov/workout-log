@@ -127,6 +127,14 @@ textarea {
   font-size: max(var(--app-focus-zoom-safe-text-size), 1em);
 }
 
+:root ion-searchbar .searchbar-input {
+  font-size: max(var(--app-focus-zoom-safe-text-size), 1.0625rem);
+}
+
+:root ion-alert .alert-input {
+  font-size: max(var(--app-focus-zoom-safe-text-size), 1rem);
+}
+
 ::selection {
   background: rgba(var(--ion-color-primary-rgb), 0.3);
 }
