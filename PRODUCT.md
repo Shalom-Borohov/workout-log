@@ -54,4 +54,4 @@ Used mid-workout: one hand, sweaty fingers, quick glances between sets, screen k
 
 ## Accessibility & Inclusion
 
-Touch targets of at least 44pt and readable numbers for use mid-set; follows the system light/dark setting.
+Touch targets of at least 44pt and readable numbers for use mid-set; follows the system light/dark setting. Text, tinted text included, meets 4.5:1 in light and dark, with the few exceptions in spec item 70.

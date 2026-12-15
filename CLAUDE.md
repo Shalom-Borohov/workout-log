@@ -41,7 +41,7 @@ Code is in three layers, and dependencies point downward only:
 - `src/data/`:
   - `db.ts`: the Dexie database (`routines`, `workouts`, `dailyLogs`, `exerciseAreas`, `activityDetails`, and `settings` for the background photo, backup status and hidden flat exercises).
   - `hiddenFlat.ts`: exercises hidden from "בלי שינוי", each until its best changes. Kept in `settings`, not in backups.
-  - `activityDetails.ts`: notes and locations per activity. No screen uses it since the rollback to the 1.17.0 app (spec item 106); backups and restore still carry the table, and issue #99 brings the screen back.
+  - `activityDetails.ts`: notes and locations per activity. No screen uses it since the rollback to the 1.17.0 app (spec item 106); backups and restore still carry the table.
   - `migrate.ts`: `Legacy*` types and `upgrade*` functions, shared by the Dexie upgrade and backup import.
   - `repo.ts`: thin write and query functions.
   - `hooks.ts`: `useLiveQuery` hooks the pages read from.
