@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 אימונים: a Hebrew (RTL) iPhone PWA for running workout routines live and logging them. No backend. Data lives in IndexedDB on the phone, and the user moves it with a JSON backup file. Live at https://shalom-borohov.github.io/workout-log/.
 
 - `docs/specs/2026-10-26-workout-log-design.md` is the source of truth for behaviour. Read it before changing a flow. Record new product decisions there as numbered items marked "(added YYYY-MM-DD)".
-- `PRODUCT.md` holds the product context: users, principles, Hebrew terms, and the iOS-native design commitments. Where Apple HIG and the Impeccable design guidance conflict, HIG wins.
+- `PRODUCT.md` holds the product context: users, principles, Hebrew terms, and the iOS-native design commitments. Where Apple HIG and other design guidance conflict, HIG wins.
 ## Commands
 
 ```bash
