@@ -38,7 +38,13 @@ const squatThenSkippedRow = workout({
   exercises: [exercise('סקוואט', [open(60, 10)]), { ...exercise('חתירה', [open(30, 12)]), skipped: true }],
 })
 
-const previousButton = () => screen.getByText('הקודם', { selector: 'ion-button' })
+const previousButton = async () => {
+  const button = screen.getByText('הקודם', { selector: 'ion-button' })
+
+  await waitFor(() => expect(button).not.toHaveClass('button-disabled'))
+
+  return button
+}
 
 const storedSets =async (item: number): Promise<SetLog[] | undefined> =>
   (await savedWorkout('w1'))?.sections[0].items[item].exercises[0].sets
@@ -88,7 +94,7 @@ describe('סמן הכל', () => {
     await tickSquat(user, 1)
     await user.click(await headingButton('סמן הכל'))
     await heading('חתירה')
-    await user.click(previousButton())
+    await user.click(await previousButton())
     await user.click(await headingButton('בטל סימון'))
 
     expect(await headingButton('סמן הכל')).toBeInTheDocument()
@@ -107,7 +113,7 @@ describe('סמן הכל', () => {
     await heading('חתירה')
     await user.click(await headingButton('סמן הכל'))
     await headingButton('בטל סימון')
-    await user.click(previousButton())
+    await user.click(await previousButton())
     await heading('סקוואט')
     await user.click(await headingButton('בטל סימון'))
 
@@ -134,7 +140,7 @@ describe('סמן הכל', () => {
     renderAt('/tabs/timeline/workout/w1')
 
     await heading('חתירה')
-    await user.click(previousButton())
+    await user.click(await previousButton())
     await user.click(await headingButton('בטל סימון'))
 
     await waitFor(async () => expect(await storedSets(0)).toEqual([open(60, 10), open(62, 8), open(64, 6)]))
