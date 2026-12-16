@@ -1,6 +1,7 @@
 import { IonLabel, IonList, IonListHeader } from '@ionic/react'
 import { LIVE_COPY } from './copy'
 import type { WorkoutItem } from '../../domain/types'
+import { isClockable } from '../../domain/workoutEdits'
 import { setCount } from '../../domain/workoutStructure'
 import { SetRow } from './SetRow'
 import type { Cell, SetSelection } from './useSetSelection'
@@ -8,23 +9,31 @@ import type { Cell, SetSelection } from './useSetSelection'
 interface SetRowsProps {
   item: WorkoutItem
   selection: SetSelection
+  liveWorkoutId: string | null
 }
 
 interface ExerciseSetRowProps extends SetRowsProps, Cell {
   tileRef?: (element: HTMLElement | null) => void
 }
 
-function ExerciseSetRow({ item, selection, exercise, set, tileRef }: ExerciseSetRowProps) {
+function ExerciseSetRow({ item, selection, liveWorkoutId, exercise, set, tileRef }: ExerciseSetRowProps) {
   const workoutExercise = item.exercises[exercise]
+  const setLog = workoutExercise.sets[set]
   const { current } = selection
+  const timed = liveWorkoutId !== null && isClockable(workoutExercise, setLog)
 
   return (
     <SetRow
       title={item.exercises.length > 1 ? workoutExercise.name : LIVE_COPY.setNumber(set + 1)}
       label={LIVE_COPY.setOf(workoutExercise.name, set + 1)}
       target={workoutExercise.target}
-      set={workoutExercise.sets[set]}
+      set={setLog}
       current={current !== undefined && current.exercise === exercise && current.set === set}
+      clockSpot={
+        timed
+          ? { workoutId: liveWorkoutId, itemId: item.id, exerciseName: workoutExercise.name, exercise, set }
+          : undefined
+      }
       tileRef={tileRef}
       onSelect={() => selection.select({ exercise, set })}
       canRemove={workoutExercise.sets.length > 1}

@@ -22,6 +22,7 @@ import { followIndex } from '../../domain/workoutStructure'
 import { useSave } from '../../hooks/useSave'
 import { recordLastError } from '../../data/lastError'
 import { DOUBLE_TAP_IGNORED_MS, ignoreTapsFor } from '../../navigation/tapGuard'
+import { stopSetClock } from '../../rest/setClock'
 import { useRestTimer } from './useRestTimer'
 
 export type Travel = 'next' | 'prev' | null
@@ -103,7 +104,14 @@ export function useLiveWorkout(initial: Workout) {
     }
   }
 
+  function stopClockIfLive() {
+    if (active) {
+      stopSetClock()
+    }
+  }
+
   function afterTick() {
+    stopClockIfLive()
     guardFinishPill()
 
     if (!active || currentIndex(latest.current) === null) {
@@ -143,6 +151,9 @@ export function useLiveWorkout(initial: Workout) {
   }
 
   function toggleItemSkip() {
+    if (!isSkipped(itemAt(latest.current, ref))) {
+      stopClockIfLive()
+    }
     apply((current) => toggleSkip(current, ref))
     guardFinishPill()
 

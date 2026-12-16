@@ -3,9 +3,11 @@ import { LIVE_COPY } from './copy'
 import { amountUnit, toDisplayAmount } from '../../domain/format'
 import { MAX_WEIGHT, maxAmount } from '../../domain/limits'
 import { amountPatch, weightPatch, weightText } from '../../domain/numberInput'
+import type { SetSpot } from '../../data/runningSetClock'
 import type { SetLog, Target } from '../../domain/types'
 import { WEIGHT_STEP, amountStep, stepValue } from '../../domain/workoutEdits'
 import { SetCheck } from '../../components/SetCheck'
+import { SetTimer } from './SetTimer'
 import { Stepper } from './Stepper'
 
 interface CurrentSetProps {
@@ -14,10 +16,11 @@ interface CurrentSetProps {
   label: string
   target: Target
   set: SetLog
+  clockSpot?: SetSpot
   onChange: (patch: Partial<SetLog>) => void
 }
 
-export function CurrentSet({ tileRef, title, label, target, set, onChange }: CurrentSetProps) {
+export function CurrentSet({ tileRef, title, label, target, set, clockSpot, onChange }: CurrentSetProps) {
   const unit = amountUnit(target)
   const max = maxAmount(target)
 
@@ -49,6 +52,7 @@ export function CurrentSet({ tileRef, title, label, target, set, onChange }: Cur
           onStep={(direction) => onChange({ amount: stepValue(set.amount, direction * amountStep(target), max) })}
           onType={(text) => onChange(amountPatch(text, target))}
         />
+        {clockSpot && <SetTimer spot={clockSpot} />}
       </div>
       <SetCheck label={label} done={set.done} size="large" onToggle={() => onChange({ done: !set.done })} />
     </div>

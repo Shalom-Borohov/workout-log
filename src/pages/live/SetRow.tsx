@@ -3,6 +3,7 @@ import { useRef } from 'react'
 import { COMMON_COPY } from '../../copy/common'
 import { LIVE_COPY } from './copy'
 import { formatSet } from '../../domain/format'
+import type { SetSpot } from '../../data/runningSetClock'
 import type { SetLog, Target } from '../../domain/types'
 import { CurrentSet } from './CurrentSet'
 import { SetCheck } from '../../components/SetCheck'
@@ -13,6 +14,7 @@ interface SetRowProps {
   target: Target
   set: SetLog
   current: boolean
+  clockSpot?: SetSpot
   tileRef?: (element: HTMLElement | null) => void
   canRemove: boolean
   onSelect: () => void
@@ -21,7 +23,7 @@ interface SetRowProps {
   onRemove: () => void
 }
 
-export function SetRow({ title, label, target, set, current, tileRef, canRemove, onSelect, onChange, onDuplicate, onRemove }: SetRowProps) {
+export function SetRow({ title, label, target, set, current, clockSpot, tileRef, canRemove, onSelect, onChange, onDuplicate, onRemove }: SetRowProps) {
   const sliding = useRef<HTMLIonItemSlidingElement>(null)
 
   function act(action: () => void) {
@@ -33,7 +35,15 @@ export function SetRow({ title, label, target, set, current, tileRef, canRemove,
     <IonItemSliding ref={sliding} className="set-sliding">
       {current ? (
         <IonItem className="set-row set-row-current">
-          <CurrentSet tileRef={tileRef} title={title} label={label} target={target} set={set} onChange={onChange} />
+          <CurrentSet
+            tileRef={tileRef}
+            title={title}
+            label={label}
+            target={target}
+            set={set}
+            clockSpot={clockSpot}
+            onChange={onChange}
+          />
         </IonItem>
       ) : (
         <IonItem className={set.done ? 'set-row set-done' : 'set-row'}>

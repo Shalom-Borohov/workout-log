@@ -6,7 +6,9 @@ import { setCount } from '../../domain/workoutStructure'
 
 export type Cell = { exercise: number; set: number }
 
-type Selected = { itemId: string; exerciseName: string; cell: Cell }
+export type NamedCell = { exerciseName: string; cell: Cell }
+
+type Selected = NamedCell & { itemId: string }
 
 interface SetHandlers {
   onChange: (exercise: number, set: number, patch: Partial<SetLog>) => void
@@ -26,19 +28,23 @@ function firstUndone(item: WorkoutItem): Cell | undefined {
   return cells(item).find((cell) => !item.exercises[cell.exercise].sets[cell.set].done)
 }
 
-function stillThere(item: WorkoutItem, { exerciseName, cell: { exercise, set } }: Selected): boolean {
+function stillThere(item: WorkoutItem, { exerciseName, cell: { exercise, set } }: NamedCell): boolean {
   const selectedExercise = item.exercises.at(exercise)
 
   return selectedExercise !== undefined && selectedExercise.name === exerciseName && set < selectedExercise.sets.length
 }
 
-export function useSetSelection(item: WorkoutItem, { onChange, onDuplicate, onRemove }: SetHandlers) {
+export function useSetSelection(item: WorkoutItem, preferred: NamedCell | null, { onChange, onDuplicate, onRemove }: SetHandlers) {
   const [selected, setSelected] = useState<Selected | null>(null)
   const currentSet = useRef<HTMLElement | null>(null)
   const confirmDelete = useConfirmDelete()
 
   if (selected !== null && selected.itemId !== item.id) {
     setSelected(null)
+  }
+
+  if (selected === null && preferred !== null && stillThere(item, preferred)) {
+    setSelected({ itemId: item.id, ...preferred })
   }
 
   function removeNow(exercise: number, set: number) {

@@ -110,6 +110,9 @@ export const hasTicked = (exercise: WorkoutExercise) => exercise.sets.some((set)
 
 export const hasOpen = (exercise: WorkoutExercise) => exercise.sets.some((set) => !set.done)
 
+export const isClockable = (exercise: WorkoutExercise, setLog: SetLog | undefined): setLog is SetLog =>
+  exercise.target.kind === 'duration' && !exercise.skipped && setLog?.done === false
+
 export function hasTickedSet(item: WorkoutItem): boolean {
   return item.exercises.some(hasTicked)
 }

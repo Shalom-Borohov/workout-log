@@ -46,4 +46,8 @@ export const LIVE_COPY = {
   replaceNamed: (exerciseName: string) => `החלפת ${exerciseName}`,
   undoReplace: 'ביטול החלפה',
   finishWorkout: 'סיום האימון',
+  startClock: 'הפעלת שעון',
+  stopClock: 'עצירת שעון',
+  clockReached: 'הגיע הזמן',
+  showClock: 'לשעון',
 } as const
