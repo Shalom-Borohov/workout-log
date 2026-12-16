@@ -7,7 +7,7 @@ import { currentIndex } from '../domain/workoutEdits'
 import { useWakeLock } from '../hooks/useWakeLock'
 import { playRestSound, relockRestSound, unlockRestSound } from './restSound'
 
-const LATE_SOUND_MS = 2 * SECOND_MS
+export const LATE_SOUND_MS = 2 * SECOND_MS
 
 export interface Rest extends RunningRest {
   ended: boolean
@@ -39,7 +39,7 @@ function schedule(running: RunningRest) {
   }, running.endsAt - Date.now())
 }
 
-function stopRest() {
+export function stopRest() {
   clearTimeout(timer)
   clearRunningRest()
   publish(null)

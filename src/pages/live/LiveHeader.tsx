@@ -6,17 +6,20 @@ import { LIVE_COPY } from './copy'
 import { RestButton, RestRow } from './RestTimer'
 import { useRestPeek } from './useRestPeek'
 import type { RestTimer } from './useRestTimer'
+import { SetClockButton } from './SetTimer'
 
 interface LiveHeaderProps {
   title: string
   startedAt: number | null
   progress: { done: number; total: number }
   restTimer: RestTimer
+  clockReached: boolean | null
+  onShowClock: () => void
   onMenu: () => void
   onFinish: () => void
 }
 
-export function LiveHeader({ title, startedAt, progress, restTimer, onMenu, onFinish }: LiveHeaderProps) {
+export function LiveHeader({ title, startedAt, progress, restTimer, clockReached, onShowClock, onMenu, onFinish }: LiveHeaderProps) {
   const peek = useRestPeek()
   const { rest } = restTimer
 
@@ -28,6 +31,7 @@ export function LiveHeader({ title, startedAt, progress, restTimer, onMenu, onFi
             <IonIcon slot="icon-only" icon={ellipsisHorizontal} aria-hidden="true" />
           </IonButton>
           {rest && <RestButton rest={rest} expanded={peek.peeking} onToggle={peek.toggle} />}
+          {clockReached !== null && <SetClockButton reached={clockReached} onShow={onShowClock} />}
         </IonButtons>
         <IonTitle>
           <div className="live-title">{title}</div>

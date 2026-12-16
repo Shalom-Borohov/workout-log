@@ -18,6 +18,7 @@ import { NoteSheet } from './NoteSheet'
 import { RoutineActions } from './RoutineActions'
 import { TickAllButton } from './TickAllButton'
 import { useItemMenu } from './useItemMenu'
+import { useLiveSetClock } from './useLiveSetClock'
 import { useLiveWorkout } from './useLiveWorkout'
 import { useOverviewEditor } from './useOverviewEditor'
 import { useCurrentSetInView } from './useCurrentSetInView'
@@ -66,11 +67,24 @@ export function LiveWorkout({ initial, tab }: { initial: Workout; tab: WorkoutHo
   useWakeLock(active)
   useItemSwipe(content, step)
 
-  const selection = useSetSelection(item, {
+  const setClock = useLiveSetClock(workout, active, item.id)
+
+  const selection = useSetSelection(item, setClock.shownCell, {
     onChange: changeSet,
-    onDuplicate: (exercise, set) => apply((current) => duplicateSetAt(current, ref, exercise, set)),
-    onRemove: (exercise, set) => apply((current) => removeSetAt(current, ref, exercise, set)),
+    onDuplicate: (exercise, set) => {
+      setClock.stopShown()
+      apply((current) => duplicateSetAt(current, ref, exercise, set))
+    },
+    onRemove: (exercise, set) => {
+      setClock.stopShown()
+      apply((current) => removeSetAt(current, ref, exercise, set))
+    },
   })
+
+  function showClock() {
+    selection.clear()
+    move(setClock.clockIndex)
+  }
 
   useCurrentSetInView(
     { content, currentSet: selection.currentSet, pill },
@@ -134,6 +148,8 @@ export function LiveWorkout({ initial, tab }: { initial: Workout; tab: WorkoutHo
         startedAt={active ? workout.startedAt : null}
         progress={workoutProgress(workout)}
         restTimer={restTimer}
+        clockReached={setClock.reached}
+        onShowClock={showClock}
         onMenu={openMenu}
         onFinish={leave}
       />
@@ -150,6 +166,7 @@ export function LiveWorkout({ initial, tab }: { initial: Workout; tab: WorkoutHo
           position={index + 1}
           total={total}
           selection={selection}
+          liveWorkoutId={active ? workout.id : null}
           onNote={openNote}
           headingAction={
             <TickAllButton

@@ -2,6 +2,11 @@ import type { Release } from '../domain/releases'
 
 export const CHANGELOG: Release[] = [
   {
+    version: '4.14.0',
+    features: ['בתרגיל לפי זמן, ▶ מתחת לזמן מפעיל שעון לסט, שמצלצל ומוריק כשהזמן הגיע'],
+    fixes: [],
+  },
+  {
     version: '4.13.0',
     features: [
       'נגיעה ב-≡ ליד תרגיל בעריכה פותחת "הזזה למעלה" ו"הזזה למטה", בלי לגרור',

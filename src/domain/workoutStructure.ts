@@ -110,7 +110,7 @@ export function removeSection(workout: Workout, sectionIndex: number): Workout {
   return { ...workout, sections: workout.sections.filter((_, index) => index !== sectionIndex) }
 }
 
-const itemIds = (workout: Workout) => workout.sections.flatMap((section) => section.items.map((item) => item.id))
+export const itemIds = (workout: Workout) => workout.sections.flatMap((section) => section.items.map((item) => item.id))
 
 export function followIndex(before: Workout, after: Workout, index: number): number {
   const ids = itemIds(after)

@@ -16,12 +16,24 @@ interface ItemCardProps {
   position: number
   total: number
   selection: SetSelection
+  liveWorkoutId: string | null
   onNote: () => void
   headingAction: ReactNode
   children: ReactNode
 }
 
-export function ItemCard({ travel, item, sectionName, position, total, selection, onNote, headingAction, children }: ItemCardProps) {
+export function ItemCard({
+  travel,
+  item,
+  sectionName,
+  position,
+  total,
+  selection,
+  liveWorkoutId,
+  onNote,
+  headingAction,
+  children,
+}: ItemCardProps) {
   return (
     <div className={travel ? `item-card item-enter-${travel}` : 'item-card'}>
       <div className="item-heading">
@@ -37,7 +49,7 @@ export function ItemCard({ travel, item, sectionName, position, total, selection
         <Tips item={item} />
         {isSkipped(item) && <IonNote className="item-skipped">{LIVE_COPY.skippedExercise}</IonNote>}
       </div>
-      <ItemSets item={item} selection={selection} />
+      <ItemSets item={item} selection={selection} liveWorkoutId={liveWorkoutId} />
       <ExerciseNotes item={item} onNote={onNote} />
       {children}
     </div>
