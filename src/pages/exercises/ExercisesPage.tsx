@@ -19,6 +19,7 @@ import { useExerciseAreas, useFinishedWorkouts, useRoutines } from '../../data/h
 import { areaKey, groupByArea } from '../../domain/bodyAreas'
 import { exerciseNames, latestSessions } from '../../domain/progress'
 import { useSearch } from '../../hooks/useSearch'
+import { BodyAreaIcon } from '../../components/bodyArea/BodyAreaIcon'
 import { ExerciseRow } from './ExerciseRow'
 import { FlatGroup } from './FlatGroup'
 import { useFlatExercises } from './useFlatExercises'
@@ -67,12 +68,13 @@ export function ExercisesPage() {
           flat &&
           groupByArea(names, areas).map((group) => (
             <section key={areaKey(group.area)}>
-              <IonListHeader>
+              <IonListHeader className="area-header">
+                <BodyAreaIcon area={group.area} />
                 <IonLabel>{BODY_AREA_COPY.name(group.area)}</IonLabel>
               </IonListHeader>
               <IonList inset>
                 {group.names.map((name) => (
-                  <ExerciseRow key={name} name={name} area={group.area} last={latest.get(name)} />
+                  <ExerciseRow key={name} name={name} last={latest.get(name)} />
                 ))}
               </IonList>
             </section>

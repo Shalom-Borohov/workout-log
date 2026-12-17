@@ -1,6 +1,6 @@
 import { IonLabel, IonList, IonListHeader } from '@ionic/react'
 import { EXERCISES_COPY } from './copy'
-import { dayMonth, formatWeight } from '../../domain/format'
+import { LIST_SEPARATOR, dayMonth, formatWeight } from '../../domain/format'
 import type { TrendPoint } from '../../domain/exerciseTrend'
 import { CHART_HEIGHT, CHART_WIDTH, trendGeometry } from './trendGeometry'
 
@@ -49,7 +49,11 @@ export function WeightChart({ points }: { points: TrendPoint[] }) {
             </span>
           </div>
           <div className="weight-chart-axis">
-            <span>{dayMonth(first.startedAt)}</span>
+            <span dir="rtl">
+              {first.weight === last.weight
+                ? dayMonth(first.startedAt)
+                : `${formatWeight(first.weight)}${LIST_SEPARATOR}${dayMonth(first.startedAt)}`}
+            </span>
             <span>{dayMonth(last.startedAt)}</span>
           </div>
         </div>

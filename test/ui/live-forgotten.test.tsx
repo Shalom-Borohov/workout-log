@@ -96,7 +96,7 @@ describe('finishing a forgotten workout', () => {
     const field = screen.getByLabelText(DURATION_LABEL)
 
     expect(field).toHaveValue(null)
-    expect(field).toHaveAttribute('placeholder', '50')
+    await waitFor(() => expect(field).toHaveAttribute('placeholder', '50'))
     await saveAndLeave(user)
 
     expect((await savedWorkout('w1'))?.finishedAt).toBe(oct(26, 8, 50))

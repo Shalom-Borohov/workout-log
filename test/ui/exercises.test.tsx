@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { setExerciseArea } from '../../src/data/exerciseAreas'
 import { saveRoutine, saveWorkout } from '../../src/data/repo'
@@ -8,6 +8,9 @@ import { areaIconOf } from '../helpers/areas'
 import { expectInOrder, ionElement, ionInput, OPEN_MODAL, radioByLabel } from '../helpers/ionic'
 import { currentPath, renderAt } from '../helpers/renderAt'
 import { done, exercise, oct, reps, routine, workout } from '../helpers/workouts'
+
+const headerIconOf = (areaName: string) =>
+  screen.getByText(areaName).closest('ion-list-header')?.querySelector('.body-area-icon')?.getAttribute('data-area')
 
 const fullBody = routine('r1', 'אימון גוף מלא', [
   [{ name: 'סקוואט', target: reps(10) }],
@@ -47,8 +50,9 @@ describe('exercises', () => {
     renderAt('/tabs/exercises')
 
     await expectInOrder(['חזה', 'לחיצת חזה', 'רגליים', 'לאנג׳', 'סקוואט', 'ללא', 'הכנסת סנטר'])
-    expect(areaIconOf(await screen.findByText('סקוואט'))).toBe('legs')
-    expect(areaIconOf(screen.getByText('הכנסת סנטר'))).toBe('none')
+    expect(headerIconOf('רגליים')).toBe('legs')
+    expect(headerIconOf('ללא')).toBe('none')
+    expect(areaIconOf(await screen.findByText('סקוואט'))).toBeUndefined()
 
     ionInput(await ionElement('ion-searchbar'), 'לחי')
 
@@ -161,6 +165,18 @@ describe('exercises', () => {
 
     expect(await screen.findByRole('img', { name: 'משקל מרבי: מ־20 ק״ג ב־12.10 ל־22.5 ק״ג ב־26.10' })).toBeInTheDocument()
     expect(screen.getByText('22.5 ק״ג')).toBeInTheDocument()
+    expect(screen.getByText('20 ק״ג · 12.10')).toBeInTheDocument()
+  })
+
+  it('leaves the first weight off the chart when it equals the last', async () => {
+    await saveWorkout(workout({ id: 'w1', startedAt: oct(12), exercises: [exercise('סקוואט', [done(20, 10)])] }))
+    await saveWorkout(workout({ id: 'w2', startedAt: oct(19), exercises: [exercise('סקוואט', [done(20, 12)])] }))
+    renderAt(`/tabs/exercises/${encodeURIComponent('סקוואט')}`)
+
+    const chart = await screen.findByRole('img', { name: /משקל מרבי/ })
+
+    expect(within(chart).getByText('12.10')).toBeInTheDocument()
+    expect(within(chart).queryByText(/· 12.10/)).not.toBeInTheDocument()
   })
 
   it('exercise history has no chart with fewer than two weighted sessions', async () => {

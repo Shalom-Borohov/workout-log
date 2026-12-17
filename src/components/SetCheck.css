@@ -18,6 +18,30 @@
   opacity: 0.6;
 }
 
+.set-check-pop ion-icon {
+  animation: set-check-pop 200ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+@keyframes set-check-pop {
+  0% {
+    transform: scale(0.7);
+  }
+
+  60% {
+    transform: scale(1.12);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .set-check-pop ion-icon {
+    animation: none;
+  }
+}
+
 .set-check-small {
   inline-size: 48px;
   block-size: 48px;

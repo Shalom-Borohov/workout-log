@@ -6,7 +6,7 @@ import { amountPatch, weightPatch, weightText } from '../../domain/numberInput'
 import type { SetSpot } from '../../data/runningSetClock'
 import type { SetLog, Target } from '../../domain/types'
 import { WEIGHT_STEP, amountStep, stepValue } from '../../domain/workoutEdits'
-import { SetCheck } from '../../components/SetCheck'
+import type { ReactNode } from 'react'
 import { SetTimer } from './SetTimer'
 import { Stepper } from './Stepper'
 
@@ -17,10 +17,11 @@ interface CurrentSetProps {
   target: Target
   set: SetLog
   clockSpot?: SetSpot
+  check: ReactNode
   onChange: (patch: Partial<SetLog>) => void
 }
 
-export function CurrentSet({ tileRef, title, label, target, set, clockSpot, onChange }: CurrentSetProps) {
+export function CurrentSet({ tileRef, title, label, target, set, clockSpot, check, onChange }: CurrentSetProps) {
   const unit = amountUnit(target)
   const max = maxAmount(target)
 
@@ -54,7 +55,7 @@ export function CurrentSet({ tileRef, title, label, target, set, clockSpot, onCh
         />
         {clockSpot && <SetTimer spot={clockSpot} />}
       </div>
-      <SetCheck label={label} done={set.done} size="large" onToggle={() => onChange({ done: !set.done })} />
+      {check}
     </div>
   )
 }

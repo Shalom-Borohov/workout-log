@@ -1,13 +1,13 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db } from '../../src/data/db'
-import { saveRoutine } from '../../src/data/repo'
+import { saveRoutine, saveWorkout } from '../../src/data/repo'
 import type { Routine } from '../../src/domain/types'
 import { freezeDate } from '../helpers/clock'
 import { resetDb } from '../helpers/db'
 import { expectInOrder } from '../helpers/ionic'
 import { currentPath, renderAt } from '../helpers/renderAt'
-import { oct, reps, routine, routineExercise } from '../helpers/workouts'
+import { oct, reps, routine, routineExercise, workout } from '../helpers/workouts'
 
 const base = { ...routine('r1', 'אימון רגליים', [[{ name: 'סקוואט', target: reps(12) }]]), createdAt: oct(20) }
 
@@ -41,13 +41,23 @@ describe('routines list', () => {
   beforeEach(resetDb)
   freezeDate(oct(29, 12))
 
-  it('routine row shows exercise and section counts and the creation date', async () => {
+  it('routine row shows when it was last done, then its exercise count', async () => {
     await saveRoutine(twoSections)
     await saveRoutine({ ...short, createdAt: lastYear })
+    await saveWorkout(workout({ id: 'w1', startedAt: oct(20), exercises: [] }))
+    await saveWorkout(workout({ id: 'w2', startedAt: oct(26, 18), exercises: [] }))
     renderAt('/tabs/routines')
 
-    expect(await screen.findByText('3 תרגילים · 2 חלקים · נוצר 20.10')).toBeInTheDocument()
-    expect(screen.getByText('תרגיל אחד · חלק אחד · נוצר 29.10.25')).toBeInTheDocument()
+    expect(await screen.findByText('נעשה לפני 3 ימים · 3 תרגילים')).toBeInTheDocument()
+    expect(screen.getByText('תרגיל אחד')).toBeInTheDocument()
+  })
+
+  it('does not count an unfinished workout as done', async () => {
+    await saveRoutine(twoSections)
+    await saveWorkout(workout({ id: 'w1', startedAt: oct(29, 9), finishedAt: null, exercises: [] }))
+    renderAt('/tabs/routines')
+
+    expect(await screen.findByText('3 תרגילים')).toBeInTheDocument()
   })
 
   it('lists the newest routine first', async () => {

@@ -220,8 +220,7 @@ export function LiveWorkout({ initial, tab }: { initial: Workout; tab: WorkoutHo
       />
       <FinishSheet
         mode={sheet}
-        initialSummary={workout.summary}
-        startedAt={workout.startedAt}
+        workout={workout}
         lastLength={lastLength}
         onCancel={() => setSheet(null)}
         onSave={saveSheet}

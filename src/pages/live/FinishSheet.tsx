@@ -6,7 +6,9 @@ import { FULL_SHEET } from '../../components/sheet'
 import { COMMON_COPY } from '../../copy/common'
 import { finishMinutes, isClockPastLimit } from '../../domain/pastTime'
 import { MINUTE_MS } from '../../domain/time'
+import type { Workout } from '../../domain/types'
 import { LIVE_COPY } from './copy'
+import { FinishStats } from './FinishStats'
 import { useConfirmDelete } from '../../hooks/useConfirmDelete'
 import { useNow } from '../../hooks/useNow'
 import { SheetHeader } from './SheetHeader'
@@ -17,8 +19,7 @@ const sheetTitle = (mode: SheetMode) => (mode === 'finish' ? COMMON_COPY.workout
 
 type FinishFormProps = {
   mode: SheetMode
-  initialSummary: string
-  startedAt: number
+  workout: Workout
   lastLength: number
   onCancel: () => void
   onSave: (summary: string, minutes: number | null) => void
@@ -48,12 +49,12 @@ function DeleteRow({ onDelete }: { onDelete: () => void }) {
   )
 }
 
-function FinishForm({ mode, initialSummary, startedAt, lastLength, onCancel, onSave, onDelete, children }: FinishFormProps) {
-  const [summary, setSummary] = useState(initialSummary)
+function FinishForm({ mode, workout, lastLength, onCancel, onSave, onDelete, children }: FinishFormProps) {
+  const [summary, setSummary] = useState(workout.summary)
   const [typed, setTyped] = useState<string | null>(null)
   const duration = typed ?? String(lastLength)
   const now = useNow(MINUTE_MS)
-  const showDuration = mode === 'finish' && isClockPastLimit(startedAt, now)
+  const showDuration = mode === 'finish' && isClockPastLimit(workout.startedAt, now)
 
   return (
     <>
@@ -63,6 +64,7 @@ function FinishForm({ mode, initialSummary, startedAt, lastLength, onCancel, onS
         onSave={() => onSave(summary.trim(), showDuration ? finishMinutes(duration, lastLength) : null)}
       />
       <IonContent>
+        {mode === 'finish' && <FinishStats workout={workout} now={now} showMinutes={!showDuration} />}
         <IonList inset>
           {showDuration && <DurationMinutesItem value={duration} placeholder={String(lastLength)} onChange={setTyped} />}
           <IonItem>

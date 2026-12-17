@@ -17,4 +17,9 @@ export const FORMAT_COPY = {
   workouts: 'אימונים',
   thisWeek: 'השבוע',
   lastWeek: 'שבוע שעבר',
+  doneToday: 'נעשה היום',
+  doneYesterday: 'נעשה אתמול',
+  doneTwoDaysAgo: 'נעשה לפני יומיים',
+  doneDaysAgo: (days: number) => `נעשה לפני ${days} ימים`,
+  doneOn: (date: string) => `נעשה ב־${date}`,
 } as const
