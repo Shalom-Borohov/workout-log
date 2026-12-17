@@ -14,7 +14,8 @@ import { ButtonRow } from '../../components/ButtonRow'
 import { COMMON_COPY } from '../../copy/common'
 import { ROUTINES_COPY } from './copy'
 import { deleteRoutine } from '../../data/repo'
-import { countLabel, LIST_SEPARATOR, shortDate } from '../../domain/format'
+import { countLabel, LIST_SEPARATOR } from '../../domain/format'
+import { lastDoneText } from '../../domain/lastDone'
 import { exercisesOf, hasExercises } from '../../domain/progress'
 import type { Routine } from '../../domain/types'
 import { useConfirmDelete } from '../../hooks/useConfirmDelete'
@@ -23,15 +24,19 @@ import { useStartWorkout } from '../../hooks/useStartWorkout'
 import { ROUTINES_PATH, routinePath } from '../../navigation/paths'
 import { useDuplicateRoutine } from './useDuplicateRoutine'
 
-function counts(routine: Routine, now: number): string {
-  return [
-    countLabel(exercisesOf(routine).length, ROUTINES_COPY.oneExercise, COMMON_COPY.exercises),
-    countLabel(routine.sections.length, ROUTINES_COPY.oneSection, ROUTINES_COPY.sections),
-    ROUTINES_COPY.created(shortDate(routine.createdAt, now)),
-  ].join(LIST_SEPARATOR)
+function rowLine(routine: Routine, lastDoneAt: number | undefined, now: number): string {
+  const exercises = countLabel(exercisesOf(routine).length, ROUTINES_COPY.oneExercise, COMMON_COPY.exercises)
+
+  return lastDoneAt === undefined ? exercises : `${lastDoneText(lastDoneAt, now)}${LIST_SEPARATOR}${exercises}`
 }
 
-export function RoutineRow({ routine, now }: { routine: Routine; now: number }) {
+interface RoutineRowProps {
+  routine: Routine
+  lastDoneAt: number | undefined
+  now: number
+}
+
+export function RoutineRow({ routine, lastDoneAt, now }: RoutineRowProps) {
   const router = useIonRouter()
   const confirmDelete = useConfirmDelete()
   const startWorkout = useStartWorkout(ROUTINES_PATH)
@@ -81,7 +86,7 @@ export function RoutineRow({ routine, now }: { routine: Routine; now: number }) 
       >
         <IonLabel>
           <h2>{routine.name}</h2>
-          <p>{counts(routine, now)}</p>
+          <p>{rowLine(routine, lastDoneAt, now)}</p>
         </IonLabel>
       </ButtonRow>
       <IonItemOptions side="end">

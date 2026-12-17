@@ -1,5 +1,5 @@
 import { IonItem, IonItemOption, IonItemOptions, IonItemSliding } from '@ionic/react'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { COMMON_COPY } from '../../copy/common'
 import { LIVE_COPY } from './copy'
 import { formatSet } from '../../domain/format'
@@ -25,11 +25,37 @@ interface SetRowProps {
 
 export function SetRow({ title, label, target, set, current, clockSpot, tileRef, canRemove, onSelect, onChange, onDuplicate, onRemove }: SetRowProps) {
   const sliding = useRef<HTMLIonItemSlidingElement>(null)
+  const [justTicked, setJustTicked] = useState(false)
+
+  if (justTicked && !set.done) {
+    setJustTicked(false)
+  }
 
   function act(action: () => void) {
     void sliding.current?.close()
     action()
   }
+
+  function toggle() {
+    setJustTicked(!set.done)
+    onChange({ done: !set.done })
+  }
+
+  function select() {
+    setJustTicked(false)
+    onSelect()
+  }
+
+  const check = (size: 'large' | 'small') => (
+    <SetCheck
+      label={label}
+      done={set.done}
+      size={size}
+      onToggle={toggle}
+      popping={justTicked && set.done}
+      onPopEnd={() => setJustTicked(false)}
+    />
+  )
 
   return (
     <IonItemSliding ref={sliding} className="set-sliding">
@@ -42,16 +68,17 @@ export function SetRow({ title, label, target, set, current, clockSpot, tileRef,
             target={target}
             set={set}
             clockSpot={clockSpot}
+            check={check('large')}
             onChange={onChange}
           />
         </IonItem>
       ) : (
         <IonItem className={set.done ? 'set-row set-done' : 'set-row'}>
-          <button type="button" className="plain-button set-select" onClick={onSelect}>
+          <button type="button" className="plain-button set-select" onClick={select}>
             <span className="set-title">{title}</span>
             <span className="set-value">{formatSet(set, target)}</span>
           </button>
-          <SetCheck label={label} done={set.done} size="small" onToggle={() => onChange({ done: !set.done })} />
+          {check('small')}
         </IonItem>
       )}
       <IonItemOptions side="end">

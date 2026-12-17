@@ -12,13 +12,15 @@ import {
   useIonRouter,
 } from '@ionic/react'
 import { add } from 'ionicons/icons'
+import { useMemo } from 'react'
 import { SettingsButton } from '../../components/SettingsButton'
 import { COMMON_COPY } from '../../copy/common'
 import { ROUTINES_COPY } from './copy'
-import { useRoutines } from '../../data/hooks'
+import { useFinishedWorkouts, useRoutines } from '../../data/hooks'
 import { saveRoutine } from '../../data/repo'
+import { lastDoneByRoutine } from '../../domain/lastDone'
 import { newRoutine } from '../../domain/routineEdit'
-import { HOUR_MS } from '../../domain/time'
+import { MINUTE_MS } from '../../domain/time'
 import { useNow } from '../../hooks/useNow'
 import { useSave } from '../../hooks/useSave'
 import { IMPORT_PATH, ROUTINES_PATH, routinePath } from '../../navigation/paths'
@@ -28,7 +30,9 @@ import './routines.css'
 
 export function RoutinesPage() {
   const routines = useRoutines()?.filter((routine) => !routine.daily)
-  const now = useNow(HOUR_MS)
+  const history = useFinishedWorkouts()
+  const lastDone = useMemo(() => history && lastDoneByRoutine(history), [history])
+  const now = useNow(MINUTE_MS)
   const router = useIonRouter()
   const [presentActionSheet] = useIonActionSheet()
   const { save } = useSave()
@@ -74,10 +78,10 @@ export function RoutinesPage() {
           </IonToolbar>
         </IonHeader>
         {routines?.length === 0 && <EmptyRoutines onPaste={openImport} onEmpty={() => void createEmpty()} />}
-        {routines !== undefined && routines.length > 0 && (
+        {routines !== undefined && routines.length > 0 && lastDone !== undefined && (
           <IonList inset>
             {routines.map((routine) => (
-              <RoutineRow key={routine.id} routine={routine} now={now} />
+              <RoutineRow key={routine.id} routine={routine} lastDoneAt={lastDone.get(routine.id)} now={now} />
             ))}
           </IonList>
         )}

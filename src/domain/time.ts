@@ -8,6 +8,11 @@ export const DAY_MS = 24 * HOUR_MS
 
 export const daysSince = (at: number, now: number) => Math.floor((now - at) / DAY_MS)
 
+const localMidnight = (timestamp: number) => new Date(timestamp).setHours(0, 0, 0, 0)
+
+export const calendarDaysBetween = (at: number, now: number) =>
+  Math.round((localMidnight(now) - localMidnight(at)) / DAY_MS)
+
 export const SECONDS_PER_MINUTE = 60
 
 export const SECONDS_PER_HOUR = 60 * SECONDS_PER_MINUTE

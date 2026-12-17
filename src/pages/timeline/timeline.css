@@ -106,12 +106,6 @@ ion-item .workout-card {
   font-size: 0.9375rem;
 }
 
-.workout-card-stats {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .workout-exercise-heading {
   display: flex;
   align-items: baseline;
