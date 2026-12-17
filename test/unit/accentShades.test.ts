@@ -2,12 +2,12 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { ACCENT_COLORS } from '../../src/domain/accentColors'
 
-const DARK_MEDIA_QUERY = '@media (prefers-color-scheme: dark)'
+const DARK_PALETTE_SELECTOR = ':root.ion-palette-dark,'
 const AA_TEXT_CONTRAST = 4.5
 const LIGHT_SURFACES = ['#ffffff', '#f2f2f7']
 const DARK_SURFACES = ['#000000', '#1c1c1e', '#2c2c2e']
 
-const [lightBlock, darkBlock] = readFileSync('src/theme.css', 'utf8').split(DARK_MEDIA_QUERY)
+const [lightBlock, darkBlock] = readFileSync('src/theme.css', 'utf8').split(DARK_PALETTE_SELECTOR)
 
 const token = (block: string, name: string) => {
   const match = block.match(new RegExp(`\\s${name}:\\s*([^;]+);`))
@@ -49,7 +49,7 @@ const modes = [
 describe('accent colours', () => {
   it('reads a light theme and a dark theme from the stylesheet', () => {
     expect(lightBlock).toContain(':root')
-    expect(darkBlock).toContain(':root.ios')
+    expect(darkBlock).toContain(':root.ion-palette-dark.ios')
   })
 
   it.each(ACCENT_COLORS)('%s has a hex shade with matching rgb channels in light and dark', (id) => {

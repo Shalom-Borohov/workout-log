@@ -2,6 +2,11 @@ import type { Release } from '../domain/releases'
 
 export const CHANGELOG: Release[] = [
   {
+    version: '4.15.0',
+    features: ['בהגדרות, "מראה" קובע אם האפליקציה בהירה, כהה או לפי הטלפון'],
+    fixes: [],
+  },
+  {
     version: '4.14.0',
     features: ['בתרגיל לפי זמן, ▶ מתחת לזמן מפעיל שעון לסט, שמצלצל ומוריק כשהזמן הגיע'],
     fixes: [],

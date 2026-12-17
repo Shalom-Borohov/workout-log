@@ -1,3 +1,4 @@
+import type { Appearance } from '../../domain/appearance'
 import type { DeviceDetails } from './phoneState'
 
 const UNKNOWN = 'לא ידוע'
@@ -28,6 +29,8 @@ export const SETTINGS_COPY = {
   history: 'היסטוריה',
   exportHistory: 'ייצוא היסטוריה',
   historyFooter: 'קובץ טקסט עם כל האימונים, לקריאה או לשמירה בפתקים.',
+  appearance: 'מראה',
+  appearanceNames: { system: 'אוטומטי', light: 'בהיר', dark: 'כהה' } satisfies Record<Appearance, string>,
   accentFooter: 'הצבע של הכפתורים והסמלים.',
   background: 'רקע',
   backgroundPhoto: 'תמונת רקע',

@@ -3,6 +3,7 @@ import '@testing-library/jest-dom/vitest'
 import { setupIonicReact } from '@ionic/react'
 import { cleanup } from '@testing-library/react'
 import { afterEach, beforeEach } from 'vitest'
+import { DARK_PALETTE_CLASS } from '../src/components/appearance'
 import { saveSeenVersion } from '../src/data/seenVersion'
 
 Object.defineProperty(window, 'matchMedia', {
@@ -49,6 +50,7 @@ setupIonicReact({ mode: 'ios' })
 beforeEach(() => {
   localStorage.clear()
   document.documentElement.removeAttribute('style')
+  document.documentElement.classList.remove(DARK_PALETTE_CLASS)
   saveSeenVersion(__APP_VERSION__)
 })
 
