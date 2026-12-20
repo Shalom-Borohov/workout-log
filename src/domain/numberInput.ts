@@ -1,9 +1,11 @@
 import { fromDisplayAmount } from './format'
-import { clampAmount, clampWeight } from './limits'
+import { clampAmount, clampWeight, realWeight } from './limits'
 import type { SetLog, Target } from './types'
 
 export function weightText(weight: number | null): string {
-  return weight === null ? '' : String(weight)
+  const shown = realWeight(weight)
+
+  return shown === null ? '' : String(shown)
 }
 
 export function parseNumber(text: string): number | null {
@@ -18,7 +20,7 @@ export function weightPatch(text: string): Partial<SetLog> {
   }
   const weight = parseNumber(text)
 
-  return weight === null ? {} : { weight: clampWeight(weight) }
+  return weight === null ? {} : { weight: realWeight(clampWeight(weight)) }
 }
 
 export function amountPatch(text: string, target: Target): Partial<SetLog> {

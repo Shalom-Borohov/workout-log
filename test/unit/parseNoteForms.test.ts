@@ -153,6 +153,10 @@ describe('a weight in a pasted note', () => {
     expect(weighted('לחיצת כתפיים 10 2.5 ק״ג')).toEqual({ name: 'לחיצת כתפיים', target: reps(10), weight: 2.5 })
   })
 
+  it('reads 0 kg as no starting weight', () => {
+    expect(weighted('גשר ישבן 12 0 ק״ג')).toEqual({ name: 'גשר ישבן', target: reps(12), weight: null })
+  })
+
   it('reads the weight before or after the sets', () => {
     expect({ sets: firstItem('סקוואט 12 40 ק״ג 4 סטים').sets, ...weighted('סקוואט 12 40 ק״ג 4 סטים') }).toEqual({
       sets: 4,

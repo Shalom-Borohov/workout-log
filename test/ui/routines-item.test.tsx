@@ -72,6 +72,39 @@ describe('item sheet', () => {
     await waitFor(() => expect(input).toHaveValue(500))
   })
 
+  it('a typed 0 kg leaves the starting weight empty', async () => {
+    await saveRoutine(routine('r1', 'אימון רגליים', [[{ name: 'סקוואט', target: reps(12), weight: 20 }]]))
+    await openSquat()
+
+    const input = await screen.findByLabelText('משקל התחלתי (ק״ג)')
+
+    fireEvent.input(input, { target: { value: '0' } })
+    ionChange(await ionField('משקל התחלתי (ק״ג)'), '0')
+
+    await waitFor(async () => expect((await savedExercise())?.weight).toBeNull())
+    await waitFor(() => expect(input).toHaveValue(null))
+  })
+
+  it('a starting weight saved as 0 kg shows an empty field', async () => {
+    await saveRoutine(routine('r1', 'אימון רגליים', [[{ name: 'סקוואט', target: reps(12), weight: 0 }]]))
+    await openSquat()
+
+    expect(await screen.findByLabelText('משקל התחלתי (ק״ג)')).toHaveValue(null)
+  })
+
+  it('a typed 0 kg on an empty starting weight shows the field empty again', async () => {
+    await saveRoutine(legs)
+    await openSquat()
+
+    const input = await screen.findByLabelText('משקל התחלתי (ק״ג)')
+
+    fireEvent.input(input, { target: { value: '0' } })
+    ionChange(await ionField('משקל התחלתי (ק״ג)'), '0')
+
+    await waitFor(() => expect(input).toHaveValue(null))
+    expect((await savedExercise())?.weight).toBeNull()
+  })
+
   it('caps reps at 100 and a timed target at three hours', async () => {
     await saveRoutine(legs)
     await openSquat()

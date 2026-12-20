@@ -2,6 +2,11 @@ import type { Release } from '../domain/releases'
 
 export const CHANGELOG: Release[] = [
   {
+    version: '4.16.1',
+    features: [],
+    fixes: ['משקל 0 נחשב עכשיו כבלי משקל, ומינוס על 1 ק״ג מרוקן את השדה'],
+  },
+  {
     version: '4.16.0',
     features: [
       'בסיום אימון, שורה למעלה מסכמת כמה זמן, כמה סטים ומה השתפר',

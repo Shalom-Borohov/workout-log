@@ -119,6 +119,17 @@ describe('a best without weight', () => {
     expect(changesOf(current, [belt, current])).toEqual([])
   })
 
+  it('a session saved with 0 kg counts as a session without weight', () => {
+    const first = pullUps('a', 12, [done(null, 8)])
+    const zero = pullUps('b', 19, [done(0, 10)])
+    const current = pullUps('now', 26, [done(null, 9)])
+
+    expect(changesOf(zero, [first, zero, current])).toEqual([
+      { name: 'מתח', kind: 'record', set: done(null, 10), target: reps(10) },
+    ])
+    expect(changesOf(current, [first, zero, current])).toEqual([])
+  })
+
   it('compares time with time only', () => {
     const counted = pullUps('a', 5, [done(null, 50)])
     const firstTimed = pullUps('b', 12, [done(null, 30)], seconds(30))

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   amountUnit,
   countLabel,
+  exerciseResult,
   formatAmount,
   formatChange,
   formatClock,
@@ -17,7 +18,7 @@ import {
   toDisplayAmount,
   weekdayLetter,
 } from '../../src/domain/format'
-import { done, oct, reps, seconds } from '../helpers/workouts'
+import { done, exercise, oct, reps, seconds } from '../helpers/workouts'
 
 describe('isoDate', () => {
   it('shows the local date as YYYY-MM-DD', () => {
@@ -95,6 +96,18 @@ describe('formatSet', () => {
   it('shows only the amount for bodyweight sets', () => {
     expect(formatSet(done(null, 12), reps(12))).toBe('12')
     expect(formatSet(done(null, 900), seconds(900))).toBe('15 דק׳')
+  })
+
+  it('shows a set saved with 0 kg as without weight', () => {
+    expect(formatSet(done(0, 4), reps(10))).toBe('4')
+  })
+})
+
+describe('exerciseResult', () => {
+  it('lists sets saved with 0 kg as without weight', () => {
+    expect(exerciseResult(exercise('גשר ישבן', [done(null, 6), done(null, 6), done(0, 4)]), formatSets)).toBe(
+      '6, 6, 4 חזרות',
+    )
   })
 })
 

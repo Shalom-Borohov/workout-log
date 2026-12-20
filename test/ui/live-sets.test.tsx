@@ -56,6 +56,33 @@ describe('live current set', () => {
     await waitFor(async () => expect(await firstSets()).toEqual([open(1, 8)]))
   })
 
+  it('weight stepper on 1 kg goes back to no weight, for the later sets too', async () => {
+    await saveWorkout(
+      workout({ id: 'w1', startedAt: oct(26), finishedAt: null, exercises: [exercise('מתח', [open(1, 8), open(1, 8)])] }),
+    )
+    const user = userEvent.setup()
+    renderAt('/tabs/timeline/workout/w1')
+
+    await user.click(await screen.findByRole('button', { name: 'הקטנת משקל' }))
+
+    await waitFor(async () => expect(await firstSets()).toEqual([open(null, 8), open(null, 8)]))
+    expect(screen.getByLabelText('מתח סט 1 משקל')).toHaveValue('')
+    expect(screen.getByRole('button', { name: 'הקטנת משקל' })).toBeDisabled()
+  })
+
+  it('a typed 0 kg leaves the weight empty', async () => {
+    await saveWorkout(workout({ id: 'w1', startedAt: oct(26), finishedAt: null, exercises: [exercise('מתח', [open(null, 8)])] }))
+    renderAt('/tabs/timeline/workout/w1')
+    const field = await ionField('מתח סט 1 משקל')
+    const native = await screen.findByLabelText('מתח סט 1 משקל')
+
+    fireEvent.input(native, { target: { value: '0' } })
+    ionChange(field, '0')
+
+    await waitFor(() => expect(screen.getByLabelText('מתח סט 1 משקל')).toHaveValue(''))
+    expect(await firstSets()).toEqual([open(null, 8)])
+  })
+
   it('reps stepper subtracts one', async () => {
     await saveWorkout(workout({ id: 'w1', startedAt: oct(26), finishedAt: null, exercises: [exercise('מתח', [open(null, 8)])] }))
     const user = userEvent.setup()
