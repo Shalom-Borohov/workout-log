@@ -1,7 +1,7 @@
 import { COMMON_COPY } from '../../copy/common'
 import { LIVE_COPY } from './copy'
 import { amountUnit, toDisplayAmount } from '../../domain/format'
-import { MAX_WEIGHT, maxAmount } from '../../domain/limits'
+import { MAX_WEIGHT, maxAmount, realWeight } from '../../domain/limits'
 import { amountPatch, weightPatch, weightText } from '../../domain/numberInput'
 import type { SetSpot } from '../../data/runningSetClock'
 import type { SetLog, Target } from '../../domain/types'
@@ -38,7 +38,7 @@ export function CurrentSet({ tileRef, title, label, target, set, clockSpot, chec
             inputMode="decimal"
             canDecrease={set.weight !== null && set.weight > 0}
             canIncrease={set.weight === null || set.weight < MAX_WEIGHT}
-            onStep={(direction) => onChange({ weight: stepValue(set.weight, direction * WEIGHT_STEP, MAX_WEIGHT) })}
+            onStep={(direction) => onChange({ weight: realWeight(stepValue(set.weight, direction * WEIGHT_STEP, MAX_WEIGHT)) })}
             onType={(text) => onChange(weightPatch(text))}
           />
         )}

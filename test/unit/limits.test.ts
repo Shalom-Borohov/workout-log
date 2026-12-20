@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { clampAmount, clampWeight, maxAmount } from '../../src/domain/limits'
+import { clampAmount, clampWeight, maxAmount, realWeight } from '../../src/domain/limits'
 import { reps, seconds } from '../helpers/workouts'
 
 describe('limits', () => {
+  it('reads 0 kg as no weight and keeps every other weight', () => {
+    expect(realWeight(0)).toBeNull()
+    expect(realWeight(null)).toBeNull()
+    expect(realWeight(5)).toBe(5)
+  })
+
   it('caps weight at 500 kg and keeps lighter weights as typed', () => {
     expect(clampWeight(9999)).toBe(500)
     expect(clampWeight(22.5)).toBe(22.5)

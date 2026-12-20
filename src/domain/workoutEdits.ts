@@ -1,4 +1,5 @@
 import { durationUnit } from './format'
+import { realWeight } from './limits'
 import { exercisesOf } from './progress'
 import { SECONDS_PER_MINUTE } from './time'
 import type { SetLog, Target, Workout, WorkoutExercise, WorkoutItem } from './types'
@@ -70,7 +71,7 @@ export function fillWeight(workout: Workout, ref: ItemRef, exercise: number, set
       const old = workoutExercise.sets[set].weight
 
       const sets = workoutExercise.sets.map((setLog, setIndex) =>
-        setIndex === set || (setIndex > set && !setLog.done && (setLog.weight === null || setLog.weight === old))
+        setIndex === set || (setIndex > set && !setLog.done && (realWeight(setLog.weight) === null || setLog.weight === old))
           ? { ...setLog, weight }
           : setLog,
       )

@@ -3,6 +3,7 @@ import {
   bestSet,
   exerciseHistory,
   exerciseNames,
+  latestSessions,
   previousExerciseLookup,
   startWorkout,
   targetAmount,
@@ -96,6 +97,19 @@ describe('startWorkout', () => {
 
     expect(started.sections[0].items[0].exercises[0].sets.map((set) => set.weight)).toEqual([20, 20, 20])
     expect(started.sections[0].items[1].exercises[0].sets.map((set) => set.weight)).toEqual([15, 15, 15])
+  })
+
+  it('prefills no weight after a session or a starting weight of 0 kg', () => {
+    const plan = routine('r1', 'אימון גוף מלא', [
+      [{ name: 'גשר ישבן', target: reps(12), weight: 0 }],
+      [{ name: 'מתח', target: reps(8) }],
+    ])
+    const history = [workout({ id: 'last', startedAt: oct(19), exercises: [exercise('מתח', [done(0, 10)])] })]
+
+    const started = startWorkout(plan, history, oct(26), ids())
+
+    expect(started.sections[0].items[0].exercises[0].sets[0]).toEqual(open(null, 12))
+    expect(started.sections[0].items[1].exercises[0].sets[0]).toEqual(open(null, 10))
   })
 
   it('copies the exercise tip and starts with an empty note', () => {
@@ -257,6 +271,21 @@ describe('bestSet', () => {
 
   it('returns null when nothing is done', () => {
     expect(bestSet([open(40, 12)])).toBeNull()
+  })
+
+  it('reads a set saved with 0 kg as without weight', () => {
+    const history = [
+      workout({
+        id: 'w1',
+        startedAt: oct(26),
+        finishedAt: oct(26),
+        exercises: [exercise('גשר ישבן', [done(null, 6), done(null, 6), done(0, 4)])],
+      }),
+    ]
+
+    const session = latestSessions(history).get('גשר ישבן')
+
+    expect(session && bestSet(session.sets)).toEqual(done(null, 6))
   })
 })
 

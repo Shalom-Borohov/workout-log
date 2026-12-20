@@ -1,5 +1,6 @@
 import { COMMON_COPY } from '../copy/common'
 import { FORMAT_COPY } from '../copy/format'
+import { realWeight } from './limits'
 import { type Change, completedSets } from './progress'
 import { SECOND_MS, SECONDS_PER_HOUR, SECONDS_PER_MINUTE } from './time'
 import type { SetLog, Target, WorkoutExercise } from './types'
@@ -107,8 +108,9 @@ export function formatChange({ set, target }: Change): string {
 
 export function formatSet(set: SetLog, target: Target): string {
   const amount = formatAmount(set.amount, target)
+  const weight = realWeight(set.weight)
 
-  return set.weight === null ? amount : `${set.weight} × ${amount}`
+  return weight === null ? amount : `${weight} × ${amount}`
 }
 
 function amountsText(amounts: number[], target: Target): string {

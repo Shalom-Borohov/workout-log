@@ -11,6 +11,12 @@ export function clampWeight(weight: number): number {
   return Math.min(weight, MAX_WEIGHT)
 }
 
+export const EMPTY_WEIGHT = 0
+
+export function realWeight(weight: number | null): number | null {
+  return weight === EMPTY_WEIGHT ? null : weight
+}
+
 export function maxAmount(target: Target): number {
   return target.kind === 'reps' ? MAX_REPS : MAX_SECONDS
 }

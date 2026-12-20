@@ -55,6 +55,13 @@ describe('routine editor', () => {
     expect(screen.getByText('3 סטים · 8 חזרות · 30 ק״ג + 30 שנ׳', { selector: 'p' })).toBeInTheDocument()
   })
 
+  it('an exercise row with a starting weight of 0 kg shows no weight', async () => {
+    await saveRoutine(routine('r1', 'אימון גוף מלא', [[{ name: 'גשר ישבן', target: reps(12), weight: 0 }]]))
+    renderAt('/tabs/routines/r1')
+
+    expect(await screen.findByText('3 סטים · 12 חזרות', { selector: 'p' })).toBeInTheDocument()
+  })
+
   it('a pair shows its own set count next to the section default', async () => {
     const pair = routine('r1', 'אימון גוף מלא', [
       [

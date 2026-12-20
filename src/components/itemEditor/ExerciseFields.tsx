@@ -18,7 +18,7 @@ import { areaOf, type BodyArea } from '../../domain/bodyAreas'
 import { BodyAreaPicker } from '../bodyArea/BodyAreaPicker'
 import { commitName } from '../commitName'
 import { ITEM_EDITOR_COPY } from './copy'
-import { clampTarget, maxAmount } from '../../domain/limits'
+import { clampTarget, maxAmount, realWeight } from '../../domain/limits'
 import { weightPatch } from '../../domain/numberInput'
 import { targetAmount, withTargetAmount } from '../../domain/progress'
 import { type Change, DEFAULT_EXERCISE_NAME } from '../../domain/routineEdit'
@@ -191,7 +191,7 @@ export function ExerciseFields({ exercise, showStartWeight, onChange, onReplace 
             type="number"
             inputmode="decimal"
             className="amount-input"
-            value={exercise.weight}
+            value={realWeight(exercise.weight)}
             onIonChange={(event) => changeWeight(event.detail.value)}
           />
         </IonItem>
