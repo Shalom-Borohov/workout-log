@@ -13,22 +13,15 @@ import { useRef } from 'react'
 import { ButtonRow } from '../../components/ButtonRow'
 import { COMMON_COPY } from '../../copy/common'
 import { ROUTINES_COPY } from './copy'
-import { deleteRoutine } from '../../data/repo'
-import { countLabel, LIST_SEPARATOR } from '../../domain/format'
-import { lastDoneText } from '../../domain/lastDone'
-import { exercisesOf, hasExercises } from '../../domain/progress'
+import { deleteRoutine, setRoutineArchived } from '../../data/repo'
+import { hasExercises } from '../../domain/progress'
 import type { Routine } from '../../domain/types'
 import { useConfirmDelete } from '../../hooks/useConfirmDelete'
 import { useSave } from '../../hooks/useSave'
 import { useStartWorkout } from '../../hooks/useStartWorkout'
 import { ROUTINES_PATH, routinePath } from '../../navigation/paths'
+import { rowLine } from './rowLine'
 import { useDuplicateRoutine } from './useDuplicateRoutine'
-
-function rowLine(routine: Routine, lastDoneAt: number | undefined, now: number): string {
-  const exercises = countLabel(exercisesOf(routine).length, ROUTINES_COPY.oneExercise, COMMON_COPY.exercises)
-
-  return lastDoneAt === undefined ? exercises : `${lastDoneText(lastDoneAt, now)}${LIST_SEPARATOR}${exercises}`
-}
 
 interface RoutineRowProps {
   routine: Routine
@@ -63,6 +56,10 @@ export function RoutineRow({ routine, lastDoneAt, now }: RoutineRowProps) {
     void duplicateRoutine(routine)
   }
 
+  function archive() {
+    void save(() => setRoutineArchived(routine.id, true))
+  }
+
   return (
     <IonItemSliding ref={sliding}>
       <ButtonRow
@@ -89,12 +86,15 @@ export function RoutineRow({ routine, lastDoneAt, now }: RoutineRowProps) {
           <p>{rowLine(routine, lastDoneAt, now)}</p>
         </IonLabel>
       </ButtonRow>
-      <IonItemOptions side="end">
+      <IonItemOptions side="end" onIonSwipe={archive}>
         <IonItemOption color="medium" onClick={duplicate}>
           {ROUTINES_COPY.duplicate}
         </IonItemOption>
-        <IonItemOption color="danger" expandable onClick={remove}>
+        <IonItemOption color="danger" onClick={remove}>
           {COMMON_COPY.delete}
+        </IonItemOption>
+        <IonItemOption color="medium" expandable onClick={archive}>
+          {COMMON_COPY.archive}
         </IonItemOption>
       </IonItemOptions>
     </IonItemSliding>

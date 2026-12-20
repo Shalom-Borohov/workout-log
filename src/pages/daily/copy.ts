@@ -16,9 +16,6 @@ export const DAILY_COPY = {
   moreSeconds: 'יותר שניות',
   fewerSeconds: 'פחות שניות',
   records: 'אימונים ופעילויות',
-  archive: 'ארכיון',
-  archived: 'בארכיון',
-  restore: 'החזרה',
   removeLogQuestion: 'להסיר את הסימון?',
   removeLogMessage: 'המספרים שנרשמו ביום הזה יימחקו.',
   dayLabel: (day: string, drills: string[], workouts: boolean) =>

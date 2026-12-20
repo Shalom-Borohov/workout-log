@@ -39,4 +39,8 @@ describe('makeDaily', () => {
 
     expect(makeDaily(archived, false, [])).toMatchObject({ daily: false, color: 'blue', archived: false })
   })
+
+  it('takes a routine out of the archive when it becomes daily', () => {
+    expect(makeDaily({ ...routine('r1', 'בוקר', []), archived: true }, true, []).archived).toBe(false)
+  })
 })

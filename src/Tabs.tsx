@@ -23,6 +23,7 @@ import { ExercisesPage } from './pages/exercises/ExercisesPage'
 import { LiveWorkoutPage } from './pages/live/LiveWorkoutPage'
 import { ImportNotePage } from './pages/routines/ImportNotePage'
 import { RoutineEditPage } from './pages/routines/RoutineEditPage'
+import { RoutinesArchivePage } from './pages/routines/RoutinesArchivePage'
 import { RoutinesPage } from './pages/routines/RoutinesPage'
 import { SettingsPage } from './pages/settings/SettingsPage'
 import { TimelinePage } from './pages/timeline/TimelinePage'
@@ -53,6 +54,7 @@ export function Tabs() {
         <Route path="routines/workout/:id" element={<LiveWorkoutPage tab={ROUTINES_PATH} />} />
         <Route path="routines/import" element={<ImportNotePage />} />
         <Route path="routines/settings" element={<SettingsPage tab={ROUTINES_PATH} />} />
+        <Route path="routines/archive" element={<RoutinesArchivePage />} />
         <Route path="routines/:id" element={<RoutineEditPage tab={ROUTINES_PATH} />} />
         <Route path="daily" element={<DailyPage />} />
         <Route path="daily/record/:id" element={<WorkoutDetailPage tab={DAILY_PATH} />} />

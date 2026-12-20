@@ -5,7 +5,7 @@ import { TIMELINE_COPY } from './copy'
 import { useRoutines } from '../../data/hooks'
 import { isStartable } from '../../domain/progress'
 import { useStartWorkout } from '../../hooks/useStartWorkout'
-import { IMPORT_PATH, TIMELINE_PATH } from '../../navigation/paths'
+import { IMPORT_PATH, ROUTINES_PATH, TIMELINE_PATH } from '../../navigation/paths'
 
 export function StartWorkoutButton() {
   const routines = useRoutines()
@@ -16,11 +16,12 @@ export function StartWorkoutButton() {
   if (!routines) {
     return null
   }
-  const startable = routines.filter(isStartable)
+  const startable = routines.filter((routine) => isStartable(routine) && !routine.archived)
+  const anyArchived = routines.some((routine) => !routine.daily && routine.archived)
 
   function handleClick() {
     if (startable.length === 0) {
-      router.push(IMPORT_PATH)
+      router.push(anyArchived ? ROUTINES_PATH : IMPORT_PATH)
 
       return
     }

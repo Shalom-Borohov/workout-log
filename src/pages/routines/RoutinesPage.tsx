@@ -13,6 +13,7 @@ import {
 } from '@ionic/react'
 import { add } from 'ionicons/icons'
 import { useMemo } from 'react'
+import { ArchiveLink } from '../../components/ArchiveLink'
 import { SettingsButton } from '../../components/SettingsButton'
 import { COMMON_COPY } from '../../copy/common'
 import { ROUTINES_COPY } from './copy'
@@ -23,13 +24,14 @@ import { newRoutine } from '../../domain/routineEdit'
 import { MINUTE_MS } from '../../domain/time'
 import { useNow } from '../../hooks/useNow'
 import { useSave } from '../../hooks/useSave'
-import { IMPORT_PATH, ROUTINES_PATH, routinePath } from '../../navigation/paths'
+import { IMPORT_PATH, ROUTINES_ARCHIVE_PATH, ROUTINES_PATH, routinePath } from '../../navigation/paths'
 import { EmptyRoutines } from './EmptyRoutines'
 import { RoutineRow } from './RoutineRow'
 import './routines.css'
 
 export function RoutinesPage() {
   const routines = useRoutines()?.filter((routine) => !routine.daily)
+  const active = routines?.filter((routine) => !routine.archived)
   const history = useFinishedWorkouts()
   const lastDone = useMemo(() => history && lastDoneByRoutine(history), [history])
   const now = useNow(MINUTE_MS)
@@ -78,12 +80,17 @@ export function RoutinesPage() {
           </IonToolbar>
         </IonHeader>
         {routines?.length === 0 && <EmptyRoutines onPaste={openImport} onEmpty={() => void createEmpty()} />}
-        {routines !== undefined && routines.length > 0 && lastDone !== undefined && (
-          <IonList inset>
-            {routines.map((routine) => (
-              <RoutineRow key={routine.id} routine={routine} lastDoneAt={lastDone.get(routine.id)} now={now} />
-            ))}
-          </IonList>
+        {routines !== undefined && active !== undefined && lastDone !== undefined && (
+          <>
+            {active.length > 0 && (
+              <IonList inset>
+                {active.map((routine) => (
+                  <RoutineRow key={routine.id} routine={routine} lastDoneAt={lastDone.get(routine.id)} now={now} />
+                ))}
+              </IonList>
+            )}
+            <ArchiveLink path={ROUTINES_ARCHIVE_PATH} count={routines.length - active.length} />
+          </>
         )}
       </IonContent>
     </IonPage>

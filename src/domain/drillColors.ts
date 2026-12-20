@@ -13,9 +13,11 @@ export function nextDrillColor(routines: Routine[]): DrillColor {
 }
 
 export function makeDaily(routine: Routine, daily: boolean, routines: Routine[]): Routine {
+  const moved = { ...routine, daily, archived: false }
+
   if (!daily) {
-    return { ...routine, daily, archived: false }
+    return moved
   }
 
-  return { ...routine, daily, color: routine.color ?? nextDrillColor(routines.filter((other) => other.id !== routine.id)) }
+  return { ...moved, color: routine.color ?? nextDrillColor(routines.filter((other) => other.id !== routine.id)) }
 }

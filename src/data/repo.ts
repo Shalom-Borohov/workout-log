@@ -27,6 +27,9 @@ export async function setRoutineDaily(id: string, daily: boolean) {
   })
 }
 
+export const setRoutineArchived = (id: string, archived: boolean) =>
+  updateRoutine(id, (current) => ({ ...current, archived }))
+
 export async function addDailyRoutine(routine: Routine) {
   await db.transaction('rw', db.routines, async () => {
     await saveRoutine(makeDaily(routine, true, await db.routines.toArray()))

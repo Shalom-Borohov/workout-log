@@ -2,7 +2,8 @@ import { IonItemOption, IonItemOptions, IonItemSliding, IonLabel, useIonRouter }
 import type { MouseEvent } from 'react'
 import { ButtonRow } from '../../components/ButtonRow'
 import { SetCheck } from '../../components/SetCheck'
-import { updateRoutine } from '../../data/repo'
+import { COMMON_COPY } from '../../copy/common'
+import { setRoutineArchived } from '../../data/repo'
 import { drillsLine } from '../../domain/daily'
 import { isoDate } from '../../domain/format'
 import type { DailyLog, Routine } from '../../domain/types'
@@ -31,7 +32,7 @@ export function TodayCard({ routine, log }: TodayCardProps) {
   }
 
   function archive() {
-    void save(() => updateRoutine(routine.id, (current) => ({ ...current, archived: true })))
+    void save(() => setRoutineArchived(routine.id, true))
   }
 
   return (
@@ -48,7 +49,7 @@ export function TodayCard({ routine, log }: TodayCardProps) {
       </ButtonRow>
       <IonItemOptions side="end" onIonSwipe={archive}>
         <IonItemOption color="medium" expandable onClick={archive}>
-          {DAILY_COPY.archive}
+          {COMMON_COPY.archive}
         </IonItemOption>
       </IonItemOptions>
     </IonItemSliding>
