@@ -2,6 +2,11 @@ import type { Release } from '../domain/releases'
 
 export const CHANGELOG: Release[] = [
   {
+    version: '4.17.0',
+    features: ['אימונים ישנים אפשר להעביר לארכיון בהחלקה או מעמוד העריכה, כמו ביומי'],
+    fixes: [],
+  },
+  {
     version: '4.16.0',
     features: [
       'בסיום אימון, שורה למעלה מסכמת כמה זמן, כמה סטים ומה השתפר',

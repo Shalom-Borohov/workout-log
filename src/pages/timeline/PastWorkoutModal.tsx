@@ -34,7 +34,7 @@ function PastWorkoutForm({ onClose }: { onClose: () => void }) {
   const [routineId, setRoutineId] = useState<string | null>(null)
   const [pastTime, setPastTime] = useState(() => defaultPastTime(now))
 
-  const startable = routines ? routines.filter(isStartable) : []
+  const startable = routines ? routines.filter(isStartable).sort((first, second) => Number(first.archived) - Number(second.archived)) : []
   const routine = startable.find((candidate) => candidate.id === routineId) ?? startable.at(0)
   const { startedAt, minutes } = readPastTime(pastTime)
   const problems = pastTimeProblems(startedAt, minutes, now)

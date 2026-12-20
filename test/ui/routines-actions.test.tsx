@@ -206,13 +206,4 @@ describe('routine editor actions', () => {
 
     await waitFor(() => expect(currentPath()).toBe('/tabs/daily'))
   })
-
-  it('a gym routine has no archive row', async () => {
-    await saveRoutine(fullBody)
-    renderAt('/tabs/routines/r1')
-
-    await screen.findByText('שכפול האימון')
-
-    expect(screen.queryByText('העברה לארכיון')).not.toBeInTheDocument()
-  })
 })

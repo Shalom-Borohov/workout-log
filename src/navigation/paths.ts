@@ -9,6 +9,7 @@ export const EXERCISES_PATH = `${TABS_PATH}/exercises`
 export const DAILY_PATH = `${TABS_PATH}/daily`
 
 export const IMPORT_PATH = `${ROUTINES_PATH}/import`
+export const ROUTINES_ARCHIVE_PATH = `${ROUTINES_PATH}/archive`
 
 export const DAILY_ARCHIVE_PATH = `${DAILY_PATH}/archive`
 

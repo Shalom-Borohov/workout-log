@@ -1,5 +1,6 @@
-import { IonItem, IonLabel, IonList, IonNote } from '@ionic/react'
+import { IonList } from '@ionic/react'
 import { useState } from 'react'
+import { ArchiveLink } from '../../components/ArchiveLink'
 import { EmptyState } from '../../components/EmptyState'
 import { logDailyDay } from '../../data/repo'
 import { findDailyLog, newDailyLog } from '../../domain/daily'
@@ -65,14 +66,7 @@ export function DailyBody({ routines, logs, records, now }: DailyBodyProps) {
         onMonthsBack={(change) => setMonthsBack((current) => current + change)}
         onTapDay={tapDay}
       />
-      {archived > 0 && (
-        <IonList inset>
-          <IonItem button detail routerLink={DAILY_ARCHIVE_PATH}>
-            <IonLabel>{DAILY_COPY.archived}</IonLabel>
-            <IonNote slot="end">{archived}</IonNote>
-          </IonItem>
-        </IonList>
-      )}
+      <ArchiveLink path={DAILY_ARCHIVE_PATH} count={archived} />
       <DaySheet day={openDay} routines={routines} logs={logs} records={records} onClose={() => setOpenDay(null)} />
     </>
   )
