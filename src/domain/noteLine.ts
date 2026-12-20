@@ -1,4 +1,4 @@
-import { clampTarget, clampWeight } from './limits'
+import { clampTarget, clampWeight, realWeight } from './limits'
 import { namedOrDefault, routineExercise } from './routineEdit'
 import { SECONDS_PER_MINUTE } from './time'
 import type { RoutineExercise, Target } from './types'
@@ -97,7 +97,7 @@ function unclearExercise(name: string, kind: TargetKind): ParsedExercise {
 
 type LineParts = { rest: string; sets: number | null; weight: number | null; weightWritten: boolean }
 
-const readWeight = (text: string) => (PLAIN_WEIGHT.test(text) ? clampWeight(Number(text)) : null)
+const readWeight = (text: string) => (PLAIN_WEIGHT.test(text) ? realWeight(clampWeight(Number(text))) : null)
 
 function splitParts(text: string): LineParts {
   const weights = [...text.matchAll(WEIGHTS)].map((match) => match.groups?.weight)

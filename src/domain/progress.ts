@@ -1,4 +1,5 @@
 import { isRoutineWorkout } from './activities'
+import { realWeight } from './limits'
 import { itemSets } from './routineEdit'
 import type { Routine, RoutineExercise, SetLog, Target, Workout, WorkoutExercise, WorkoutRecord } from './types'
 
@@ -17,7 +18,9 @@ export function exercisesOf<E>(plan: { sections: { items: { exercises: E[] }[] }
 }
 
 export function completedSets(exercise: WorkoutExercise): SetLog[] {
-  return exercise.skipped ? [] : exercise.sets.filter((set) => set.done)
+  return exercise.skipped
+    ? []
+    : exercise.sets.filter((set) => set.done).map((set) => ({ ...set, weight: realWeight(set.weight) }))
 }
 
 export type ExerciseSession = { workoutId: string; startedAt: number; target: Target; sets: SetLog[] }
@@ -79,7 +82,7 @@ export function previousExerciseLookup(history: Workout[], before: number): Prev
 export function prefill(exercise: Pick<RoutineExercise, 'target' | 'weight'>, count: number, last: SetLog[] | null): SetLog[] {
   return Array.from({ length: count }, (_, index) => {
     if (!last) {
-      return { weight: exercise.weight, amount: targetAmount(exercise.target), done: false }
+      return { weight: realWeight(exercise.weight), amount: targetAmount(exercise.target), done: false }
     }
     const source = last[index] ?? last[last.length - 1]
 

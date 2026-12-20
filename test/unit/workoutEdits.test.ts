@@ -82,6 +82,12 @@ describe('workoutEdits', () => {
     ])
   })
 
+  it('fillWeight carries a new weight down to a later open set saved with 0 kg', () => {
+    const active = pairWorkout([open(20, 10), open(0, 10)], [open(20, 15)])
+
+    expect(fillWeight(active, ref, 0, 0, 22.5).sections[0].items[0].exercises[0].sets).toEqual([open(22.5, 10), open(22.5, 10)])
+  })
+
   it('editSet fills a weight down and applies the rest of the patch to that set only', () => {
     const active =pairWorkout([open(20, 10), open(20, 10)], [open(20, 15)])
     const sets = editSet(active,ref, 0, 0, { weight: 25, done: true }).sections[0].items[0].exercises.map((pairExercise) => pairExercise.sets)
