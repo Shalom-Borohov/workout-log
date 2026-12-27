@@ -21,6 +21,8 @@ npx vitest run test/ui/live.test.tsx -t "skips" # a single test by name
 
 CI on a PR runs lint, test and build, plus dependency review and Trivy. A push to `main` tests, builds and deploys to GitHub Pages. `ios-screenshot.yml`, run by hand from the Actions tab or by PRs that edit it, screenshots the picked branch in Safari on the iOS simulator (spec item 79).
 
+`overrides` in `package.json` lifts `domutils` to 4 for two Trivy CVEs. It comes in through Ionic React's `@stencil/react-output-target`, whose `html-react-parser` 5 still asks for 3, and none of it is in the app's bundle. Drop the override once `npm ls domutils` shows 4.1 or later without it.
+
 ## Architecture
 
 Code is in three layers, and dependencies point downward only:
