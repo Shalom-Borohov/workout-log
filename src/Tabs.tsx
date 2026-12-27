@@ -30,6 +30,7 @@ import { TimelinePage } from './pages/timeline/TimelinePage'
 import { WorkoutDetailPage } from './pages/timeline/WorkoutDetailPage'
 import { RestClock } from './rest/restClock'
 import { SetClock } from './rest/setClock'
+import { SetClockStatus } from './rest/SetClockStatus'
 
 const TABS = [
   { tab: 'timeline', path: TIMELINE_PATH, label: COMMON_COPY.timeline, filled: time, outline: timeOutline },
@@ -78,6 +79,7 @@ export function Tabs() {
       <WhatsNewSheet isOpen={whatsNew.isOpen} releases={whatsNew.releases} onClose={whatsNew.close} />
       <RestClock />
       <SetClock />
+      <SetClockStatus />
     </IonTabs>
   )
 }

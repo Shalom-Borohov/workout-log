@@ -1,10 +1,12 @@
+import { useState } from 'react'
 import type { Workout } from '../../domain/types'
 import { itemIds } from '../../domain/workoutStructure'
-import { stopSetClock, useRunningSetClock } from '../../rest/setClock'
+import { returnToRest, useRunningSetClock } from '../../rest/setClock'
 import type { NamedCell } from './useSetSelection'
 
 export function useLiveSetClock(workout: Workout, active: boolean, shownItemId: string) {
   const running = useRunningSetClock()
+  const [showRequest, setShowRequest] = useState(0)
   const clock = active && running !== null && running.workoutId === workout.id ? running : null
   const clockIndex = clock === null ? -1 : itemIds(workout).indexOf(clock.itemId)
   const shown = clock !== null && clock.itemId === shownItemId
@@ -14,12 +16,14 @@ export function useLiveSetClock(workout: Workout, active: boolean, shownItemId: 
     : null
 
   return {
-    reached: clock === null || clockIndex === -1 ? null : clock.reached,
+    clock: clockIndex === -1 ? null : clock,
     clockIndex,
     shownCell,
+    showRequest,
+    requestShow: () => setShowRequest((request) => request + 1),
     stopShown: () => {
       if (shown) {
-        stopSetClock()
+        returnToRest()
       }
     },
   }

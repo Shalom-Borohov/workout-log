@@ -40,14 +40,36 @@ export const alertPresented = () => presented('ionAlertDidPresent')
 
 export const modalPresented = () => presented('ionModalDidPresent')
 
-const closedWhileOpening = (modal: HTMLIonModalElement) => !modal.keepContentsMounted && modal.childElementCount > 0
+const startedModals = new WeakSet<Element>()
+const openingModals = new Set<Element>()
 
-const modalsStillOpening = () =>
-  Array.from(document.querySelectorAll('ion-modal')).filter(
-    (modal) => !modal.matches(OPEN_MODAL) && (modal.isOpen || closedWhileOpening(modal)),
-  )
+const isModal = (target: EventTarget | null): target is HTMLIonModalElement =>
+  target instanceof Element && target.matches('ion-modal')
 
-export const openingModalsPresented = () => waitFor(() => expect(modalsStillOpening()).toHaveLength(0))
+function forgetModalClosedByPage(modal: HTMLIonModalElement) {
+  if (!modal.isOpen) {
+    startedModals.delete(modal)
+  }
+}
+
+document.addEventListener('ionMount', ({ target }) => {
+  if (!isModal(target)) {
+    return
+  }
+
+  startedModals.add(target)
+  openingModals.add(target)
+  target.addEventListener('ionModalDidPresent', () => openingModals.delete(target), { once: true })
+  target.addEventListener('ionModalWillDismiss', () => forgetModalClosedByPage(target), { once: true })
+})
+
+const modalsStillOpening = () => [
+  ...openingModals,
+  ...Array.from(document.querySelectorAll('ion-modal')).filter((modal) => modal.isOpen && !startedModals.has(modal)),
+]
+
+export const openingModalsPresented = () =>
+  waitFor(() => expect(modalsStillOpening()).toHaveLength(0)).finally(() => openingModals.clear())
 
 export const dialogName = (modal: Element) => modal.shadowRoot?.querySelector('[role="dialog"]')?.getAttribute('aria-label')
 

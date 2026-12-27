@@ -77,10 +77,13 @@
 
 .set-clock {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 48px;
   align-items: center;
   min-block-size: 48px;
   border-radius: 12px;
+}
+
+.set-clock-running {
+  grid-template-columns: minmax(0, 1fr) 48px;
   background: var(--app-fill);
 }
 
@@ -128,4 +131,12 @@
 
 .set-clock-time.set-clock-reached {
   color: var(--app-up);
+}
+
+.rest-row .set-clock-time {
+  flex: 1;
+  block-size: 48px;
+  border-radius: 12px;
+  background: var(--app-fill);
+  font-size: 17px;
 }
