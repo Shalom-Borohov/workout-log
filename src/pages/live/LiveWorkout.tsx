@@ -84,6 +84,7 @@ export function LiveWorkout({ initial, tab }: { initial: Workout; tab: WorkoutHo
   function showClock() {
     selection.clear()
     move(setClock.clockIndex)
+    setClock.requestShow()
   }
 
   useCurrentSetInView(
@@ -93,6 +94,7 @@ export function LiveWorkout({ initial, tab }: { initial: Workout; tab: WorkoutHo
       exercise: selection.current?.exercise,
       set: selection.current?.set,
       setTotal: totalSets(item),
+      showRequest: setClock.showRequest,
     },
     finishable,
   )
@@ -148,7 +150,7 @@ export function LiveWorkout({ initial, tab }: { initial: Workout; tab: WorkoutHo
         startedAt={active ? workout.startedAt : null}
         progress={workoutProgress(workout)}
         restTimer={restTimer}
-        clockReached={setClock.reached}
+        clock={setClock.clock}
         onShowClock={showClock}
         onMenu={openMenu}
         onFinish={leave}

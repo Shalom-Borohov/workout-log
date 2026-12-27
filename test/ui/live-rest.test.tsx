@@ -166,11 +166,11 @@ describe('live rest timer', () => {
 
     await tick(user, 1)
     await openRest(user)
-    await user.click(screen.getByRole('button', { name: 'צליל בסוף המנוחה', pressed: true }))
+    await user.click(screen.getByRole('button', { name: 'צליל כשהזמן נגמר', pressed: true }))
     await tick(user, 2)
     play.mockClear()
 
-    expect(screen.getByRole('button', { name: 'צליל בסוף המנוחה', pressed: false })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'צליל כשהזמן נגמר', pressed: false })).toBeInTheDocument()
 
     await act(async () => {
       vi.advanceTimersByTime(60_000)
@@ -187,12 +187,12 @@ describe('live rest timer', () => {
 
     await tick(user, 1)
     await openRest(user)
-    await user.click(screen.getByRole('button', { name: 'צליל בסוף המנוחה', pressed: true }))
-    await user.click(screen.getByRole('button', { name: 'צליל בסוף המנוחה', pressed: false }))
+    await user.click(screen.getByRole('button', { name: 'צליל כשהזמן נגמר', pressed: true }))
+    await user.click(screen.getByRole('button', { name: 'צליל כשהזמן נגמר', pressed: false }))
 
     expect(screen.getByText('הצליל נשמע רק כשהמסך דולק והאפליקציה פתוחה')).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'צליל בסוף המנוחה', pressed: true }))
+    await user.click(screen.getByRole('button', { name: 'צליל כשהזמן נגמר', pressed: true }))
 
     expect(screen.queryByText('הצליל נשמע רק כשהמסך דולק והאפליקציה פתוחה')).not.toBeInTheDocument()
   })

@@ -65,6 +65,11 @@ export function startRest(workoutId: string, seconds: number) {
   schedule(running)
 }
 
+export function resumeRest(running: RunningRest) {
+  saveRunningRest(running)
+  syncRest()
+}
+
 export function moveRest(deltaMs: number) {
   if (!rest || rest.ended) {
     return

@@ -1,5 +1,6 @@
 import { IonButton, IonIcon, IonToolbar } from '@ionic/react'
 import { add, remove, timer, timerOutline, volumeHighOutline, volumeMuteOutline } from 'ionicons/icons'
+import type { ReactNode } from 'react'
 import { COMMON_COPY } from '../../copy/common'
 import { formatClock } from '../../domain/format'
 import { MIN_REST_SECONDS } from '../../domain/rest'
@@ -28,17 +29,21 @@ export function RestButton({ rest, expanded, onToggle }: RestButtonProps) {
   )
 }
 
-interface RestRowProps {
+interface RestStepperProps {
   rest: Rest
   seconds: number
+  onAdjust: (direction: 1 | -1) => void
+}
+
+interface TimerRowProps {
   sound: boolean
   showSoundNote: boolean
-  onAdjust: (direction: 1 | -1) => void
   onToggleSound: () => void
+  children: ReactNode
 }
 
 function RestLeft({ rest }: { rest: Rest }) {
-  const now = useNow(SECOND_MS)
+  const now = useNow(SECOND_MS, rest.endsAt)
   const secondsLeft = Math.ceil(Math.max(rest.endsAt - now, 0) / SECOND_MS)
 
   return (
@@ -48,7 +53,32 @@ function RestLeft({ rest }: { rest: Rest }) {
   )
 }
 
-export function RestRow({ rest, seconds, sound, showSoundNote, onAdjust, onToggleSound }: RestRowProps) {
+export function RestStepper({ rest, seconds, onAdjust }: RestStepperProps) {
+  return (
+    <div className="stepper rest-stepper">
+      <button
+        type="button"
+        className="stepper-button"
+        aria-label={COMMON_COPY.decrease(COMMON_COPY.rest)}
+        disabled={seconds <= MIN_REST_SECONDS}
+        onClick={() => onAdjust(-1)}
+      >
+        <IonIcon icon={remove} aria-hidden="true" />
+      </button>
+      <RestLeft key={rest.endsAt} rest={rest} />
+      <button
+        type="button"
+        className="stepper-button"
+        aria-label={COMMON_COPY.increase(COMMON_COPY.rest)}
+        onClick={() => onAdjust(1)}
+      >
+        <IonIcon icon={add} aria-hidden="true" />
+      </button>
+    </div>
+  )
+}
+
+export function TimerRow({ sound, showSoundNote, onToggleSound, children }: TimerRowProps) {
   return (
     <IonToolbar className="rest-row">
       <div className="rest-controls">
@@ -61,26 +91,7 @@ export function RestRow({ rest, seconds, sound, showSoundNote, onAdjust, onToggl
         >
           <IonIcon icon={sound ? volumeHighOutline : volumeMuteOutline} aria-hidden="true" />
         </button>
-        <div className="stepper rest-stepper">
-          <button
-            type="button"
-            className="stepper-button"
-            aria-label={COMMON_COPY.decrease(COMMON_COPY.rest)}
-            disabled={seconds <= MIN_REST_SECONDS}
-            onClick={() => onAdjust(-1)}
-          >
-            <IonIcon icon={remove} aria-hidden="true" />
-          </button>
-          <RestLeft key={rest.endsAt} rest={rest} />
-          <button
-            type="button"
-            className="stepper-button"
-            aria-label={COMMON_COPY.increase(COMMON_COPY.rest)}
-            onClick={() => onAdjust(1)}
-          >
-            <IonIcon icon={add} aria-hidden="true" />
-          </button>
-        </div>
+        {children}
       </div>
       {sound && showSoundNote && <p className="rest-note">{LIVE_COPY.restSoundNeedsScreen}</p>}
     </IonToolbar>

@@ -5,7 +5,7 @@ import { guardTapsDuringTransitions } from '../../src/navigation/tapGuard'
 import { resetDb, savedWorkout } from '../helpers/db'
 import { cardButton, heading, pause, headingButton } from '../helpers/live'
 import { renderAt } from '../helpers/renderAt'
-import { exercise, oct, open, workout } from '../helpers/workouts'
+import { exercise, oct, open, seconds, workout } from '../helpers/workouts'
 
 const IGNORED_MS = 300
 
@@ -25,6 +25,13 @@ const twoSets = workout({
   startedAt: oct(26),
   finishedAt: null,
   exercises: [exercise('א', [open(60, 10), open(60, 10)]), exercise('ב', [open(40, 10)])],
+})
+
+const timedSets = workout({
+  id: 'w1',
+  startedAt: oct(26),
+  finishedAt: null,
+  exercises: [exercise('עמידת ידיים', [open(null, 120), open(null, 120)], seconds(120))],
 })
 
 const tick = async (name: string) => fireEvent.click(await screen.findByRole('button', { name, pressed: false }))
@@ -50,6 +57,7 @@ describe('taps right after an advance', () => {
   afterEach(() => {
     release()
     vi.restoreAllMocks()
+    localStorage.clear()
   })
 
   it('ignores a second ✓ that lands on the next exercise', async () => {
@@ -167,5 +175,55 @@ describe('taps right after an advance', () => {
     await tick('א סט 2')
 
     expect(await heading('ב')).toBeInTheDocument()
+  })
+
+  describe('on the clock of a timed set', () => {
+    const tapClock = async (name: string) => fireEvent.click(await screen.findByRole('button', { name }))
+
+    beforeEach(async () => {
+      await saveWorkout(timedSets)
+      renderAt('/tabs/timeline/workout/w1')
+    })
+
+    it('ignores a second tap on ▶, where ■ takes its place', async () => {
+      await tapClock('הפעלת שעון')
+      now += IGNORED_MS
+      await tapClock('עצירת שעון')
+
+      expect(screen.getByRole('timer')).toBeInTheDocument()
+
+      now += 1
+      await tapClock('עצירת שעון')
+
+      expect(screen.queryByRole('timer')).not.toBeInTheDocument()
+    })
+
+    it('ignores a second tap on ■, where ▶ takes its place', async () => {
+      await tapClock('הפעלת שעון')
+      now += IGNORED_MS + 1
+      await tapClock('עצירת שעון')
+      now += IGNORED_MS
+      await tapClock('הפעלת שעון')
+
+      expect(screen.queryByRole('timer')).not.toBeInTheDocument()
+
+      now += 1
+      await tapClock('הפעלת שעון')
+
+      expect(screen.getByRole('timer')).toBeInTheDocument()
+    })
+
+    it('ignores a second tap on ▶ that lands on the next set', async () => {
+      await tapClock('הפעלת שעון')
+      now += IGNORED_MS
+      fireEvent.click(await screen.findByText('סט 2', { selector: '.set-title' }))
+
+      expect(screen.getByText('סט 1', { selector: '.current-title' })).toBeInTheDocument()
+
+      now += 1
+      fireEvent.click(await screen.findByText('סט 2', { selector: '.set-title' }))
+
+      expect(await screen.findByText('סט 2', { selector: '.current-title' })).toBeInTheDocument()
+    })
   })
 })
