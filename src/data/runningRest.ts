@@ -7,7 +7,7 @@ export interface RunningRest {
   endsAt: number
 }
 
-const isRunningRest = (value: unknown): value is RunningRest =>
+export const isRunningRest =(value: unknown): value is RunningRest =>
   isObject(value) && isString(value.workoutId) && isNumber(value.endsAt)
 
 export function readRunningRest(): RunningRest | null {

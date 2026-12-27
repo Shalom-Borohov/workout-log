@@ -60,6 +60,7 @@ export const COMMON_COPY = {
   deleteWorkout: 'מחיקת האימון',
   color: 'צבע',
   rest: 'מנוחה',
+  clockReached: 'הגיע הזמן',
   colorNames: {
     red: 'אדום',
     orange: 'כתום',

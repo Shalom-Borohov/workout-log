@@ -134,8 +134,8 @@ describe('⏱ keeps the rest row open or hidden', () => {
 
     await tick(user, 1)
     await openRest(user)
-    await user.click(screen.getByRole('button', { name: 'צליל בסוף המנוחה', pressed: true }))
-    await user.click(screen.getByRole('button', { name: 'צליל בסוף המנוחה', pressed: false }))
+    await user.click(screen.getByRole('button', { name: 'צליל כשהזמן נגמר', pressed: true }))
+    await user.click(screen.getByRole('button', { name: 'צליל כשהזמן נגמר', pressed: false }))
 
     expect(screen.getByText(SOUND_NOTE)).toBeInTheDocument()
 

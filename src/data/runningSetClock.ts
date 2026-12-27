@@ -1,4 +1,5 @@
 import { isNumber, isObject, isString } from './guards'
+import { isRunningRest, type RunningRest } from './runningRest'
 
 const RUNNING_SET_CLOCK_KEY = 'workout-log:running-set-clock'
 
@@ -12,6 +13,7 @@ export interface SetSpot {
 
 export interface RunningSetClock extends SetSpot {
   startedAt: number
+  replacedRest?: RunningRest
 }
 
 const isRunningSetClock = (value: unknown): value is RunningSetClock =>
@@ -21,7 +23,8 @@ const isRunningSetClock = (value: unknown): value is RunningSetClock =>
   isString(value.exerciseName) &&
   isNumber(value.exercise) &&
   isNumber(value.set) &&
-  isNumber(value.startedAt)
+  isNumber(value.startedAt) &&
+  (value.replacedRest === undefined || isRunningRest(value.replacedRest))
 
 export function readRunningSetClock(): RunningSetClock | null {
   const saved = localStorage.getItem(RUNNING_SET_CLOCK_KEY)

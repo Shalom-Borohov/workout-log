@@ -2,24 +2,25 @@ import { IonButton, IonButtons, IonHeader, IonIcon, IonNote, IonProgressBar, Ion
 import { ellipsisHorizontal } from 'ionicons/icons'
 import { ElapsedClock } from '../../components/ElapsedClock'
 import { COMMON_COPY } from '../../copy/common'
+import type { SetClockState } from '../../rest/setClock'
 import { LIVE_COPY } from './copy'
-import { RestButton, RestRow } from './RestTimer'
+import { RestButton, RestStepper, TimerRow } from './RestTimer'
 import { useRestPeek } from './useRestPeek'
 import type { RestTimer } from './useRestTimer'
-import { SetClockButton } from './SetTimer'
+import { ClockTime, SetClockButton } from './SetTimer'
 
 interface LiveHeaderProps {
   title: string
   startedAt: number | null
   progress: { done: number; total: number }
   restTimer: RestTimer
-  clockReached: boolean | null
+  clock: SetClockState | null
   onShowClock: () => void
   onMenu: () => void
   onFinish: () => void
 }
 
-export function LiveHeader({ title, startedAt, progress, restTimer, clockReached, onShowClock, onMenu, onFinish }: LiveHeaderProps) {
+export function LiveHeader({ title, startedAt, progress, restTimer, clock, onShowClock, onMenu, onFinish }: LiveHeaderProps) {
   const peek = useRestPeek()
   const { rest } = restTimer
 
@@ -31,7 +32,7 @@ export function LiveHeader({ title, startedAt, progress, restTimer, clockReached
             <IonIcon slot="icon-only" icon={ellipsisHorizontal} aria-hidden="true" />
           </IonButton>
           {rest && <RestButton rest={rest} expanded={peek.peeking} onToggle={peek.toggle} />}
-          {clockReached !== null && <SetClockButton reached={clockReached} onShow={onShowClock} />}
+          {clock && <SetClockButton reached={clock.reached} onShow={onShowClock} />}
         </IonButtons>
         <IonTitle>
           <div className="live-title">{title}</div>
@@ -47,20 +48,23 @@ export function LiveHeader({ title, startedAt, progress, restTimer, clockReached
           </IonButton>
         </IonButtons>
       </IonToolbar>
-      {rest && peek.peeking && (
-        <RestRow
-          rest={rest}
-          seconds={restTimer.seconds}
+      {peek.peeking && (rest || clock?.replacedRest) && (
+        <TimerRow
           sound={restTimer.sound}
           showSoundNote={peek.showSoundNote}
-          onAdjust={restTimer.adjust}
           onToggleSound={() => {
             restTimer.toggleSound()
             if (!restTimer.sound) {
               peek.announceSound()
             }
           }}
-        />
+        >
+          {clock ? (
+            <ClockTime key={clock.startedAt} clock={clock} />
+          ) : (
+            rest && <RestStepper rest={rest} seconds={restTimer.seconds} onAdjust={restTimer.adjust} />
+          )}
+        </TimerRow>
       )}
       <IonProgressBar
         className="live-progress"

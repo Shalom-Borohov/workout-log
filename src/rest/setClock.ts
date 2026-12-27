@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { useActiveWorkout } from '../data/hooks'
 import { readRestSound } from '../data/restSettings'
+import { readRunningRest } from '../data/runningRest'
 import {
   clearRunningSetClock,
   readRunningSetClock,
@@ -10,10 +11,10 @@ import {
 } from '../data/runningSetClock'
 import { SECOND_MS } from '../domain/time'
 import type { SetLog, Workout } from '../domain/types'
-import { isClockable } from '../domain/workoutEdits'
+import { currentIndex, isClockable } from '../domain/workoutEdits'
 import { locateItem } from '../domain/workoutStructure'
 import { useWakeLock } from '../hooks/useWakeLock'
-import { LATE_SOUND_MS, stopRest } from './restClock'
+import { LATE_SOUND_MS, resumeRest, stopRest } from './restClock'
 import { playRestSound, unlockRestSound } from './restSound'
 
 export interface SetClockState extends RunningSetClock {
@@ -37,7 +38,8 @@ function publish(next: SetClockState | null) {
 }
 
 export function startSetClock(spot: SetSpot) {
-  const running = { ...spot, startedAt: Date.now() }
+  const replacedRest = readRunningRest() ?? readRunningSetClock()?.replacedRest
+  const running = { ...spot, startedAt: Date.now(), replacedRest }
 
   stopRest()
 
@@ -54,6 +56,19 @@ export function stopSetClock() {
   clearRunningSetClock()
   publish(null)
 }
+
+export function returnToRest() {
+  const replacedRest = readRunningSetClock()?.replacedRest
+
+  stopSetClock()
+
+  if (replacedRest) {
+    resumeRest(replacedRest)
+  }
+}
+
+const hasSetsLeft = (workout: Workout | null, running: RunningSetClock) =>
+  workout !== null && workout.id === running.workoutId && currentIndex(workout) !== null
 
 function clockedSet(workout: Workout | null, running: RunningSetClock): SetLog | undefined {
   if (workout === null || workout.id !== running.workoutId) {
@@ -80,7 +95,11 @@ function syncSetClock(workout: Workout | null) {
   const set = clockedSet(workout, running)
 
   if (set === undefined) {
-    stopSetClock()
+    if (hasSetsLeft(workout, running)) {
+      returnToRest()
+    } else {
+      stopSetClock()
+    }
 
     return
   }
