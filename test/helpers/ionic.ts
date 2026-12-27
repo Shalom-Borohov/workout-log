@@ -40,6 +40,15 @@ export const alertPresented = () => presented('ionAlertDidPresent')
 
 export const modalPresented = () => presented('ionModalDidPresent')
 
+const closedWhileOpening = (modal: HTMLIonModalElement) => !modal.keepContentsMounted && modal.childElementCount > 0
+
+const modalsStillOpening = () =>
+  Array.from(document.querySelectorAll('ion-modal')).filter(
+    (modal) => !modal.matches(OPEN_MODAL) && (modal.isOpen || closedWhileOpening(modal)),
+  )
+
+export const openingModalsPresented = () => waitFor(() => expect(modalsStillOpening()).toHaveLength(0))
+
 export const dialogName = (modal: Element) => modal.shadowRoot?.querySelector('[role="dialog"]')?.getAttribute('aria-label')
 
 export const toasts = () => Array.from(document.querySelectorAll('ion-toast'), (toast) => toast.message)
