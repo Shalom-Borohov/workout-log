@@ -1,6 +1,6 @@
-import { act, fireEvent, screen } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
-import { vi } from 'vitest'
+import { expect, vi } from 'vitest'
 import { actionSheetPresented, buttonByLabel, ionElement } from './ionic'
 import { renderAt } from './renderAt'
 
@@ -13,6 +13,14 @@ export const pause = (milliseconds: number) => new Promise((resolve) => setTimeo
 export const cardButton = (text: string) => screen.findByText(text, { selector: '.item-actions ion-button' })
 
 export const headingButton = (text: string) => screen.findByText(text, { selector: '.item-section-row ion-button' })
+
+export async function enabledPreviousButton() {
+  const button = screen.getByText('הקודם', { selector: 'ion-button' })
+
+  await waitFor(() => expect(button).not.toHaveClass('button-disabled'))
+
+  return button
+}
 
 export const restButton = () => document.querySelector('ion-button.rest-button')
 

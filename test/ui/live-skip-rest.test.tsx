@@ -5,7 +5,7 @@ import { saveWorkout } from '../../src/data/repo'
 import type { Workout, WorkoutItem } from '../../src/domain/types'
 import { resetDb, savedWorkout } from '../helpers/db'
 import { buttonByLabel, OPEN_MODAL } from '../helpers/ionic'
-import { cardButton, heading, headingButton, restButton, tickSquat } from '../helpers/live'
+import { cardButton, enabledPreviousButton, heading, headingButton, restButton, tickSquat } from '../helpers/live'
 import { renderAt } from '../helpers/renderAt'
 import { done, exercise, oct, open, workout } from '../helpers/workouts'
 
@@ -50,7 +50,7 @@ describe('skipping the rest of an exercise', () => {
     await user.click(await cardButton('דלג על שאר הסטים'))
     await heading('חתירה')
 
-    await user.click(screen.getByText('הקודם', { selector: 'ion-button' }))
+    await user.click(await enabledPreviousButton())
     await heading('סקוואט')
 
     expect(screen.getByText('דילגת על שאר הסטים')).toBeInTheDocument()
