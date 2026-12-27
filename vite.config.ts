@@ -42,6 +42,7 @@ export default defineConfig(({ mode }) => ({
     environment: 'jsdom',
     setupFiles: ['test/setup.ts'],
     include: ['test/**/*.test.{ts,tsx}'],
+    sequence: { hooks: 'list' },
     fakeTimers: {
       toFake: [
         'setTimeout',
