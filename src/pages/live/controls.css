@@ -1,6 +1,6 @@
 .item-actions {
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
   flex-wrap: wrap;
   gap: 4px;
   padding-block: 4px 16px;

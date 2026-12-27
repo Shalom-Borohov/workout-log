@@ -10,7 +10,7 @@ import {
   routineExercise,
   withSets,
 } from './routineEdit'
-import { hasTicked, type ItemRef, itemRefs } from './workoutEdits'
+import { hasTicked, type ItemRef, itemRefs, withoutLeftoverSkip } from './workoutEdits'
 import type { RoutineItem, SetLog, Workout, WorkoutItem, WorkoutSection } from './types'
 
 export function setCount(item: WorkoutItem): number {
@@ -186,7 +186,8 @@ export function editItem(workout: Workout, id: string, change: Change<RoutineIte
   if (!located) {
     return workout
   }
-  const { ref, item, sectionSets } = located
+  const { ref, sectionSets } = located
+  const item = withoutLeftoverSkip(workout, located.item)
   const edited = applyItemEdit(item, change(asRoutineItem(item, sectionSets)), sectionSets, previous, workout.finishedAt !== null)
 
   return mapItems(workout, ref.section, (items) => items.map((existing, itemIndex) => (itemIndex === ref.item ? edited : existing)))

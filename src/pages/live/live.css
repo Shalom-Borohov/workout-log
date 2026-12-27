@@ -223,6 +223,7 @@
 .list-current {
   font-weight: 600;
   --background: var(--app-fill);
+  --app-label-secondary: var(--app-label);
 }
 
 .finish-stats {
