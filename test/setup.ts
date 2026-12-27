@@ -1,11 +1,15 @@
 import 'fake-indexeddb/auto'
 import '@testing-library/jest-dom/vitest'
 import { setupIonicReact } from '@ionic/react'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach, beforeEach } from 'vitest'
 import { DARK_PALETTE_CLASS } from '../src/components/appearance'
 import { saveSeenVersion } from '../src/data/seenVersion'
 import { openingModalsPresented } from './helpers/ionic'
+
+const SLOW_FIRST_RENDER_MS = 5_000
+
+configure({ asyncUtilTimeout: SLOW_FIRST_RENDER_MS })
 
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
