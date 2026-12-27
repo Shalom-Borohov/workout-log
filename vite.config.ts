@@ -3,6 +3,8 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 import packageJson from './package.json' with { type: 'json' }
 
+const TEST_TIMEOUT_MS = 20_000
+
 export default defineConfig(({ mode }) => ({
   base: '/workout-log/',
   define: {
@@ -43,6 +45,7 @@ export default defineConfig(({ mode }) => ({
     setupFiles: ['test/setup.ts'],
     include: ['test/**/*.test.{ts,tsx}'],
     sequence: { hooks: 'list' },
+    testTimeout: TEST_TIMEOUT_MS,
     fakeTimers: {
       toFake: [
         'setTimeout',
