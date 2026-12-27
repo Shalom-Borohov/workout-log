@@ -209,7 +209,7 @@ describe('set clock and the rest it replaces', () => {
     })
 
     it.each([
-      ['a skip', async () => fireEvent.click(await cardButton('דלג'))],
+      ['a skip', async () => fireEvent.click(await cardButton('דלג על שאר הסטים'))],
       ['a duplicated set', () => chooseFromMenu('שכפול סט 2')],
       ['a deleted set', () => chooseFromMenu('מחיקת סט 2')],
       [

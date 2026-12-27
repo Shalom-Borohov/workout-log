@@ -36,12 +36,24 @@ export function firstUnfinished(workout: Workout): number {
   return currentIndex(workout) ?? itemRefs(workout).length - 1
 }
 
+const withSkipped = (item: WorkoutItem, skipped: boolean): WorkoutItem => ({
+  ...item,
+  exercises: item.exercises.map((exercise) => ({ ...exercise, skipped })),
+})
+
+export function withoutLeftoverSkip(workout: Workout, item: WorkoutItem): WorkoutItem {
+  return workout.finishedAt === null && isDone(item) ? withSkipped(item, false) : item
+}
+
 function mapItem(workout: Workout, ref: ItemRef, edit: (item: WorkoutItem) => WorkoutItem): Workout {
   return {
     ...workout,
     sections: workout.sections.map((section, sectionIndex) =>
       sectionIndex === ref.section
-        ? { ...section, items: section.items.map((item, itemIndex) => (itemIndex === ref.item ? edit(item) : item)) }
+        ? {
+            ...section,
+            items: section.items.map((item, itemIndex) => (itemIndex === ref.item ? edit(withoutLeftoverSkip(workout, item)) : item)),
+          }
         : section,
     ),
   }
@@ -84,8 +96,10 @@ export function fillWeight(workout: Workout, ref: ItemRef, exercise: number, set
 export function editSet(workout: Workout, ref: ItemRef, exercise: number, set: number, patch: Partial<SetLog>): Workout {
   const { weight, ...rest } = patch
   const filled = weight === undefined ? workout : fillWeight(workout, ref, exercise, set, weight)
+  const updated = updateSet(filled, ref, exercise, set, rest)
+  const resumesSkipped = patch.done === true && workout.finishedAt === null && isSkipped(itemAt(workout, ref))
 
-  return updateSet(filled, ref, exercise, set, rest)
+  return resumesSkipped ? mapItem(updated, ref, (item) => withSkipped(item, false)) : updated
 }
 
 export function addSet(workout: Workout, ref: ItemRef): Workout {
@@ -100,11 +114,11 @@ export function addSet(workout: Workout, ref: ItemRef): Workout {
 }
 
 export function isSkipped(item: WorkoutItem): boolean {
-  return item.exercises.every((exercise) => exercise.skipped)
+  return !isDone(item) && item.exercises.every((exercise) => exercise.skipped)
 }
 
 export function isDone(item: WorkoutItem): boolean {
-  return !isSkipped(item) && item.exercises.every((exercise) => exercise.sets.every((set) => set.done))
+  return !item.exercises.some(hasOpen)
 }
 
 export const hasTicked = (exercise: WorkoutExercise) => exercise.sets.some((set) => set.done)
@@ -118,12 +132,16 @@ export function hasTickedSet(item: WorkoutItem): boolean {
   return item.exercises.some(hasTicked)
 }
 
-export function workoutProgress(workout: Workout): { done: number; total: number } {
-  const sets = exercisesOf(workout)
-    .filter((exercise) => !exercise.skipped)
-    .flatMap((exercise) => exercise.sets)
+type SetCounts = { done: number; total: number }
 
-  return { done: sets.filter((set) => set.done).length, total: sets.length }
+const countSets = (sets: SetLog[]): SetCounts => ({ done: sets.filter((set) => set.done).length, total: sets.length })
+
+export function itemSetCounts(item: WorkoutItem): SetCounts {
+  return countSets(item.exercises.flatMap((exercise) => exercise.sets))
+}
+
+export function workoutProgress(workout: Workout): SetCounts {
+  return countSets(exercisesOf(workout).flatMap((exercise) => (exercise.skipped ? exercise.sets.filter((set) => set.done) : exercise.sets)))
 }
 
 export function stepValue(current: number | null, delta: number, max: number): number {
@@ -149,11 +167,7 @@ export function amountStep(target: Target): number {
 }
 
 export function toggleSkip(workout: Workout, ref: ItemRef): Workout {
-  return mapItem(workout, ref, (item) => {
-    const skipped = !isSkipped(item)
-
-    return { ...item, exercises: item.exercises.map((exercise) => ({ ...exercise, skipped })) }
-  })
+  return mapItem(workout, ref, (item) => withSkipped(item, !isSkipped(item)))
 }
 
 export function tickAll(workout: Workout, ref: ItemRef): Workout {

@@ -3,13 +3,19 @@ import { addCircle, checkmarkCircle } from 'ionicons/icons'
 import { COMMON_COPY } from '../../copy/common'
 import { LIVE_COPY } from './copy'
 import type { WorkoutItem, WorkoutSection } from '../../domain/types'
-import { isDone, isSkipped, itemTitle } from '../../domain/workoutEdits'
+import { hasTickedSet, isDone, isSkipped, itemSetCounts, itemTitle } from '../../domain/workoutEdits'
 import { canRemoveSection } from '../../domain/workoutStructure'
 import { EditableItemRow } from '../../components/itemEditor/EditableItemRow'
 import { useMoveMenu } from '../../hooks/useMoveMenu'
 
 function DoneMark({ item }: { item: WorkoutItem }) {
   return isDone(item) && <IonIcon slot="end" color="success" icon={checkmarkCircle} aria-label={LIVE_COPY.completed} />
+}
+
+function SkippedSets({ item }: { item: WorkoutItem }) {
+  const { done, total } = itemSetCounts(item)
+
+  return isSkipped(item) && hasTickedSet(item) && <p>{LIVE_COPY.setsDone(done, total)}</p>
 }
 
 interface Props {
@@ -80,7 +86,10 @@ function ProgressItems({ section, offset, current, onSelect }: Props) {
         className={index === current ? 'list-current' : undefined}
         onClick={() => onSelect(index)}
       >
-        <IonLabel>{itemTitle(item)}</IonLabel>
+        <IonLabel>
+          {itemTitle(item)}
+          <SkippedSets item={item} />
+        </IonLabel>
         <DoneMark item={item} />
         {isSkipped(item) && <IonNote slot="end">{COMMON_COPY.skipped}</IonNote>}
       </IonItem>

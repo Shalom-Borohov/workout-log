@@ -229,13 +229,13 @@ describe('previousSets as history lookup', () => {
     expect(previousExerciseLookup(history, oct(26))({ name: 'סקוואט', target: reps(10) }).sets).toEqual([{ weight: 40, amount: 12, done: true }])
   })
 
-  it('ignores skipped exercises even with ticked sets', () => {
+  it('counts the sets ticked before the rest of the exercise was skipped', () => {
     const history = [
       workout({ id: 'a', startedAt: oct(12), exercises: [exercise('סקוואט', [done(40, 12)])] }),
-      workout({ id: 'b', startedAt: oct(19), exercises: [{ ...exercise('סקוואט', [done(45, 12)]), skipped: true }] }),
+      workout({ id: 'b', startedAt: oct(19), exercises: [{ ...exercise('סקוואט', [done(45, 12), open(45, 12)]), skipped: true }] }),
     ]
 
-    expect(previousExerciseLookup(history, oct(26))({ name: 'סקוואט', target: reps(10) }).sets).toEqual([{ weight: 40, amount: 12, done: true }])
+    expect(previousExerciseLookup(history, oct(26))({ name: 'סקוואט', target: reps(10) }).sets).toEqual([{ weight: 45, amount: 12, done: true }])
   })
 
   it('ignores unfinished workouts and workouts from the given time on', () => {

@@ -97,11 +97,15 @@ describe('flatExercises', () => {
     expect(flatExercises(gym, history, oct(66))).toEqual([])
   })
 
-  it('counts neither a skipped row nor unticked sets as a session', () => {
+  it('counts a skipped row as a session only when it has a ticked set', () => {
     const history = sessions([26, 29, 33, 40, 47, 61], [[done(60, 8)], [done(60, 8)], [open(60, 8)], [done(60, 8)], [done(60, 8)], [done(60, 8)]])
-    const skipped = workout({ id: 'skip', startedAt: oct(50), exercises: [{ ...exercise(PRESS, [done(60, 8)], reps(8)), skipped: true }] })
+    const skippedWith = (sets: SetLog[]) =>
+      workout({ id: 'skip', startedAt: oct(50), exercises: [{ ...exercise(PRESS, sets, reps(8)), skipped: true }] })
 
-    expect(flatExercises(gym, [...history, skipped], oct(66))).toEqual([])
+    expect(flatExercises(gym, [...history, skippedWith([open(60, 8)])], oct(66))).toEqual([])
+    expect(flatExercises(gym, [...history, skippedWith([done(60, 8), open(60, 8)])], oct(66))).toEqual([
+      { name: PRESS, since: oct(26), bestWorkoutId: 'w26', weeks: 5 },
+    ])
   })
 
   it('puts the longest flat first and breaks ties A–Z', () => {

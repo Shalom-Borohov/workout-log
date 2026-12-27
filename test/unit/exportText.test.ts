@@ -28,12 +28,13 @@ describe('historyText', () => {
     expect(historyText([football])).toBe('כדורגל · יום ב׳ 26.10.2026 · 60 דק׳ · פארק הירקון')
   })
 
-  it('writes skipped, undone and timed exercises', () => {
+  it('writes skipped, partly skipped, undone and timed exercises', () => {
     const mixed = workout({
       id: 'w1',
       startedAt: oct(26, 8),
       exercises: [
-        { ...exercise('סקוואט', [done(40, 12)]), skipped: true },
+        { ...exercise('סקוואט', [open(40, 12)]), skipped: true },
+        { ...exercise('חתירה', [done(30, 12), open(30, 12)]), skipped: true },
         exercise('לחיצה', [open(30, 8)]),
         exercise('פלאנק', [done(null, 60), done(null, 45)], seconds(60)),
         exercise('חבל', [done(10, 120)], seconds(120)),
@@ -42,6 +43,7 @@ describe('historyText', () => {
 
     expect(historyText([mixed]).split('\n').slice(2)).toEqual([
       'סקוואט: דילגת',
+      'חתירה: 30 × 12',
       'לחיצה: לא בוצע',
       'פלאנק: 1 דק׳, 45 שנ׳',
       'חבל: 10 × 2 דק׳',

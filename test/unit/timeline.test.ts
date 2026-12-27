@@ -33,14 +33,14 @@ describe('summarize', () => {
     expect(summaryLine(activity(football))).toBe('60 דק׳')
   })
 
-  it('does not count ticked sets of a skipped exercise', () => {
+  it('counts the ticked sets of a skipped exercise and not its open ones', () => {
     const finished =workout({
       id: 'a',
       startedAt: oct(26),
-      exercises: [exercise('סקוואט', [done(40, 12)]), { ...exercise('לחיצת חזה', [done(30, 10)]), skipped: true }],
+      exercises: [exercise('סקוואט', [done(40, 12)]), { ...exercise('לחיצת חזה', [done(30, 10), open(30, 10)]), skipped: true }],
     })
 
-    expect(summarize(finished).doneSets).toBe(1)
+    expect(summarize(finished).doneSets).toBe(2)
   })
 })
 
@@ -89,8 +89,8 @@ describe('changeHolders', () => {
     expect([...holders]).toEqual([[heavy, change]])
   })
 
-  it('skips a skipped row that holds the same numbers as the counted best set', () => {
-    const skipped = { ...exercise('סקוואט', [done(60, 8)]), skipped: true }
+  it('passes over a skipped row whose open set has the numbers of the best set', () => {
+    const skipped = { ...exercise('סקוואט', [open(60, 8)]), skipped: true }
     const counted = exercise('סקוואט', [done(60, 8)])
     const change: Change = { name: 'סקוואט', kind: 'up', set: done(60, 8), target: reps(8) }
 
