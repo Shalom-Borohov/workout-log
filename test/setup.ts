@@ -5,6 +5,7 @@ import { cleanup } from '@testing-library/react'
 import { afterEach, beforeEach } from 'vitest'
 import { DARK_PALETTE_CLASS } from '../src/components/appearance'
 import { saveSeenVersion } from '../src/data/seenVersion'
+import { openingModalsPresented } from './helpers/ionic'
 
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
@@ -54,6 +55,10 @@ beforeEach(() => {
   saveSeenVersion(__APP_VERSION__)
 })
 
-afterEach(() => {
-  cleanup()
+afterEach(async () => {
+  try {
+    await openingModalsPresented()
+  } finally {
+    cleanup()
+  }
 })

@@ -6,7 +6,7 @@ import { resetDb } from '../helpers/db'
 import { actionSheetPresented, buttonByLabel, ionChange, ionElement, ionEvent, ionField, ionInput } from '../helpers/ionic'
 import { addPicked, exercisePicker, pickerSearch } from '../helpers/picker'
 import { currentPath, renderAt } from '../helpers/renderAt'
-import { done, exercise, oct, reps, routine, seconds, workout } from '../helpers/workouts'
+import { done, exercise, oct, open, reps, routine, seconds, workout } from '../helpers/workouts'
 
 const fullBody = routine('r1', 'אימון גוף מלא', [
   [{ name: 'סקוואט', target: reps(12) }],
@@ -15,6 +15,13 @@ const fullBody = routine('r1', 'אימון גוף מלא', [
     { name: 'פלאנק', target: seconds(30) },
   ],
 ])
+
+const inProgress = workout({
+  id: 'w-active',
+  startedAt: oct(26),
+  finishedAt: null,
+  exercises: [exercise('סקוואט', [open(60, 12)])],
+})
 
 async function exerciseAt(index: number) {
   return (await db.routines.get('r1'))?.sections[0].items[0].exercises[index]
@@ -58,7 +65,7 @@ describe('routines', () => {
 
   it('start on the routine in progress opens it', async () => {
     await saveRoutine(fullBody)
-    await saveWorkout(workout({ id: 'w-active', startedAt: oct(26), finishedAt: null, exercises: [] }))
+    await saveWorkout(inProgress)
     renderAt('/tabs/routines')
 
     fireEvent.click(startButton(await screen.findByText('אימון גוף מלא')))
@@ -70,7 +77,7 @@ describe('routines', () => {
   it('start on another routine asks before opening the workout in progress', async () => {
     await saveRoutine(fullBody)
     await saveRoutine(routine('r2', 'אימון רגליים', [[{ name: 'לאנג׳', target: reps(10) }]]))
-    await saveWorkout(workout({ id: 'w-active', startedAt: oct(26), finishedAt: null, exercises: [] }))
+    await saveWorkout(inProgress)
     renderAt('/tabs/routines')
 
     const presented = actionSheetPresented()
