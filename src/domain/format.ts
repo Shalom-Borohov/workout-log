@@ -142,12 +142,12 @@ export function formatSets(sets: SetLog[], target: Target): string {
 }
 
 export function exerciseResult(exercise: WorkoutExercise, format: (sets: SetLog[], target: Target) => string): string {
-  if (exercise.skipped) {
-    return COMMON_COPY.skipped
-  }
   const sets = completedSets(exercise)
+  if (sets.length > 0) {
+    return format(sets, exercise.target)
+  }
 
-  return sets.length > 0 ? format(sets, exercise.target) : FORMAT_COPY.notDone
+  return exercise.skipped ? COMMON_COPY.skipped : FORMAT_COPY.notDone
 }
 
 export function setsLabel(sets: number): string {

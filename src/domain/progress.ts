@@ -18,9 +18,7 @@ export function exercisesOf<E>(plan: { sections: { items: { exercises: E[] }[] }
 }
 
 export function completedSets(exercise: WorkoutExercise): SetLog[] {
-  return exercise.skipped
-    ? []
-    : exercise.sets.filter((set) => set.done).map((set) => ({ ...set, weight: realWeight(set.weight) }))
+  return exercise.sets.filter((set) => set.done).map((set) => ({ ...set, weight: realWeight(set.weight) }))
 }
 
 export type ExerciseSession = { workoutId: string; startedAt: number; target: Target; sets: SetLog[] }

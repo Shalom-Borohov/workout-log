@@ -2,7 +2,7 @@ import { IonNote, IonText } from '@ionic/react'
 import type { ReactNode } from 'react'
 import { LIVE_COPY } from './copy'
 import type { WorkoutItem } from '../../domain/types'
-import { isSkipped, itemTitle } from '../../domain/workoutEdits'
+import { hasTickedSet, isSkipped, itemTitle } from '../../domain/workoutEdits'
 import { ExerciseNotes, Tips } from './ItemNotes'
 import { ItemSets } from './ItemSets'
 import type { Travel } from './useLiveWorkout'
@@ -47,7 +47,9 @@ export function ItemCard({
           <h1>{itemTitle(item)}</h1>
         </IonText>
         <Tips item={item} />
-        {isSkipped(item) && <IonNote className="item-skipped">{LIVE_COPY.skippedExercise}</IonNote>}
+        {isSkipped(item) && (
+          <IonNote className="item-skipped">{hasTickedSet(item) ? LIVE_COPY.skippedRest : LIVE_COPY.skippedExercise}</IonNote>
+        )}
       </div>
       <ItemSets item={item} selection={selection} liveWorkoutId={liveWorkoutId} />
       <ExerciseNotes item={item} onNote={onNote} />

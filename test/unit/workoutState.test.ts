@@ -3,7 +3,7 @@ import { WEIGHT_STEP, amountStep, stepValue, unitStep, workoutProgress } from '.
 import { done, exercise, oct, open, reps, seconds, workout } from '../helpers/workouts'
 
 describe('workoutProgress', () => {
-  it('counts done sets out of all sets, leaving out skipped exercises', () => {
+  it('counts done sets out of all sets, leaving out the open sets of a skipped exercise', () => {
     const active = workout({
       id: 'w1',
       startedAt: oct(26),
@@ -15,7 +15,7 @@ describe('workoutProgress', () => {
       ],
     })
 
-    expect(workoutProgress(active)).toEqual({ done: 2, total: 4 })
+    expect(workoutProgress(active)).toEqual({ done: 3, total: 5 })
   })
 })
 

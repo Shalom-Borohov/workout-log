@@ -160,7 +160,7 @@ describe('skip', () => {
     const user = userEvent.setup()
     renderAt('/tabs/timeline/workout/w1')
 
-    await user.click(await cardButton('דלג'))
+    await user.click(await cardButton('דלג על שאר הסטים'))
 
     expect(screen.getByText('סקוואט', { selector: 'h1' })).toBeInTheDocument()
   })

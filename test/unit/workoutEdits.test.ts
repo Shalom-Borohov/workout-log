@@ -1,7 +1,25 @@
 import { describe, expect, it } from 'vitest'
-import type { SetLog, Workout } from '../../src/domain/types'
-import { addSet, currentIndex, duplicateSetAt, editSet, fillWeight, firstUnfinished, nextUnfinished, removeSetAt } from '../../src/domain/workoutEdits'
-import { done, exercise, oct, open, workout } from '../helpers/workouts'
+import { NO_HISTORY } from '../../src/domain/progress'
+import { withSets } from '../../src/domain/routineEdit'
+import type { SetLog, Workout, WorkoutExercise } from '../../src/domain/types'
+import {
+  addSet,
+  currentIndex,
+  duplicateSetAt,
+  editSet,
+  fillWeight,
+  firstUnfinished,
+  isDone,
+  isSkipped,
+  itemAt,
+  itemSetCounts,
+  nextUnfinished,
+  removeSetAt,
+  toggleSkip,
+  untickAll,
+} from '../../src/domain/workoutEdits'
+import { editItem } from '../../src/domain/workoutStructure'
+import { done, exercise, itemWorkout, oct, open, workout } from '../helpers/workouts'
 
 const ref = { section: 0, item: 0 }
 
@@ -113,5 +131,76 @@ describe('workoutEdits', () => {
 
     expect(nextUnfinished(active,0)).toBe(3)
     expect(nextUnfinished(active,3)).toBeNull()
+  })
+})
+
+const skip = (skippedExercise: WorkoutExercise): WorkoutExercise => ({ ...skippedExercise, skipped: true })
+
+const skippedFlags = (current: Workout) => itemAt(current, ref).exercises.map((itemExercise) => itemExercise.skipped)
+
+describe('skipping the rest of an exercise', () => {
+  it('keeps the ticked and open sets as they are', () => {
+    const squat = itemWorkout([exercise('סקוואט', [done(60, 10), open(60, 10)])])
+    const item = itemAt(toggleSkip(squat, ref), ref)
+
+    expect(isSkipped(item)).toBe(true)
+    expect(item.exercises[0].sets).toEqual([done(60, 10), open(60, 10)])
+  })
+
+  it('reads an exercise with every set ticked as done, even when it is stored as skipped', () => {
+    const item = itemAt(itemWorkout([skip(exercise('סקוואט', [done(60, 10), done(60, 10)]))]), ref)
+
+    expect(isDone(item)).toBe(true)
+    expect(isSkipped(item)).toBe(false)
+  })
+
+  it('counts the sets of both exercises in a pair', () => {
+    const item = itemAt(pairWorkout([done(20, 12), done(20, 12), open(20, 12)], [done(null, 15), open(null, 15), open(null, 15)]), ref)
+
+    expect(itemSetCounts(item)).toEqual({ done: 3, total: 6 })
+  })
+
+  it('un-skips both exercises of a pair when a set is ticked in a running workout', () => {
+    const pair = itemWorkout([skip(exercise('A', [open(20, 12), open(20, 12)])), skip(exercise('B', [open(null, 15)]))])
+
+    expect(skippedFlags(editSet(pair, ref, 0, 0, { done: true }))).toEqual([false, false])
+    expect(skippedFlags(editSet(pair, ref, 0, 0, { weight: 25 }))).toEqual([true, true])
+  })
+
+  it('stays skipped when a set is ticked in a finished workout', () => {
+    const finished = itemWorkout([skip(exercise('סקוואט', [open(60, 10), open(60, 10)]))], oct(26, 11))
+
+    expect(skippedFlags(editSet(finished, ref, 0, 0, { done: true }))).toEqual([true])
+  })
+
+  it('stays skipped in a finished workout when its last open set is ticked and un-ticked', () => {
+    const finished = itemWorkout([skip(exercise('סקוואט', [open(60, 10)]))], oct(26, 11))
+    const ticked = editSet(finished, ref, 0, 0, { done: true })
+
+    expect(skippedFlags(editSet(ticked, ref, 0, 0, { done: false }))).toEqual([true])
+  })
+
+  it('leaves the partner skipped when only it is skipped and the other exercise gets a tick', () => {
+    const halfSkipped = itemWorkout([exercise('A', [open(20, 12), open(20, 12)]), skip(exercise('B', [open(null, 15)]))])
+
+    expect(skippedFlags(editSet(halfSkipped, ref, 0, 0, { done: true }))).toEqual([false, true])
+  })
+
+  it.each<[string, (current: Workout) => Workout]>([
+    ['adding a set', (current) => addSet(current, ref)],
+    ['duplicating a set', (current) => duplicateSetAt(current, ref, 0, 0)],
+    ['un-ticking a set', (current) => editSet(current, ref, 0, 0, { done: false })],
+    ['un-ticking every set', (current) => untickAll(current, ref, null)],
+    ['raising the set count in the edit sheet', (current) => editItem(current, 'i0', (item) => withSets(item, 3, 2), NO_HISTORY)],
+  ])('%s on a done exercise clears a leftover skip', (_, edit) => {
+    const leftover = itemWorkout([skip(exercise('סקוואט', [done(60, 10), done(60, 10)]))])
+
+    expect(skippedFlags(edit(leftover))).toEqual([false])
+  })
+
+  it('adding a set to an exercise that is still skipped leaves it skipped', () => {
+    const skipped = itemWorkout([skip(exercise('סקוואט', [done(60, 10), open(60, 10)]))])
+
+    expect(skippedFlags(addSet(skipped, ref))).toEqual([true])
   })
 })

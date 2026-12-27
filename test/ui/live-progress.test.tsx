@@ -14,7 +14,7 @@ beforeEach(async () => {
 })
 
 describe('live progress', () => {
-  it('shows done sets over total sets, skipped exercises excluded', async () => {
+  it('shows done sets over total sets, leaving out the open sets of a skipped exercise', async () => {
     await saveWorkout(
       workout({
         id: 'w1',
@@ -22,7 +22,7 @@ describe('live progress', () => {
         finishedAt: null,
         exercises: [
           exercise('סקוואט', [done(60, 10), open(60, 10)]),
-          { ...exercise('לחיצת חזה', [open(40, 10)]), skipped: true },
+          { ...exercise('לחיצת חזה', [done(40, 10), open(40, 10)]), skipped: true },
           exercise('חתירה', [open(30, 12), open(30, 12)]),
         ],
       }),
@@ -31,10 +31,10 @@ describe('live progress', () => {
     renderAt('/tabs/timeline/workout/w1')
 
     expect(await screen.findByRole('progressbar', { name: 'התקדמות האימון' })).toBeInTheDocument()
-    await waitFor(() => expect(progressValue()).toBe('0.25'))
+    await waitFor(() => expect(progressValue()).toBe('0.4'))
 
     await user.click(screen.getByRole('button', { name: 'סקוואט סט 2', pressed: false }))
 
-    await waitFor(() => expect(progressValue()).toBe('0.5'))
+    await waitFor(() => expect(progressValue()).toBe('0.6'))
   })
 })
