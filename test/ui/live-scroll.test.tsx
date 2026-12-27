@@ -5,9 +5,10 @@ import { saveWorkout } from '../../src/data/repo'
 import type { SetLog, WorkoutItem } from '../../src/domain/types'
 import { guardTapsDuringTransitions } from '../../src/navigation/tapGuard'
 import { resetDb } from '../helpers/db'
+import { ionElement } from '../helpers/ionic'
 import { cardButton, chooseFromMenu, heading, pause } from '../helpers/live'
 import { renderAt } from '../helpers/renderAt'
-import { done, exercise, oct, open, workout } from '../helpers/workouts'
+import { done, exercise, oct, open, seconds, workout } from '../helpers/workouts'
 
 type Span = { top: number; bottom: number }
 
@@ -291,6 +292,90 @@ describe('the current set stays in view', () => {
     await pause(GLIDE_MS + SETTLE_MS)
 
     expect(scrollByPoint).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('the stopwatch in the header', () => {
+  const plankThenSquat = workout({
+    id: 'w1',
+    startedAt: oct(26),
+    finishedAt: null,
+    exercises: [exercise('פלאנק', [open(null, 90), open(null, 90)], seconds(90)), exercise('סקוואט', [open(40, 10)])],
+  })
+
+  const card = () => document.querySelector('.item-card')
+
+  const stopButton = () => screen.getByRole('button', { name: 'עצירת שעון' })
+
+  async function tapStopwatch() {
+    fireEvent.click(await ionElement('ion-button.set-clock-button'))
+    await pause(SETTLE_MS)
+  }
+
+  beforeEach(async () => {
+    await saveWorkout(plankThenSquat)
+    await openWorkout()
+    fireEvent.click(await screen.findByRole('button', { name: 'הפעלת שעון' }))
+    await pause(SETTLE_MS)
+    scrollByPoint.mockClear()
+  })
+
+  afterEach(() => localStorage.clear())
+
+  it('glides back to the clocked set after the page was scrolled away from it', async () => {
+    const shownCard = card()
+    currentSet = BEHIND_FOOTER
+
+    await tapStopwatch()
+
+    expect(scrollByPoint).toHaveBeenCalledExactlyOnceWith(0, 107, GLIDE_MS)
+    expect(card()).toBe(shownCard)
+    expect(card()).toHaveClass('item-card', { exact: true })
+    expect(stopButton()).toHaveFocus()
+
+    await tapStopwatch()
+
+    expect(scrollByPoint).toHaveBeenCalledTimes(2)
+  })
+
+  it('glides back to the clocked set from another set of the exercise', async () => {
+    fireEvent.click(rowButton(await screen.findByText('סט 2', { selector: '.set-title' })))
+    await pause(SETTLE_MS)
+    currentSet = BEHIND_FOOTER
+
+    await tapStopwatch()
+
+    expect(scrollByPoint).toHaveBeenCalledExactlyOnceWith(0, 107, GLIDE_MS)
+    expect(stopButton()).toHaveFocus()
+  })
+
+  it('jumps to the clocked set from another exercise', async () => {
+    fireEvent.click(await screen.findByText('הבא', { selector: 'ion-footer ion-button' }))
+    await heading('סקוואט')
+    await pause(SETTLE_MS)
+    currentSet = BEHIND_FOOTER
+
+    await tapStopwatch()
+
+    expect(scrollByPoint).toHaveBeenCalledExactlyOnceWith(0, 107, 0)
+    expect(stopButton()).toHaveFocus()
+  })
+
+  it('leaves the page alone when the clocked set is in view', async () => {
+    await tapStopwatch()
+
+    expect(scrollByPoint).not.toHaveBeenCalled()
+    expect(stopButton()).toHaveFocus()
+  })
+
+  it('leaves focus alone when the exercise is opened without it', async () => {
+    fireEvent.click(await screen.findByText('הבא', { selector: 'ion-footer ion-button' }))
+    await heading('סקוואט')
+    fireEvent.click(await screen.findByText('הקודם', { selector: 'ion-footer ion-button' }))
+    await heading('פלאנק')
+    await pause(SETTLE_MS)
+
+    expect(stopButton()).not.toHaveFocus()
   })
 })
 

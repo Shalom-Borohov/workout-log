@@ -8,7 +8,7 @@ export const LIVE_COPY = {
   allExercises: 'כל התרגילים',
   backToCurrent: 'חזרה לתרגיל הנוכחי',
   restOver: 'המנוחה נגמרה',
-  restSound: 'צליל בסוף המנוחה',
+  restSound: 'צליל כשהזמן נגמר',
   restSoundNeedsScreen: 'הצליל נשמע רק כשהמסך דולק והאפליקציה פתוחה',
   unskip: 'בטל דילוג',
   skip: 'דלג',
@@ -48,6 +48,6 @@ export const LIVE_COPY = {
   finishWorkout: 'סיום האימון',
   startClock: 'הפעלת שעון',
   stopClock: 'עצירת שעון',
-  clockReached: 'הגיע הזמן',
   showClock: 'לשעון',
+  clock: 'שעון',
 } as const

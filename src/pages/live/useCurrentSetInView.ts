@@ -1,3 +1,4 @@
+import { componentOnReady } from '@ionic/react'
 import { type RefObject, useEffect, useRef } from 'react'
 import { DOUBLE_TAP_IGNORED_MS, ignoreTapsFor } from '../../navigation/tapGuard'
 import { revealDelta, type Span } from './revealDelta'
@@ -17,18 +18,16 @@ const afterSetChange = (): Scroll => ({
   ignoreTaps: true,
 })
 
-interface IonicElement extends HTMLElement {
-  componentOnReady(): Promise<unknown>
-}
-
-const isIonicElement = (element: Element | null): element is IonicElement => element !== null && 'componentOnReady' in element
-
 const PARTS_DRAWN_LATER = 'ion-list, ion-item, ion-input'
 
-async function drawn(target: HTMLElement) {
-  const parts = [target.closest('ion-list'), ...target.querySelectorAll(PARTS_DRAWN_LATER)]
+const STOP_CLOCK_BUTTON = '.set-clock-stop'
 
-  await Promise.all(parts.filter(isIonicElement).map((part) => part.componentOnReady()))
+async function drawn(target: HTMLElement) {
+  const parts = [target.closest('ion-list'), target.closest('ion-item'), ...target.querySelectorAll(PARTS_DRAWN_LATER)]
+
+  await Promise.all(
+    parts.filter((part) => part !== null).map((part) => new Promise<void>((resolve) => componentOnReady(part, () => resolve()))),
+  )
 }
 
 interface Page {
@@ -91,14 +90,30 @@ async function openAtTop(page: Page) {
   await reveal(page, QUIET_JUMP)
 }
 
+async function focusStopClock(currentSet: Page['currentSet']) {
+  const target = currentSet.current
+
+  if (target === null) {
+    return
+  }
+
+  await drawn(target)
+  target.querySelector<HTMLElement>(STOP_CLOCK_BUTTON)?.focus({ preventScroll: true })
+}
+
 interface SetPosition {
   itemId: string
   exercise: number | undefined
   set: number | undefined
   setTotal: number
+  showRequest: number
 }
 
-export function useCurrentSetInView(page: Page, { itemId, exercise, set, setTotal }: SetPosition, finishPillShown: boolean) {
+export function useCurrentSetInView(
+  page: Page,
+  { itemId, exercise, set, setTotal, showRequest }: SetPosition,
+  finishPillShown: boolean,
+) {
   const shownItem = useRef<string | null>(null)
   const lastScroll = useRef<Promise<void>>(Promise.resolve())
   const finishPillWasShown = useRef(finishPillShown)
@@ -122,7 +137,13 @@ export function useCurrentSetInView(page: Page, { itemId, exercise, set, setTota
 
     shownItem.current = itemId
     lastScroll.current = lastScroll.current.then(scroll, scroll)
-  }, [content, currentSet, pill, itemId, exercise, set, setTotal])
+  }, [content, currentSet, pill, itemId, exercise, set, setTotal, showRequest])
+
+  useEffect(() => {
+    if (showRequest > 0) {
+      void focusStopClock(currentSet)
+    }
+  }, [currentSet, showRequest])
 
   useEffect(() => {
     const element = content.current
