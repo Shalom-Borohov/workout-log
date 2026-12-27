@@ -1,0 +1,118 @@
+cases:
+  - name: pr-48
+    base: a3c39f8d61e0f1d08153f5fc9fd76b910494598c
+    head: ae5d30a4730d7978418fc4132a44a995e15f5acd
+    expected_findings:
+      - file: src/domain/timeline.ts
+        line: 32
+        severity: important
+        summary: "The ↑/★ badge can land on the wrong row, because holdsSet ignores whether the exercise was skipped and changeHolders takes the first row with a matching ticked set."
+        failure_scenario: "Squats appear twice in a workout. The first row has 40 kg × 8 ticked and is then skipped, and the second row has the same set done. The ★ is shown on the skipped row and not on the one that earned it."
+    source: "issue 126, fixed in PR 134"
+  - name: pr-45
+    base: cbe032b2f1ae8e8017ee5310237f80f441c0757d
+    head: 098c40ce3ae0e2684144e518698b9e64b83a06d4
+    expected_findings:
+      - file: src/pages/daily/DailyBody.tsx
+        line: 29
+        severity: important
+        summary: "A workout that is still running doesn't count as started that day, because workoutDates is built from finished records only. Its day has no grey dot, and tapping the day logs the drill at once instead of opening the day's sheet."
+        failure_scenario: "A workout starts at 18:00 and the daily tab is opened at 18:20. Today has no grey dot, and tapping it logs the only active drill without opening the sheet."
+      - file: src/pages/daily/useMonthSwipe.ts
+        line: 13
+        severity: important
+        summary: "The month swipe records any start position, so it also fires for swipes that start at the screen edge. PRODUCT.md says that swipes never start within 20px of the edges, which belong to swipe-back."
+        failure_scenario: A sideways swipe on the calendar that starts 5 px from the screen edge changes the month.
+      - file: src/pages/daily/useMonthSwipe.ts
+        line: 11
+        severity: important
+        summary: "The month swipe starts from event.touches[0], the first finger on the screen, and ends on changedTouches[0] without checking that it is the same finger. With another finger resting on the calendar, a tap is measured from the resting finger's position and changes the month."
+        failure_scenario: "A thumb rests on the calendar at x=100. Another finger taps at x=300 at the same height and lifts. The start is taken from the thumb and the end from the tapping finger, so the 200 px difference counts as a swipe and the month changes."
+    source: "issues 155 and 53, fixed in PRs 165 and 69; issue 105, fixed in PR 106"
+  - name: pr-44
+    base: f23bf5d536413350bcfedcf539aac427749d98da
+    head: ccda57b29b1828e1d922ef88c38b2c713becb949
+    expected_findings:
+      - file: src/domain/backupReminder.ts
+        line: 7
+        severity: important
+        summary: "The backup reminder can stay hidden while a new workout isn't backed up, because it compares the number of finished records with the number at the last backup, and deleting records lowers only the first."
+        failure_scenario: "A backup is made with 10 workouts, then 2 are deleted and 1 is logged. A week later there are 9, so no reminder shows, and the new workout exists only on the phone."
+    source: "issue 64, fixed in PR 67"
+  - name: pr-104
+    base: 0dac067698b98d9cddbaee192ae9f3a4202703db
+    head: 474d016c6b9b2e2227a7a29bc107dede100188ee
+    expected_findings: []
+    labels:
+      - answer: real
+        file: src/pages/live/ItemListModal.tsx
+        line: 66
+        summary: "A double tap on \"מחיקת החלק\" can delete two sections instead of one. When two empty sections are next to each other, removing the first moves the second one's delete row to the same spot under the finger, and there is no question or undo. Fix: ignore taps briefly after a section delete (`ignoreTapsF… [+77 chars]"
+  - name: pr-81
+    base: e43993538cf8f07f7a952f584dc4b845e78606ea
+    head: 838af4d96626d21c98ad7252f2cf3a2d5beb47ab
+    expected_findings: []
+    labels:
+      - answer: real
+        file: src/main.tsx
+        line: 26
+        summary: "If localStorage can't be read, the app opens to a blank page with no recovery screen. `applyAccentColor(readAccentColor())` runs at module level, before `createRoot().render()`, and `readAccentColor` calls `localStorage.getItem` with no guard, so a throw stops the whole module. Fix: catch the error … [+132 chars]"
+  - name: pr-79
+    base: f75ddb79c7d25ff84d04079035e26470eebe6428
+    head: 086b8a1f75f18a80e7fa1e825e8c01278327d0fc
+    expected_findings: []
+    labels:
+      - answer: not_worth_raising
+        file: src/pages/settings/FeedbackSettings.tsx
+        line: 43
+        summary: "A report can state the wrong network status. The link, including the new `navigator.onLine` value, is built when the form renders, and `send()` opens that stored link. Nothing re-renders the form when the connection changes, so the value dates from the last keystroke or tap. Fix: build the URL insid… [+146 chars]"
+
+  - name: pr-13
+    base: dd65fdc841b391dfd25e316cd7dee339b5930b6a
+    head: c919f28768f20b684abe33bf9b37d4593c4da3ba
+    expected_findings:
+      - file: src/navigation/edgeSwipe.ts
+        line: 31
+        severity: important
+        summary: "blockAtEdge checks only event.touches[0], the first finger on the screen, not the finger that just landed. While another finger is down, a touch that starts in the edge strip is not blocked, so iOS's own back swipe can run together with the app's. While a finger is held in the edge strip, a touch that starts anywhere else is cancelled."
+        failure_scenario: "One finger rests mid-screen at x=180 on a 375 px wide screen. A second finger starts a swipe at x=372. touches[0] is the resting finger, so preventDefault() is not called and iOS starts its edge swipe."
+    source: "issue 105, fixed in PR 106"
+  - name: pr-32
+    base: cfcf4427505ea571eb7e6e1451ea5b66bc8fe15d
+    head: f23bf5d536413350bcfedcf539aac427749d98da
+    expected_findings:
+      - file: src/domain/workoutStructure.ts
+        line: 99
+        severity: important
+        summary: "applyItemEdit resizes every exercise of an item to one set count, the longest exercise's. This PR lets a swipe delete or duplicate a set of one exercise in a pair (removeSetAt, duplicateSetAt), so the two can differ, and any later edit of the item brings the deleted set back or adds a set to the other exercise. The PR's spec item 44 says these actions act on that exercise's set only."
+        failure_scenario: "A pair has 3 sets each. The second exercise's third set is deleted by swipe, leaving 3 and 2. Editing the first exercise's tip in the exercise list gives the second exercise 3 sets again, the third an unticked copy of its last set."
+    source: fixed in PR 51
+  - name: pr-6
+    base: 9aac3039fbcea89ab2e5d91b2082d5fbbd2dfa6e
+    head: 254a86717556d31133cc32edfb242744764a4421
+    expected_findings:
+      - file: src/domain/workoutStructure.ts
+        line: 96
+        severity: important
+        summary: "applyItemEdit treats a changed reps or seconds amount as a different exercise (sameExercise compares targetAmount), so when no set is ticked it rebuilds the sets with prefill. Weights already typed on the sets in this workout are replaced by the last session's values, or emptied when the exercise has no history."
+        failure_scenario: "An exercise has 3 unticked sets of 10 reps, and 40 kg was typed on each. In the exercise list's edit mode the reps are changed to 11. The sets come back as 11 reps with the previous session's 35 kg, or with no weight if the exercise is new."
+      - file: src/pages/settings/FeedbackSettings.tsx
+        line: 37
+        severity: important
+        summary: "send closes the report sheet right after window.open, whether or not GitHub opened. The typed text lives only in the sheet's state, so it is lost when the new tab is blocked or the issue is never submitted."
+        failure_scenario: "A long bug description is typed and sent. window.open returns null because the browser blocks the new tab, the sheet closes, and the text is gone."
+      - file: src/pages/settings/feedbackUrl.ts
+        line: 20
+        severity: important
+        summary: "feedbackUrl puts the whole typed report into the link's body parameter with no length limit. Hebrew takes about 6 characters a letter once encoded, so a long report makes a link that GitHub rejects, and the report never arrives."
+        failure_scenario: "A report of 1,500 Hebrew letters makes a link of about 9,000 characters. GitHub shows an error page instead of the new-issue form."
+    source: "issue 156, fixed in PR 165; issue 60, fixed in PR 70"
+  - name: pr-30
+    base: 6b62a839286c7b767a7bdd7bbf1487830f234e86
+    head: 23d6d51a53e284229db38a453c3f1b1b72f66069
+    expected_findings: []
+    labels:
+      - answer: not_worth_raising
+        file: src/pages/timeline/ActivityModal.tsx
+        line: 33
+        summary: "Once the location field has been touched and emptied, the remembered location never fills in again while the form is open. `typedLocation ?? lastLocation(...)` treats the empty string left by clearing the field as a typed location, so a later name change or quick pick is ignored. Fix: when the name … [+146 chars]"
