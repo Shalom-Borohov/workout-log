@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { saveWorkout } from '../../src/data/repo'
@@ -27,6 +27,9 @@ beforeEach(resetDb)
 const listRows = () => screen.queryAllByText('חתירה', { selector: 'ion-modal ion-item ion-label' })
 
 const cardClass = async () => (await ionElement('.item-card')).className
+
+const setSwipeAttached = (set: Element) =>
+  waitFor(() => expect(set.closest('ion-item-sliding')).toHaveProperty('gesture', expect.anything()))
 
 describe('live card motion', () => {
   it('slides the new card in from the direction of travel, not on first load', async () => {
@@ -105,7 +108,10 @@ describe('live swipe between exercises', () => {
     await saveWorkout(threeItems)
     renderAt('/tabs/timeline/workout/w1')
 
-    drag(await screen.findByRole('button', { name: 'סקוואט סט 1' }), { x: 300, y: 400 }, { x: 450, y: 405 })
+    const set = await screen.findByRole('button', { name: 'סקוואט סט 1' })
+
+    await setSwipeAttached(set)
+    drag(set, { x: 300, y: 400 }, { x: 450, y: 405 })
     await pause(100)
 
     expect(screen.getByText('סקוואט', { selector: 'h1' })).toBeInTheDocument()

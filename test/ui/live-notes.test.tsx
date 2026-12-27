@@ -19,6 +19,8 @@ const savedExercises = async () => (await savedWorkout('w1'))?.sections[0].items
 
 const exerciseNotes = () => visibleAll('.item-note').map((line) => line.textContent)
 
+const summarySheetClosed = () => waitFor(() => expect(screen.queryByLabelText('סיכום האימון')).not.toBeInTheDocument())
+
 describe('live exercise note', () => {
   it('writes one note per exercise of the item in the note sheet and shows them under the sets', async () => {
     const base = workout({ id: 'w1', startedAt: oct(26), finishedAt: null, exercises: [] })
@@ -97,7 +99,7 @@ describe('live summary mid-workout', () => {
     expect((await db.workouts.get('w1'))?.finishedAt).toBeNull()
     expect(currentPath()).toBe('/tabs/timeline/workout/w1')
 
-    await waitFor(() => expect(document.querySelector('ion-modal.show-modal')).toBeNull())
+    await summarySheetClosed()
     await user.click(screen.getByText('סיום', { selector: 'ion-button' }))
 
     expect(await screen.findByText('סיכום האימון', { selector: 'ion-title' })).toBeInTheDocument()
@@ -114,7 +116,7 @@ describe('live summary mid-workout', () => {
     expect((await summarySheet())?.initialBreakpoint).toBe(1)
 
     await user.click(screen.getByText('ביטול', { selector: 'ion-modal ion-button' }))
-    await waitFor(() => expect(document.querySelector('ion-modal.show-modal')).toBeNull())
+    await summarySheetClosed()
     await chooseFromMenu('הוספה לסיכום')
 
     expect((await summarySheet())?.initialBreakpoint).toBe(1)
