@@ -21,6 +21,9 @@ export function formatTime(timestamp: number): string {
   return `${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
+export const formatTimeWithSeconds = (timestamp: number) =>
+  `${formatTime(timestamp)}:${pad(new Date(timestamp).getSeconds())}`
+
 export function formatDate(timestamp: number): string {
   return `${dayMonth(timestamp)}.${new Date(timestamp).getFullYear()}`
 }

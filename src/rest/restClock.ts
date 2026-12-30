@@ -1,10 +1,11 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { useActiveWorkout } from '../data/hooks'
-import { readRestSound } from '../data/restSettings'
+import { readRestSound, saveRestSound } from '../data/restSettings'
 import { clearRunningRest, readRunningRest, type RunningRest, saveRunningRest } from '../data/runningRest'
 import { SECOND_MS } from '../domain/time'
 import { currentIndex } from '../domain/workoutEdits'
 import { useWakeLock } from '../hooks/useWakeLock'
+import { setRestAlarm } from './restAlarm'
 import { playRestSound, relockRestSound, unlockRestSound } from './restSound'
 
 export const LATE_SOUND_MS = 2 * SECOND_MS
@@ -28,21 +29,26 @@ function publish(next: Rest | null) {
   listeners.forEach((listener) => listener())
 }
 
+function changeRest(next: Rest | null) {
+  setRestAlarm(next && !next.ended && readRestSound() ? next.endsAt : null)
+  publish(next)
+}
+
 function schedule(running: RunningRest) {
   clearTimeout(timer)
-  publish({ ...running, ended: false })
+  changeRest({ ...running, ended: false })
   timer = setTimeout(() => {
     if (readRestSound() && Date.now() - running.endsAt < LATE_SOUND_MS) {
       playRestSound()
     }
-    publish({ ...running, ended: true })
+    changeRest({ ...running, ended: true })
   }, running.endsAt - Date.now())
 }
 
 export function stopRest() {
   clearTimeout(timer)
   clearRunningRest()
-  publish(null)
+  changeRest(null)
 }
 
 function syncRest() {
@@ -54,8 +60,13 @@ function syncRest() {
     schedule(running)
   } else {
     clearTimeout(timer)
-    publish({ ...running, ended: true })
+    changeRest({ ...running, ended: true })
   }
+}
+
+export function switchRestSound(on: boolean) {
+  saveRestSound(on)
+  syncRest()
 }
 
 export function startRest(workoutId: string, seconds: number) {

@@ -20,7 +20,7 @@ export function RestButton({ rest, expanded, onToggle }: RestButtonProps) {
   return (
     <IonButton
       className={rest.ended ? 'rest-button rest-ended' : 'rest-button'}
-      aria-label={rest.ended ? LIVE_COPY.restOver : COMMON_COPY.rest}
+      aria-label={rest.ended ? COMMON_COPY.restOver : COMMON_COPY.rest}
       aria-expanded={expanded ? 'true' : 'false'}
       onClick={onToggle}
     >
@@ -37,7 +37,7 @@ interface RestStepperProps {
 
 interface TimerRowProps {
   sound: boolean
-  showSoundNote: boolean
+  soundNote: string | null
   onToggleSound: () => void
   children: ReactNode
 }
@@ -78,7 +78,7 @@ export function RestStepper({ rest, seconds, onAdjust }: RestStepperProps) {
   )
 }
 
-export function TimerRow({ sound, showSoundNote, onToggleSound, children }: TimerRowProps) {
+export function TimerRow({ sound, soundNote, onToggleSound, children }: TimerRowProps) {
   return (
     <IonToolbar className="rest-row">
       <div className="rest-controls">
@@ -93,7 +93,7 @@ export function TimerRow({ sound, showSoundNote, onToggleSound, children }: Time
         </button>
         {children}
       </div>
-      {sound && showSoundNote && <p className="rest-note">{LIVE_COPY.restSoundNeedsScreen}</p>}
+      <div role="status">{sound && soundNote && <p className="rest-note">{soundNote}</p>}</div>
     </IonToolbar>
   )
 }
