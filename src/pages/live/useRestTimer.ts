@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { readRestSeconds, readRestSound, saveRestSeconds, saveRestSound } from '../../data/restSettings'
+import { readRestSeconds, readRestSound, saveRestSeconds } from '../../data/restSettings'
 import { stepRest } from '../../domain/rest'
 import { SECOND_MS } from '../../domain/time'
-import { moveRest, startRest, useRunningRest } from '../../rest/restClock'
+import { moveRest, startRest, switchRestSound, useRunningRest } from '../../rest/restClock'
 import { unlockRestSound } from '../../rest/restSound'
 
 export type RestTimer = ReturnType<typeof useRestTimer>
@@ -33,7 +33,7 @@ export function useRestTimer(workoutId: string) {
       unlockRestSound()
     }
     setSound(!sound)
-    saveRestSound(!sound)
+    switchRestSound(!sound)
   }
 
   return { rest, seconds, sound, start, adjust, toggleSound }

@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 import { saveRestOpen, useRestOpen } from '../../data/restSettings'
+import { IS_IPHONE_APP, useRestAlarmOff } from '../../rest/restAlarm'
+import { LIVE_COPY } from './copy'
 
 const SOUND_NOTE_MS = 5000
 
 export function useRestPeek() {
   const open = useRestOpen()
+  const alarmOff = useRestAlarmOff()
   const [soundNoteAt, setSoundNoteAt] = useState<number | null>(null)
 
   useEffect(() => {
@@ -16,9 +19,12 @@ export function useRestPeek() {
     return () => clearTimeout(timer)
   }, [soundNoteAt])
 
+  const webNote = soundNoteAt === null ? null : LIVE_COPY.restSoundNeedsScreen
+  const iphoneNote = alarmOff ? LIVE_COPY.restAlarmOff : null
+
   return {
     peeking: open,
-    showSoundNote: soundNoteAt !== null,
+    soundNote: IS_IPHONE_APP ? iphoneNote : webNote,
     toggle: () => saveRestOpen(!open),
     announceSound: () => setSoundNoteAt(Date.now()),
   }

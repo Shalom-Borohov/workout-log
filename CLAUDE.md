@@ -13,13 +13,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 npm run dev                                    # Vite dev server (base path /workout-log/)
 npm run build                                  # tsc -b (app, node and test configs) + vite build
+npm run build:ios                              # web build with base path / + cap sync into ios/
 npm run lint                                   # oxlint
 npm test                                       # full Vitest suite
 npx vitest run test/ui/live.test.tsx           # a single file
 npx vitest run test/ui/live.test.tsx -t "skips" # a single test by name
 ```
 
-CI on a PR runs lint, test and build, plus dependency review and Trivy. A push to `main` tests, builds and deploys to GitHub Pages. `ios-screenshot.yml`, run by hand from the Actions tab or by PRs that edit it, screenshots the picked branch in Safari on the iOS simulator (spec item 79).
+CI on a PR runs lint, test and build, plus dependency review and Trivy. A push to `main` tests, builds and deploys to GitHub Pages. `ios-screenshot.yml`, run by hand from the Actions tab or by PRs that edit it, screenshots the picked branch in Safari on the iOS simulator (spec item 79). `ios-app.yml` compiles the iPhone app on GitHub's Mac, for PRs that touch `ios/` or `src/rest/` and by hand. `package.json` isn't in its paths, since nearly every PR raises the version there, so run it by hand on a PR that updates Capacitor. A run by hand on `main` also signs the build and sends it to TestFlight, with secrets from the `ios-signing` environment. Its log is public, so it prints only filtered error lines.
 
 `overrides` in `package.json` lifts `domutils` to 4 for two Trivy CVEs. It comes in through Ionic React's `@stencil/react-output-target`, whose `html-react-parser` 5 still asks for 3, and none of it is in the app's bundle. Drop the override once `npm ls domutils` shows 4.1 or later without it.
 
@@ -53,7 +54,9 @@ Code is in three layers, and dependencies point downward only:
 - Shared UI goes in `src/components/`, `src/hooks/`, `src/navigation/` and `src/copy/`. Move code there only once a second feature needs it.
 - `src/recovery/`: an error boundary above `IonApp`, and a plain screen with no Ionic and no router that can still export a backup (spec item 53). The boundary also shows it when the database fails to open, since live queries never report that (spec item 115).
 - `src/appUpdate/`: the update bar, the "מה חדש" sheet and `changelog.ts`, rendered by `Tabs.tsx` and Settings.
-- `src/rest/`: the rest timer's app-level clock and its sound. `Tabs.tsx` mounts it (`RestClock`), so a rest keeps running and rings on any tab. The running rest is saved in localStorage (`src/data/runningRest.ts`), and the clock re-syncs from it when the app returns from the background. It stops itself when the active workout is finished, deleted or done. `setClock.ts` is the same pattern for a timed set's clock (`SetClock`, spec item 145), saved in `src/data/runningSetClock.ts`. It keeps the rest it replaced (`replacedRest`) and brings it back when it is stopped without a ✓. `SetClockStatus` announces "הגיע הזמן" from `Tabs.tsx`, since a live region has to be on the page before its text changes.
+- `src/rest/`: the rest timer's app-level clock and its sound. `Tabs.tsx` mounts it (`RestClock`), so a rest keeps running and rings on any tab. The running rest is saved in localStorage (`src/data/runningRest.ts`), and the clock re-syncs from it when the app returns from the background. It stops itself when the active workout is finished, deleted or done. `setClock.ts` is the same pattern for a timed set's clock (`SetClock`, spec item 145), saved in `src/data/runningSetClock.ts`. It keeps the rest it replaced (`replacedRest`) and brings it back when it is stopped without a ✓. `SetClockStatus` announces "הגיע הזמן" from `Tabs.tsx`, since a live region has to be on the page before its text changes. `restAlarm.ts` keeps the iPhone app's one alarm matching the rest (spec item 151) and does nothing on the web.
+- `ios/`: the iPhone app, a Capacitor shell around the same build (`capacitor.config.json`). `RestAlarmPlugin.swift` is the only native feature. There is no Mac here, so `project.pbxproj` is edited by hand and Swift is first compiled by `ios-app.yml`.
+  - Only the app target asks for iOS 26.1. The project-level `IPHONEOS_DEPLOYMENT_TARGET` stays 16.0: Capacitor copies the first one it finds into `CapApp-SPM/Package.swift`, whose tools version has no iOS 26.
 - `src/usage/`: usage tracking with PostHog (spec item 130), started from `main.tsx` and off unless the build has `VITE_POSTHOG_TOKEN`. `scrubEvent.ts` removes digits and all but a short list of attributes from every event before it is sent, and `controlNames.ts` names the Ionic controls PostHog can't read. A new place that shows a note or other typed text outside a field needs `NO_CAPTURE_CLASS`.
 
 Updates:

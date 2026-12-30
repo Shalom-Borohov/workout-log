@@ -66,6 +66,17 @@ export function spyPlayed() {
   return played
 }
 
+export async function passTime(milliseconds: number) {
+  await act(async () => {
+    vi.advanceTimersByTime(milliseconds)
+  })
+}
+
+export const press = async (name: string) => fireEvent.click(await screen.findByRole('button', { name }))
+
+export const tickSet = async (name: string) =>
+  fireEvent.click(await screen.findByRole('button', { name, pressed: false }))
+
 export async function setVisibility(state: DocumentVisibilityState) {
   vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(state)
   await act(async () => {

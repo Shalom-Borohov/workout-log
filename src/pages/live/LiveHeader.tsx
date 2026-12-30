@@ -51,7 +51,7 @@ export function LiveHeader({ title, startedAt, progress, restTimer, clock, onSho
       {peek.peeking && (rest || clock?.replacedRest) && (
         <TimerRow
           sound={restTimer.sound}
-          showSoundNote={peek.showSoundNote}
+          soundNote={peek.soundNote}
           onToggleSound={() => {
             restTimer.toggleSound()
             if (!restTimer.sound) {
