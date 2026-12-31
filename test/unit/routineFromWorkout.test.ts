@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import { startWorkout } from '../../src/domain/progress'
 import { matchesRoutine, routineFromWorkout } from '../../src/domain/routineFromWorkout'
+import { currentVersion, keepVersion, routineVersions, switchVersion } from '../../src/domain/routineVersions'
 import type { Routine, Workout, WorkoutExercise } from '../../src/domain/types'
 import { counter } from '../helpers/ids'
-import { done, exercise, oct, open, reps, routineExercise, seconds } from '../helpers/workouts'
+import { done, exercise, oct, open, reps, routine, routineExercise, seconds } from '../helpers/workouts'
 
 const sets = (count: number) => Array.from({ length: count }, () => open(40, 10))
 
@@ -128,6 +130,33 @@ describe('routineFromWorkout', () => {
       ['s2', 3],
       ['s3', 2],
     ])
+  })
+})
+
+describe('starting weights', () => {
+  const squat = { name: 'סקוואט', target: reps(10) }
+
+  const weightsIn = (routine: Routine) =>
+    routine.sections[0].items.map((item) => item.exercises.map(({ name, weight }) => [name, weight]))
+
+  it('come from the version the workout started from, after the routine switched to another one', () => {
+    const light = routine('r1', 'רגליים', [[{ ...squat, weight: 50 }]])
+    const heavy = routine('r1', 'רגליים', [[{ ...squat, weight: 60 }], [{ name: 'מתח', target: reps(8), weight: 20 }]])
+    const onHeavy = keepVersion(light, heavy, oct(20), { startNew: true })
+    const started = startWorkout(onHeavy, [], oct(26), () => 'w1')
+    const switched = switchVersion(onHeavy, 1)
+    const updated = keepVersion(switched, routineFromWorkout(started, switched, counter(), oct(26)), oct(26), { startNew: true })
+
+    expect(weightsIn(updated)).toEqual([[['סקוואט', 60]], [['מתח', 20]]])
+    expect(currentVersion(updated).number).toBe(2)
+    expect(routineVersions(updated)).toHaveLength(2)
+  })
+
+  it('stay with each copy of an exercise that appears twice', () => {
+    const twice = routine('r1', 'רגליים', [[{ ...squat, weight: 60 }], [{ ...squat, weight: 40 }]])
+    const started = startWorkout(twice, [], oct(26), () => 'w1')
+
+    expect(weightsIn(routineFromWorkout(started, twice, counter(), oct(26)))).toEqual([[['סקוואט', 60]], [['סקוואט', 40]]])
   })
 })
 

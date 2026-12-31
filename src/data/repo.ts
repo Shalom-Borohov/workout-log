@@ -2,6 +2,7 @@ import { isRoutineWorkout } from '../domain/activities'
 import { makeDaily } from '../domain/drillColors'
 import { startWorkout } from '../domain/progress'
 import type { WorkoutSummary } from '../domain/restorePreview'
+import { closeVersion, type KeepOptions, keepVersion, switchVersion } from '../domain/routineVersions'
 import type { DailyLog, Routine, Workout, WorkoutRecord } from '../domain/types'
 import { BACKUP_KEY, db } from './db'
 
@@ -9,15 +10,26 @@ export async function saveRoutine(routine: Routine) {
   await db.routines.put(routine)
 }
 
-export async function updateRoutine(id: string, change: (routine: Routine) => Routine) {
+async function rewriteRoutine(id: string, rewrite: (routine: Routine, now: number) => Routine) {
   await db.transaction('rw', db.routines, async () => {
     const current = await db.routines.get(id)
 
     if (current) {
-      await saveRoutine({ ...change(current), updatedAt: Date.now() })
+      const now = Date.now()
+
+      await saveRoutine({ ...rewrite(current, now), updatedAt: now })
     }
   })
 }
+
+export const updateRoutine = (
+  id: string,
+  change: (routine: Routine) => Routine,
+  options: KeepOptions = { startNew: false },
+) => rewriteRoutine(id, (current, now) => keepVersion(current, change(current), now, options))
+
+export const switchRoutineVersion = (id: string, number: number) =>
+  rewriteRoutine(id, (current) => switchVersion(current, number))
 
 export async function setRoutineDaily(id: string, daily: boolean) {
   await db.transaction('rw', db.routines, async () => {
@@ -104,13 +116,19 @@ async function freshWorkout(routine: Routine, startedAt: number): Promise<Workou
 }
 
 export function beginWorkout(routine: Routine): Promise<Workout> {
-  return db.transaction('rw', db.workouts, async () => {
+  return db.transaction('rw', db.workouts, db.routines, async () => {
     const active = await activeWorkout()
     if (active) {
       return active
     }
     const workout = await freshWorkout(routine, Date.now())
     await saveWorkout(workout)
+
+    const stored = await db.routines.get(routine.id)
+
+    if (stored) {
+      await saveRoutine(closeVersion(stored))
+    }
 
     return workout
   })

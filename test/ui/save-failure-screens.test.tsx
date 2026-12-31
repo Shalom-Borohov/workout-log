@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../src/data/db'
 import { saveRoutine, saveWorkout } from '../../src/data/repo'
 import { resetDb } from '../helpers/db'
-import { ionChange, ionEvent, ionField, toasts } from '../helpers/ionic'
+import { ionChange, ionElement, ionEvent, ionField, OPEN_MODAL, toasts } from '../helpers/ionic'
 import { currentPath, renderAt } from '../helpers/renderAt'
 import { LOST_CONNECTION, SAVE_FAILED, saveFailureShown, stepClockPastMessageThrottle } from '../helpers/saveFailure'
 import { dailyLog, dailyRoutine, done, exercise, oct, reps, routine, workout } from '../helpers/workouts'
@@ -82,6 +82,25 @@ describe('other screens when a save fails', () => {
     await saveFailureShown()
 
     await waitFor(() => expect(toggle.checked).toBe(false))
+  })
+
+  it('says so when switching a routine to another version fails, and keeps the sheet open', async () => {
+    const others = [{ number: 1, changedAt: oct(1), sections: [] }]
+    const stored = { ...legs, history: { number: 2, changedAt: oct(20), open: false, others } }
+
+    await saveRoutine(stored)
+    renderAt('/tabs/routines/r1')
+    fireEvent.click(await screen.findByText('גרסאות', { selector: 'ion-item ion-label' }))
+    await ionElement('ion-content', OPEN_MODAL)
+
+    vi.spyOn(db.routines, 'put').mockRejectedValue(LOST_CONNECTION)
+    fireEvent.click(screen.getByText('גרסה 1', { selector: 'ion-modal h2' }))
+    await saveFailureShown()
+
+    expect(document.querySelector(OPEN_MODAL)).toBeInTheDocument()
+    expect(toasts()).not.toContain('האימון עבר לגרסה 1')
+    vi.restoreAllMocks()
+    expect(await db.routines.get('r1')).toEqual(stored)
   })
 
   it('says so when the summary of a finished workout fails', async () => {

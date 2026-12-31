@@ -6,8 +6,10 @@ import type {
   RestoreCopySetting,
   Routine,
   RoutineExercise,
+  RoutineHistory,
   RoutineItem,
   RoutineSection,
+  RoutineVersion,
   Workout,
   WorkoutExercise,
   WorkoutItem,
@@ -23,8 +25,13 @@ export type LegacyRoutineItem = Omit<Legacy<RoutineItem, 'sets'>, 'exercises'> &
 
 export type LegacyRoutineSection = Omit<RoutineSection, 'items'> & { items: LegacyRoutineItem[] }
 
-export type LegacyRoutine = Omit<Legacy<Routine, 'createdAt' | 'daily' | 'color' | 'archived'>, 'sections'> & {
+export type LegacyRoutineVersion = Omit<RoutineVersion, 'sections'> & { sections: LegacyRoutineSection[] }
+
+export type LegacyRoutineHistory = Omit<RoutineHistory, 'others'> & { others: LegacyRoutineVersion[] }
+
+export type LegacyRoutine = Omit<Legacy<Routine, 'createdAt' | 'daily' | 'color' | 'archived'>, 'sections' | 'history'> & {
   sections: LegacyRoutineSection[]
+  history?: LegacyRoutineHistory
 }
 
 export type LegacyDailyLog = Legacy<DailyLog, 'exercises'>
@@ -43,21 +50,33 @@ export type LegacyRecord = LegacyWorkout | LegacyActivity
 
 export type LegacyRestoreCopy = Legacy<RestoreCopySetting, 'activityDetails'>
 
-export function upgradeRoutine(routine: LegacyRoutine): Routine {
+function upgradeSections(sections: LegacyRoutineSection[]): RoutineSection[] {
+  return sections.map((section) => ({
+    ...section,
+    items: section.items.map((item) => ({
+      ...item,
+      sets: item.sets ?? null,
+      exercises: item.exercises.map((exercise) => ({ ...exercise, weight: exercise.weight ?? null, tip: exercise.tip ?? '' })),
+    })),
+  }))
+}
+
+function upgradeHistory(history: LegacyRoutineHistory): RoutineHistory {
+  return {
+    ...history,
+    others: history.others.map((version) => ({ ...version, sections: upgradeSections(version.sections) })),
+  }
+}
+
+export function upgradeRoutine({ history, ...routine }: LegacyRoutine): Routine {
   return {
     ...routine,
+    ...(history && { history: upgradeHistory(history) }),
     daily: routine.daily ?? false,
     color: routine.color ?? null,
     archived: routine.archived ?? false,
     createdAt: routine.createdAt ?? routine.updatedAt,
-    sections: routine.sections.map((section) => ({
-      ...section,
-      items: section.items.map((item) => ({
-        ...item,
-        sets: item.sets ?? null,
-        exercises: item.exercises.map((exercise) => ({ ...exercise, weight: exercise.weight ?? null, tip: exercise.tip ?? '' })),
-      })),
-    })),
+    sections: upgradeSections(routine.sections),
   }
 }
 

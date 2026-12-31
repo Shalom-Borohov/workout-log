@@ -112,6 +112,18 @@ describe('day sheet names', () => {
     await expectOpenSheets(['סידור החלקים'])
   })
 
+  it('names the versions sheet "גרסאות"', async () => {
+    const legs = routine('r1', 'רגליים', [[{ name: 'סקוואט', target: reps(12) }]])
+    const others = [{ number: 1, changedAt: oct(1), sections: [] }]
+
+    await saveRoutine({ ...legs, history: { number: 2, changedAt: oct(20), open: false, others } })
+    renderAt('/tabs/routines/r1')
+
+    fireEvent.click(await screen.findByText('גרסאות', { selector: 'ion-item ion-label' }))
+
+    await expectOpenSheets(['גרסאות'])
+  })
+
   it('names each day’s sheet with that day', async () => {
     renderAt('/tabs/daily')
 

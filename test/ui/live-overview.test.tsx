@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db } from '../../src/data/db'
 import { saveRoutine, saveWorkout } from '../../src/data/repo'
+import { MINUTE_MS } from '../../src/domain/time'
 import { freezeDate } from '../helpers/clock'
 import { resetDb, savedWorkout } from '../helpers/db'
 import { alertPresented, buttonByLabel, ionChange, ionElement, ionEvent, ionField, ionInput, OPEN_MODAL, toasts } from '../helpers/ionic'
@@ -210,6 +211,35 @@ describe('saving the workout as a routine', () => {
     )
     expect((await db.routines.get('r1'))?.name).toBe('אימון גוף מלא')
     await waitFor(() => expect(toasts()).toContain('האימון עודכן'))
+  })
+
+  it('keeps the version from a minute ago when updating, and adds nothing on a second tap', async () => {
+    const before = routine('r1', 'אימון גוף מלא', [[{ name: 'סקוואט', target: reps(12), weight: 50 }]])
+    const minuteOld = routine('r1', 'אימון גוף מלא', [[{ name: 'מתח', target: reps(8) }]])
+    const first = { number: 1, changedAt: oct(1), sections: before.sections }
+    const minuteAgo = Date.now() - MINUTE_MS
+
+    await saveRoutine({ ...minuteOld, history: { number: 2, changedAt: minuteAgo, open: true, others: [first] } })
+    await openOverviewEditing()
+    const updated = await screen.findByText('עדכון אימון גוף מלא')
+    const shownBefore = toasts().length
+
+    fireEvent.click(updated)
+    await waitFor(() => expect(toasts().slice(shownBefore)).toEqual(['האימון עודכן']))
+
+    const afterFirstTap = await db.routines.get('r1')
+
+    expect(afterFirstTap?.history).toMatchObject({
+      number: 3,
+      open: false,
+      others: [first, { number: 2, changedAt: minuteAgo, sections: minuteOld.sections }],
+    })
+    expect(document.querySelector('ion-alert')).toBeNull()
+
+    fireEvent.click(updated)
+    await waitFor(async () => expect((await db.routines.get('r1'))?.updatedAt).not.toBe(afterFirstTap?.updatedAt))
+
+    expect((await db.routines.get('r1'))?.history).toEqual(afterFirstTap?.history)
   })
 
   it('saves a new routine under the given name and moves the workout to it', async () => {

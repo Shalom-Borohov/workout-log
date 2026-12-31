@@ -1,12 +1,18 @@
-import { exercisesOf, targetAmount } from './progress'
+import { targetAmount } from './progress'
 import { createRoutine, newItem, withSets } from './routineEdit'
+import { routineVersions } from './routineVersions'
 import type { Routine, RoutineExercise, RoutineSection, Workout, WorkoutExercise, WorkoutSection } from './types'
 import { commonSets, plannedCount } from './workoutStructure'
 
-function startingWeight(base: Routine | undefined, name: string): number | null {
-  const match = base && exercisesOf(base).find((exercise) => exercise.name === name)
+function startingWeight(candidates: RoutineSection[][], itemId: string, name: string): number | null {
+  const matches = candidates.flatMap((sections) => {
+    const items = sections.flatMap((section) => section.items)
+    const sameItemFirst = [...items.filter((item) => item.id === itemId), ...items]
 
-  return match ? match.weight : null
+    return sameItemFirst.flatMap((item) => item.exercises).filter((exercise) => exercise.name === name)
+  })
+
+  return matches.length > 0 ? matches[0].weight : null
 }
 
 function sameSectionsInOrder(sections: WorkoutSection[], baseSections: RoutineSection[]): (RoutineSection | undefined)[] {
@@ -32,20 +38,29 @@ function withoutReplacedParts(workout: Workout): WorkoutSection[] {
   }))
 }
 
+function closestFirst(workout: Workout, base: Routine): RoutineSection[][] {
+  const candidates = [base.sections, ...routineVersions(base).map((version) => version.sections)]
+  const matching = candidates.filter((sections) => plan(sections) === plan(withoutReplacedParts(workout)))
+
+  return [...matching, ...candidates]
+}
+
 export function routineFromWorkout(
   workout: Workout,
   base: Routine | undefined,
   ids: () => string,
   now: number,
 ): Routine {
-  const toExercise = ({ name, target, tip }: WorkoutExercise): RoutineExercise => ({
+  const candidates = base ? closestFirst(workout, base) : []
+
+  const toExercise = (itemId: string, { name, target, tip }: WorkoutExercise): RoutineExercise => ({
     name,
     target,
-    weight: startingWeight(base, name),
+    weight: startingWeight(candidates, itemId, name),
     tip,
   })
 
-  const baseSections = sameSectionsInOrder(workout.sections, base ? base.sections : [])
+  const baseSections = sameSectionsInOrder(workout.sections, base ? candidates[0] : [])
   const allItems = workout.sections.flatMap((section) => section.items)
 
   const sections = withoutReplacedParts(workout).map((section, sectionIndex): RoutineSection => {
@@ -57,7 +72,14 @@ export function routineFromWorkout(
       name: section.name,
       sets,
       items: section.items.map((item) =>
-        withSets(newItem(item.id, item.exercises.map(toExercise)), plannedCount(allItems, item), sets),
+        withSets(
+          newItem(
+            item.id,
+            item.exercises.map((exercise) => toExercise(item.id, exercise)),
+          ),
+          plannedCount(allItems, item),
+          sets,
+        ),
       ),
     }
   })

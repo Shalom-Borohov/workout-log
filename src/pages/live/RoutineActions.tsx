@@ -28,7 +28,9 @@ export function RoutineActions({ workout, onEdit, unsavedOnly = false }: Props) 
 
   async function update() {
     const updated = await save(() =>
-      updateRoutine(workout.routineId, (current) => routineFromWorkout(workout, current, newId, Date.now())),
+      updateRoutine(workout.routineId, (current) => routineFromWorkout(workout, current, newId, Date.now()), {
+        startNew: true,
+      }),
     )
 
     if (updated) {
