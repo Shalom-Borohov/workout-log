@@ -2,6 +2,11 @@ import type { Release } from '../domain/releases'
 
 export const CHANGELOG: Release[] = [
   {
+    version: '4.19.0',
+    features: ['כשמשנים אימון, הגרסה הקודמת נשמרת. בעריכת האימון, "גרסאות" מחליף ביניהן בהקשה'],
+    fixes: [],
+  },
+  {
     version: '4.18.1',
     features: [],
     fixes: [

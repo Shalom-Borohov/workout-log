@@ -23,6 +23,7 @@ import { ROUTINES_COPY } from './copy'
 import { useRoutine } from '../../data/hooks'
 import { setRoutineDaily, updateRoutine } from '../../data/repo'
 import { arrangeSections, type Change, newSection, removeSection, updateSection } from '../../domain/routineEdit'
+import { currentVersion, routineVersions } from '../../domain/routineVersions'
 import type { Routine, RoutineSection } from '../../domain/types'
 import { useConfirmDelete } from '../../hooks/useConfirmDelete'
 import { useSave } from '../../hooks/useSave'
@@ -33,6 +34,7 @@ import { RoutineEditActions } from './RoutineEditActions'
 import { SectionEditor } from './SectionEditor'
 import { SectionOrderSheet } from './SectionOrderSheet'
 import { useRoutineItemEditor } from './useRoutineItemEditor'
+import { VersionsSheet } from './VersionsSheet'
 import './routines.css'
 
 const MIN_SECTIONS_TO_ARRANGE = 2
@@ -43,6 +45,8 @@ function RoutineEditor({ routine, tab }: { routine: Routine; tab: RoutineHostPat
   const edit = (change: Change<Routine>) => void save(() => updateRoutine(routine.id, change))
   const items = useRoutineItemEditor(routine, edit)
   const [arranging, setArranging] = useState(false)
+  const [choosingVersion, setChoosingVersion] = useState(false)
+  const hasVersions = routineVersions(routine).length > 1
 
   function addSection() {
     const section = newSection(crypto.randomUUID(), ROUTINES_COPY.newSection)
@@ -71,6 +75,12 @@ function RoutineEditor({ routine, tab }: { routine: Routine; tab: RoutineHostPat
             onIonChange={(event) => commitName(event, routine.name, rename)}
           />
         </IonItem>
+        {hasVersions && (
+          <IonItem button onClick={() => setChoosingVersion(true)}>
+            <IonLabel>{ROUTINES_COPY.versions}</IonLabel>
+            <IonNote slot="end">{ROUTINES_COPY.version(currentVersion(routine).number)}</IonNote>
+          </IonItem>
+        )}
         <IonItem>
           <IonToggle
             checked={routine.daily}
@@ -122,6 +132,9 @@ function RoutineEditor({ routine, tab }: { routine: Routine; tab: RoutineHostPat
         onDone={arrange}
         onClose={() => setArranging(false)}
       />
+      {hasVersions && (
+        <VersionsSheet routine={routine} isOpen={choosingVersion} onClose={() => setChoosingVersion(false)} />
+      )}
       <ItemEditorSheets flow={items.flow} editing={items.editing} onChange={items.change} onDelete={items.remove} />
     </>
   )

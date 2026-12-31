@@ -15,8 +15,10 @@ import {
   type LegacyRecord,
   type LegacyRoutine,
   type LegacyRoutineExercise,
+  type LegacyRoutineHistory,
   type LegacyRoutineItem,
   type LegacyRoutineSection,
+  type LegacyRoutineVersion,
   type LegacyWorkout,
   type LegacyWorkoutExercise,
   type LegacyWorkoutItem,
@@ -94,6 +96,19 @@ const isRoutineSection = (section: unknown): section is LegacyRoutineSection =>
   isNumber(section.sets) &&
   arrayOf(isRoutineItem)(section.items)
 
+const isRoutineVersion = (version: unknown): version is LegacyRoutineVersion =>
+  isObject(version) &&
+  isNumber(version.number) &&
+  isNumber(version.changedAt) &&
+  arrayOf(isRoutineSection)(version.sections)
+
+const isRoutineHistory = (history: unknown): history is LegacyRoutineHistory =>
+  isObject(history) &&
+  isNumber(history.number) &&
+  isNumber(history.changedAt) &&
+  isBoolean(history.open) &&
+  arrayOf(isRoutineVersion)(history.others)
+
 const isRoutine = (routine: unknown): routine is LegacyRoutine =>
   isObject(routine) &&
   isString(routine.id) &&
@@ -103,7 +118,8 @@ const isRoutine = (routine: unknown): routine is LegacyRoutine =>
   optional(isBoolean)(routine.archived) &&
   optional(isNumber)(routine.createdAt) &&
   isNumber(routine.updatedAt) &&
-  arrayOf(isRoutineSection)(routine.sections)
+  arrayOf(isRoutineSection)(routine.sections) &&
+  optional(isRoutineHistory)(routine.history)
 
 const isSetLog = (set: unknown): set is SetLog =>
   isObject(set) && isNumberOrNull(set.weight) && isNumber(set.amount) && isBoolean(set.done)

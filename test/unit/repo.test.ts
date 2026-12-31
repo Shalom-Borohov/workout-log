@@ -12,11 +12,15 @@ import {
   saveRoutine,
   saveWorkout,
   addDailyRoutine,
+  setRoutineArchived,
   setRoutineDaily,
+  switchRoutineVersion,
   toggleDailyLog,
   updateDailyLog,
+  updateRoutine,
 } from '../../src/data/repo'
 import { db } from '../../src/data/db'
+import { routineVersions } from '../../src/domain/routineVersions'
 import { resetDb } from '../helpers/db'
 import { activity, dailyLog, dailyRoutine, done, exercise, reps, routine, workout } from '../helpers/workouts'
 
@@ -70,6 +74,31 @@ describe('repo', () => {
       { weight: 20, amount: 12, done: false },
     ])
     expect((await activeWorkout())?.id).toBe(started.id)
+  })
+
+  it('keeps the version a workout started from, even when the routine is edited minutes apart', async () => {
+    const squatFor = (amount: number) => routine('r1', 'רגליים', [[{ name: 'סקוואט', target: reps(amount) }]])
+    const editTo = (amount: number) => updateRoutine('r1', (current) => ({ ...current, sections: squatFor(amount).sections }))
+
+    await saveRoutine(squatFor(10))
+    await editTo(12)
+    const edited = await db.routines.get('r1')
+
+    if (!edited) {
+      throw new Error('routine not found')
+    }
+
+    await beginWorkout(edited)
+    expect((await db.routines.get('r1'))?.updatedAt).toBe(edited.updatedAt)
+    await editTo(15)
+
+    const stored = await db.routines.get('r1')
+
+    expect(stored && routineVersions(stored).map(({ number, sections }) => [number, sections])).toEqual([
+      [3, squatFor(15).sections],
+      [2, squatFor(12).sections],
+      [1, squatFor(10).sections],
+    ])
   })
 
   it('saving the active workout does not refresh the finished-workouts query', async () => {
@@ -150,5 +179,40 @@ describe('repo', () => {
     await toggleDailyLog(log)
     await updateDailyLog(edited)
     expect(await dailyLogs()).toEqual([])
+  })
+
+  it('keeps the previous sections when a routine changes, and switches back to them', async () => {
+    const legs = routine('r1', 'רגליים', [[{ name: 'סקוואט', target: reps(10) }]])
+    const changed = routine('r1', 'רגליים', [[{ name: 'מתח', target: reps(8) }]]).sections
+
+    await saveRoutine(legs)
+    await updateRoutine('r1', (current) => ({ ...current, sections: changed }))
+
+    const saved = await db.routines.get('r1')
+
+    expect(saved?.sections).toEqual(changed)
+    expect(saved?.history).toMatchObject({ number: 2, others: [{ number: 1, sections: legs.sections }] })
+
+    await switchRoutineVersion('r1', 1)
+
+    const switched = await db.routines.get('r1')
+
+    expect(switched?.sections).toEqual(legs.sections)
+    expect(switched?.updatedAt).toBeGreaterThan(0)
+    expect(switched?.history).toMatchObject({ number: 1, others: [{ number: 2, sections: changed }] })
+  })
+
+  it('keeps no version when only the name, the colour, daily or archive changes', async () => {
+    await saveRoutine(routine('r1', 'רגליים', [[{ name: 'סקוואט', target: reps(10) }]]))
+
+    await updateRoutine('r1', (current) => ({ ...current, name: 'גב' }))
+    await setRoutineDaily('r1', true)
+    await updateRoutine('r1', (current) => ({ ...current, color: 'teal' }))
+    await setRoutineArchived('r1', true)
+
+    const saved = await db.routines.get('r1')
+
+    expect(saved).toMatchObject({ name: 'גב', daily: true, color: 'teal', archived: true })
+    expect(saved && routineVersions(saved)).toHaveLength(1)
   })
 })

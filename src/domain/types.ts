@@ -36,6 +36,19 @@ export interface RoutineSection {
   items: RoutineItem[]
 }
 
+export interface RoutineVersion {
+  number: number
+  changedAt: number
+  sections: RoutineSection[]
+}
+
+export interface RoutineHistory {
+  number: number
+  changedAt: number
+  open: boolean
+  others: RoutineVersion[]
+}
+
 export interface Routine {
   id: string
   name: string
@@ -45,6 +58,7 @@ export interface Routine {
   sections: RoutineSection[]
   createdAt: number
   updatedAt: number
+  history?: RoutineHistory
 }
 
 export interface SetLog {

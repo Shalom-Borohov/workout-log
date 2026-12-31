@@ -45,6 +45,15 @@ describe('duplicateRoutine', () => {
     })
   })
 
+  it('starts a copy with no versions', () => {
+    const versioned: Routine = {
+      ...legs,
+      history: { number: 2, changedAt: 100, open: true, others: [{ number: 1, changedAt: 50, sections: [] }] },
+    }
+
+    expect(duplicateRoutine(versioned, counter(), 500)).not.toHaveProperty('history')
+  })
+
   it('leaves the original routine unchanged', () => {
     const before = structuredClone(legs)
 
