@@ -45,7 +45,7 @@ export function withoutLeftoverSkip(workout: Workout, item: WorkoutItem): Workou
   return workout.finishedAt === null && isDone(item) ? withSkipped(item, false) : item
 }
 
-function mapItem(workout: Workout, ref: ItemRef, edit: (item: WorkoutItem) => WorkoutItem): Workout {
+export function mapItem(workout: Workout, ref: ItemRef, edit: (item: WorkoutItem) => WorkoutItem): Workout {
   return {
     ...workout,
     sections: workout.sections.map((section, sectionIndex) =>
@@ -97,9 +97,18 @@ export function editSet(workout: Workout, ref: ItemRef, exercise: number, set: n
   const { weight, ...rest } = patch
   const filled = weight === undefined ? workout : fillWeight(workout, ref, exercise, set, weight)
   const updated = updateSet(filled, ref, exercise, set, rest)
-  const resumesSkipped = patch.done === true && workout.finishedAt === null && isSkipped(itemAt(workout, ref))
 
-  return resumesSkipped ? mapItem(updated, ref, (item) => withSkipped(item, false)) : updated
+  if (patch.done !== true || workout.finishedAt !== null) {
+    return updated
+  }
+  const wholeCardSkipped = isSkipped(itemAt(workout, ref))
+
+  return mapItem(updated, ref, (item) => ({
+    ...item,
+    exercises: item.exercises.map((workoutExercise, exerciseIndex) =>
+      wholeCardSkipped || exerciseIndex === exercise ? { ...workoutExercise, skipped: false } : workoutExercise,
+    ),
+  }))
 }
 
 export function addSet(workout: Workout, ref: ItemRef): Workout {

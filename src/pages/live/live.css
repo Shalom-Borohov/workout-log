@@ -90,10 +90,6 @@
   font-weight: 600;
 }
 
-.set-group.list-inset {
-  margin-block: 4px 12px;
-}
-
 .set-row {
   --min-height: 52px;
   --inner-padding-end: 6px;

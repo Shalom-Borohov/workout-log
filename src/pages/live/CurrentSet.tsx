@@ -13,6 +13,7 @@ import { Stepper } from './Stepper'
 interface CurrentSetProps {
   tileRef?: (element: HTMLElement | null) => void
   title: string
+  mark: ReactNode
   label: string
   target: Target
   set: SetLog
@@ -21,13 +22,16 @@ interface CurrentSetProps {
   onChange: (patch: Partial<SetLog>) => void
 }
 
-export function CurrentSet({ tileRef, title, label, target, set, clockSpot, check, onChange }: CurrentSetProps) {
+export function CurrentSet({ tileRef, title, mark, label, target, set, clockSpot, check, onChange }: CurrentSetProps) {
   const unit = amountUnit(target)
   const max = maxAmount(target)
 
   return (
     <div ref={tileRef} className="current-set">
-      <span className="current-title">{title}</span>
+      <span className="current-title">
+        {title}
+        {mark}
+      </span>
       <div className="current-steppers">
         {target.kind === 'reps' && (
           <Stepper

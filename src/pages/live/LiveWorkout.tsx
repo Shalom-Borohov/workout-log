@@ -49,6 +49,7 @@ export function LiveWorkout({ initial, tab }: { initial: Workout; tab: WorkoutHo
     move,
     step,
     changeSet,
+    changePairSet,
     toggleItemSkip,
     toggleItemDone,
     finish,
@@ -71,6 +72,7 @@ export function LiveWorkout({ initial, tab }: { initial: Workout; tab: WorkoutHo
 
   const selection = useSetSelection(item, setClock.shownCell, {
     onChange: changeSet,
+    onChangePairSet: changePairSet,
     onDuplicate: (exercise, set) => {
       setClock.stopShown()
       apply((current) => duplicateSetAt(current, ref, exercise, set))

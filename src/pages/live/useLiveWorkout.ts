@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { useFinishedWorkouts } from '../../data/hooks'
 import { saveWorkout } from '../../data/repo'
+import { isSetHalfTicked, tickPairSet } from '../../domain/pairSet'
 import { DEFAULT_DURATION_MINUTES, usualMinutes } from '../../domain/pastTime'
 import { previousExerciseLookup } from '../../domain/progress'
 import { MINUTE_MS } from '../../domain/time'
@@ -43,6 +44,8 @@ export function useLiveWorkout(initial: Workout) {
   const history = useFinishedWorkouts()
   const restTimer = useRestTimer(initial.id)
   const tickAllMemory = useRef(new Map<string, { before: WorkoutItem; after: WorkoutItem }>())
+
+  const completedHalfSets = useRef(new Map<string, { set: number; before: WorkoutItem; after: WorkoutItem }>())
 
   const previous = useMemo(
     () => history && previousExerciseLookup(history, workout.startedAt),
@@ -130,6 +133,29 @@ export function useLiveWorkout(initial: Workout) {
     }
   }
 
+  function changePairSet(set: number, done: boolean) {
+    const shown = itemAt(latest.current, ref)
+
+    ignoreTapsFor(DOUBLE_TAP_IGNORED_MS)
+
+    if (!done) {
+      const completed = completedHalfSets.current.get(shown.id)
+      const unchangedSinceCompleted = completed?.set === set && completed.after === shown
+
+      apply((current) =>
+        unchangedSinceCompleted ? untickAll(current, ref, completed.before) : tickPairSet(current, ref, set, false),
+      )
+
+      return
+    }
+    apply((current) => tickPairSet(current, ref, set, true))
+
+    if (isSetHalfTicked(shown, set)) {
+      completedHalfSets.current.set(shown.id, { set, before: shown, after: itemAt(latest.current, ref) })
+    }
+    afterTick()
+  }
+
   function toggleItemDone() {
     const shown = itemAt(latest.current, ref)
 
@@ -190,6 +216,7 @@ export function useLiveWorkout(initial: Workout) {
     move,
     step,
     changeSet,
+    changePairSet,
     toggleItemSkip,
     toggleItemDone,
     finish,

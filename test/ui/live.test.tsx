@@ -238,7 +238,7 @@ describe('live workout', () => {
     expect(await db.workouts.get('w1')).toMatchObject({ finishedAt: oct(26, 11), summary: 'טוב' })
   })
 
-  it('pair shows each set with A then B', async () => {
+  it('a pair has one ✓ per set, and a tap marks both exercises', async () => {
     const base = workout({ id: 'w1', startedAt: oct(26), finishedAt: null, exercises: [] })
     const pair = { id: 'p', exercises: [exercise('מתח', [open(null, 8), open(null, 8)]), exercise('מקבילים', [open(null, 10), open(null, 10)])] }
     await saveWorkout({ ...base, sections: [{ name: 'סופר סט', items: [pair] }] })
@@ -247,11 +247,11 @@ describe('live workout', () => {
 
     const checks = await screen.findAllByRole('button', { name: /סט \d$/ })
 
-    expect(checks.map((check) => check.getAttribute('aria-label'))).toEqual(['מתח סט 1', 'מקבילים סט 1', 'מתח סט 2', 'מקבילים סט 2'])
+    expect(checks.map((check) => check.getAttribute('aria-label'))).toEqual(['מתח + מקבילים סט 1', 'מתח + מקבילים סט 2'])
 
-    await user.click(screen.getByRole('button', { name: 'מקבילים סט 1' }))
+    await user.click(screen.getByRole('button', { name: 'מתח + מקבילים סט 1' }))
     await waitFor(async () =>
-      expect((await savedWorkout('w1'))?.sections[0].items[0].exercises.map((pairExercise) => pairExercise.sets[0].done)).toEqual([false, true]),
+      expect((await savedWorkout('w1'))?.sections[0].items[0].exercises.map((pairExercise) => pairExercise.sets[0].done)).toEqual([true, true]),
     )
   })
 
