@@ -34,6 +34,7 @@ Code is in three layers, and dependencies point downward only:
   - `progress.ts`: workout start/prefill, history, ↑/★ changes.
   - `exerciseTrend.ts`: the exercise page's weight chart and the session that holds the best.
   - `workoutEdits.ts`: set and skip edits on a workout, plus navigation helpers.
+  - `pairSet.ts`: one ✓ for a set of a pair, ticking both exercises (spec item 153).
   - `workoutStructure.ts`: adding, inserting, moving, editing and removing exercises in a workout, without touching its routine.
   - `workoutReplace.ts`: "החלפת תרגיל" in a workout, which splits an exercise with ticked sets and marks the ticked part (`replacedBy`, spec item 119), and the same split for a switch between reps and time, undone by switching back while the sheet is open (`editInWorkout`, spec item 133).
   - `routineEdit.ts`: routine editor operations.
