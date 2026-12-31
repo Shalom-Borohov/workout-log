@@ -2,6 +2,7 @@ import { type ActionSheetButton, useIonActionSheet } from '@ionic/react'
 import { COMMON_COPY } from '../../copy/common'
 import { ITEM_EDITOR_COPY } from '../../components/itemEditor/copy'
 import { LIVE_COPY } from './copy'
+import { exercisesInSet } from '../../domain/pairSet'
 import type { WorkoutItem } from '../../domain/types'
 import { itemTitle } from '../../domain/workoutEdits'
 import type { SetSelection } from './useSetSelection'
@@ -36,9 +37,15 @@ function setButtons(item: WorkoutItem, selection: SetSelection): ActionSheetButt
   }
   const { exercise, set } = selection.current
   const workoutExercise = item.exercises[exercise]
+  const { done } = workoutExercise.sets[set]
 
   const setName =
     item.exercises.length > 1 ? LIVE_COPY.pairSet(set + 1, workoutExercise.name) : LIVE_COPY.setNumber(set + 1)
+
+  const tickOne = {
+    text: done ? LIVE_COPY.untickOneNamed(setName) : LIVE_COPY.tickOneNamed(setName),
+    handler: () => selection.change(exercise, set, { done: !done }),
+  }
 
   const duplicate = { text: LIVE_COPY.duplicateSetNamed(setName), handler: () => selection.duplicate(exercise, set) }
 
@@ -48,7 +55,11 @@ function setButtons(item: WorkoutItem, selection: SetSelection): ActionSheetButt
     handler: () => selection.remove(exercise, set),
   }
 
-  return workoutExercise.sets.length > 1 ? [duplicate, remove] : [duplicate]
+  return [
+    ...(exercisesInSet(item, set).length > 1 ? [tickOne] : []),
+    duplicate,
+    ...(workoutExercise.sets.length > 1 ? [remove] : []),
+  ]
 }
 
 export function useItemMenu({ item, selection, undoableExercise, onReplace, onUndoReplace, onAddAfter, onSummary, onEditWorkout }: ItemMenu) {

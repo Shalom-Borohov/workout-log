@@ -138,7 +138,7 @@ describe('set clock', () => {
     expect(restButton()).toBeNull()
   })
 
-  it('stops when the partner set of a pair is ticked', async () => {
+  it('stops when the set of a pair is ticked, and logs the time on the stepper', async () => {
     const paired = activeWith([])
 
     paired.sections[0].items = [
@@ -149,9 +149,15 @@ describe('set clock', () => {
     renderAt('/tabs/timeline/workout/w1')
 
     await startClock()
-    fireEvent.click(await screen.findByRole('button', { name: 'מתח סט 1', pressed: false }))
+    fireEvent.click(await screen.findByRole('button', { name: 'עמידת ידיים + מתח סט 1', pressed: false }))
 
     expect(screen.queryByRole('timer')).not.toBeInTheDocument()
+    await waitFor(async () =>
+      expect((await savedWorkout('w1'))?.sections[0].items[0].exercises.map((pairExercise) => pairExercise.sets)).toEqual([
+        [done(null, 60)],
+        [done(null, 8)],
+      ]),
+    )
   })
 
   it('stops when a set is duplicated', async () => {

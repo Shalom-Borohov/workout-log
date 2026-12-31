@@ -2,6 +2,14 @@ import type { Release } from '../domain/releases'
 
 export const CHANGELOG: Release[] = [
   {
+    version: '4.20.0',
+    features: [
+      'בזוג, ✓ אחד מסמן את שני התרגילים של הסט',
+      'לסימון תרגיל אחד בלבד מהזוג: הקישו על התרגיל, ואז ⋯',
+    ],
+    fixes: [],
+  },
+  {
     version: '4.19.0',
     features: ['כשמשנים אימון, הגרסה הקודמת נשמרת. בעריכת האימון, "גרסאות" מחליף ביניהן בהקשה'],
     fixes: [],

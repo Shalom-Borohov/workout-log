@@ -55,8 +55,8 @@ function spanOf(element: Element): Span {
     return pill
   }
 
-  const isPairTarget = element.matches('.pair-set') && element.querySelector('ion-list-header + ion-list .set-row-current') !== null
-  const isSingleTarget = element.matches('.set-row-current .current-set') && element.closest('.set-group') === null
+  const isPairTarget = element.matches('.pair-set') && element.querySelector('.set-row-current') !== null
+  const isSingleTarget = element.matches('.set-row-current .current-set') && element.closest('.pair-set') === null
 
   return isPairTarget || isSingleTarget ? currentSet : { top: 0, bottom: 0 }
 }
@@ -149,11 +149,11 @@ afterEach(() => {
 
 describe('the current set stays in view', () => {
   it('glides set 3 of a pair, both exercises, up from behind the footer', async () => {
-    await savePairWorkout(pair([done(null, 8), done(null, 8), open(null, 8)], [done(null, 10), open(null, 10), open(null, 10)]))
+    await savePairWorkout(pair([done(null, 8), open(null, 8), open(null, 8)], [done(null, 10), open(null, 10), open(null, 10)]))
     await openWorkout()
 
     currentSet = BEHIND_FOOTER
-    await tick('מקבילים סט 2')
+    await tick('מתח + מקבילים סט 2')
 
     await waitFor(() => expect(scrollByPoint).toHaveBeenCalledWith(0, 107,GLIDE_MS))
   })
@@ -171,21 +171,21 @@ describe('the current set stays in view', () => {
   it('jumps instead of gliding when Reduce Motion is on', async () => {
     vi.spyOn(window, 'matchMedia').mockImplementation(mediaQuery)
     reduceMotion = true
-    await savePairWorkout(pair([done(null, 8), open(null, 8)], [done(null, 10), open(null, 10)]))
+    await savePairWorkout(pair([done(null, 8), open(null, 8), open(null, 8)], [done(null, 10), open(null, 10), open(null, 10)]))
     await openWorkout()
 
     currentSet = BEHIND_FOOTER
-    await tick('מתח סט 2')
+    await tick('מתח + מקבילים סט 2')
 
     await waitFor(() => expect(scrollByPoint).toHaveBeenCalledWith(0, 107,0))
   })
 
   it('leaves the page alone when the next set is already in view', async () => {
-    await savePairWorkout(pair([done(null, 8), open(null, 8)], [done(null, 10), open(null, 10)]))
+    await savePairWorkout(pair([done(null, 8), open(null, 8), open(null, 8)], [done(null, 10), open(null, 10), open(null, 10)]))
     await openWorkout()
 
-    await tick('מתח סט 2')
-    await screen.findByRole('button', { name: 'מתח סט 2', pressed: true })
+    await tick('מתח + מקבילים סט 2')
+    await screen.findByRole('button', { name: 'מתח + מקבילים סט 2', pressed: true })
 
     expect(scrollByPoint).not.toHaveBeenCalled()
   })
@@ -396,30 +396,30 @@ describe('taps right after the page scrolls to the next set', () => {
   })
 
   it('ignores a second tap that lands on the set that scrolled under the finger', async () => {
-    await savePairWorkout(pair([done(null, 8), done(null, 8), open(null, 8)], [done(null, 10), open(null, 10), open(null, 10)]))
+    await saveWorkout(threeSquatSets([open(40, 10), open(40, 10), open(40, 10)]))
     await openWorkout()
 
     currentSet = BEHIND_FOOTER
-    await tick('מקבילים סט 2')
+    await tick('סקוואט סט 1')
     await waitFor(() => expect(scrollByPoint).toHaveBeenCalled())
-    await tick('מתח סט 3')
+    await tick('סקוואט סט 2')
     await pause(WRITES_SETTLED_MS)
 
-    expect(screen.getByRole('button', { name: 'מתח סט 3' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: 'סקוואט סט 2' })).toHaveAttribute('aria-pressed', 'false')
 
     now += IGNORED_MS + 1
-    await tick('מתח סט 3')
+    await tick('סקוואט סט 2')
 
-    expect(await screen.findByRole('button', { name: 'מתח סט 3', pressed: true })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'סקוואט סט 2', pressed: true })).toBeInTheDocument()
   })
 
   it('counts the next tap at once when nothing scrolled', async () => {
-    await savePairWorkout(pair([done(null, 8), open(null, 8)], [done(null, 10), open(null, 10)]))
+    await saveWorkout(threeSquatSets([open(40, 10), open(40, 10), open(40, 10)]))
     await openWorkout()
 
-    await tick('מתח סט 2')
-    await tick('מקבילים סט 2')
+    await tick('סקוואט סט 1')
+    await tick('סקוואט סט 2')
 
-    expect(await screen.findByRole('button', { name: 'מקבילים סט 2', pressed: true })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'סקוואט סט 2', pressed: true })).toBeInTheDocument()
   })
 })

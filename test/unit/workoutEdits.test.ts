@@ -186,6 +186,12 @@ describe('skipping the rest of an exercise', () => {
     expect(skippedFlags(editSet(halfSkipped, ref, 0, 0, { done: true }))).toEqual([false, true])
   })
 
+  it('un-skips an exercise of a pair that is skipped alone when it gets the tick itself', () => {
+    const halfSkipped = itemWorkout([exercise('A', [done(20, 12)]), skip(exercise('B', [open(null, 15), open(null, 15)]))])
+
+    expect(skippedFlags(editSet(halfSkipped, ref, 1, 0, { done: true }))).toEqual([false, false])
+  })
+
   it.each<[string, (current: Workout) => Workout]>([
     ['adding a set', (current) => addSet(current, ref)],
     ['duplicating a set', (current) => duplicateSetAt(current, ref, 0, 0)],

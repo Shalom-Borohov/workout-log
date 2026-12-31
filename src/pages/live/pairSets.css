@@ -1,0 +1,65 @@
+.pair-set ion-list-header {
+  padding-block-start: 0;
+}
+
+.pair-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'rows check';
+  column-gap: 8px;
+  margin-block: 6px 12px;
+  margin-inline: 16px;
+  border-radius: 10px;
+  background: var(--ion-item-background);
+  overflow: hidden;
+}
+
+.pair-card ion-list.list-ios.list-inset {
+  grid-area: rows;
+  margin: 0;
+  border-radius: 0;
+}
+
+.pair-card .set-row {
+  --inner-padding-end: 4px;
+}
+
+.pair-card .current-set {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'title'
+    'steppers';
+}
+
+.pair-card .current-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pair-card .set-value {
+  flex-shrink: 0;
+}
+
+.pair-card .set-check {
+  position: relative;
+  grid-area: check;
+  align-self: center;
+}
+
+.pair-card .set-check-small {
+  margin-inline: 0 6px;
+}
+
+.pair-card .set-check-large {
+  margin-inline-end: 12px;
+}
+
+.set-mark {
+  flex-shrink: 0;
+  font-size: 18px;
+}
+
+.set-select .set-mark {
+  margin-inline-end: auto;
+}

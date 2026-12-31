@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { useConfirmDelete } from '../../hooks/useConfirmDelete'
 import { LIVE_COPY } from './copy'
+import { isSetUntouched } from '../../domain/pairSet'
 import type { SetLog, WorkoutItem } from '../../domain/types'
 import { setCount } from '../../domain/workoutStructure'
 
@@ -12,6 +13,7 @@ type Selected = NamedCell & { itemId: string }
 
 interface SetHandlers {
   onChange: (exercise: number, set: number, patch: Partial<SetLog>) => void
+  onChangePairSet: (set: number, done: boolean) => void
   onDuplicate: (exercise: number, set: number) => void
   onRemove: (exercise: number, set: number) => void
 }
@@ -25,7 +27,12 @@ function cells(item: WorkoutItem): Cell[] {
 }
 
 function firstUndone(item: WorkoutItem): Cell | undefined {
-  return cells(item).find((cell) => !item.exercises[cell.exercise].sets[cell.set].done)
+  const all = cells(item)
+
+  return (
+    all.find(({ set }) => isSetUntouched(item, set)) ??
+    all.find(({ exercise, set }) => !item.exercises[exercise].sets[set].done)
+  )
 }
 
 function stillThere(item: WorkoutItem, { exerciseName, cell: { exercise, set } }: NamedCell): boolean {
@@ -34,7 +41,11 @@ function stillThere(item: WorkoutItem, { exerciseName, cell: { exercise, set } }
   return selectedExercise !== undefined && selectedExercise.name === exerciseName && set < selectedExercise.sets.length
 }
 
-export function useSetSelection(item: WorkoutItem, preferred: NamedCell | null, { onChange, onDuplicate, onRemove }: SetHandlers) {
+export function useSetSelection(
+  item: WorkoutItem,
+  preferred: NamedCell | null,
+  { onChange, onChangePairSet, onDuplicate, onRemove }: SetHandlers,
+) {
   const [selected, setSelected] = useState<Selected | null>(null)
   const currentSet = useRef<HTMLElement | null>(null)
   const confirmDelete = useConfirmDelete()
@@ -65,6 +76,12 @@ export function useSetSelection(item: WorkoutItem, preferred: NamedCell | null, 
         setSelected(null)
       }
       onChange(exercise, set, patch)
+    },
+    changePairSet: (set: number, done: boolean) => {
+      if (done) {
+        setSelected(null)
+      }
+      onChangePairSet(set, done)
     },
     duplicate: (exercise: number, set: number) => {
       setSelected(null)
